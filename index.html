@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humans v Zombies - Sobrevivência Cooperativa</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+        }
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.95));
+            padding: 60px 20px;
+        }
+        /* Configuração automática do logótipo do jogo */
+        .game-logo {
+            max-width: 450px;
+            width: 100%;
+            height: auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0px 5px 15px rgba(243, 156, 18, 0.3));
+        }
+        .subtitle {
+            font-size: 1.5rem;
+            color: #bdc3c7;
+            margin-bottom: 30px;
+        }
+        .game-features {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex-wrap: wrap;
+        }
+        .feature-card {
+            background: #1e1e1e;
+            border: 2px solid #f39c12; /* Cor amarela combinando com o logótipo */
+            border-radius: 8px;
+            padding: 20px;
+            width: 250px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+        .feature-card h3 {
+            color: #e67e22;
+            margin-top: 0;
+        }
+        .btn-play {
+            background-color: #d35400;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 5px 0px #a04000;
+            transition: all 0.1s ease;
+        }
+        .btn-play:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0px #a04000;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <!-- O site puxa a imagem 'logo.png' que guardou na pasta -->
+        <img src="logo.png" alt="Humans v Zombies" class="game-logo">
+        <p class="subtitle">Construa a sua base. Proteja os seus aliados. Sobreviva à noite.</p>
+        <button class="btn-play" onclick="alert('A iniciar lobby para 4 jogadores...')">Jogar Agora</button>
+    </header>
+
+    <main>
+        <h2>Mecânicas Principais do Jogo</h2>
+        <section class="game-features">
+            <div class="feature-card">
+                <h3>🏰 Construção de Base</h3>
+                <p>Colete recursos durante o dia para erguer muralhas, posicionar armadilhas e reforçar o seu abrigo.</p>
+            </div>
+            <div class="feature-card">
+                <h3>👥 Modo Co-op (4 Jogadores)</h3>
+                <p>Junte-se a mais 3 amigos em tempo real. Dividam tarefas: uns recolhem mantimentos, outros defendem o perímetro.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🧟 Hordas de Zumbis</h3>
+                <p>A cada ciclo de noite a IA envia hordas mais perigosas. Estão preparados para o contra-ataque?</p>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>
