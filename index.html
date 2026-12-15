@@ -139,6 +139,13 @@
   body.menuOpen #helpPanel{display:block}
   #helpPanel h2{margin:0 0 8px;font-family:Georgia,serif;font-size:20px;color:#ffd968}
   #helpPanel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  #rankPanel{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22)}
+  #rankPanel h3{margin:0 0 8px;font-family:Georgia,serif;font-size:17px;color:#e8c877;letter-spacing:.04em}
+  #rankList{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+  #rankList li{display:flex;justify-content:space-between;gap:12px;padding:4px 8px;border-radius:8px}
+  #rankList li.me{background:rgba(185,127,36,.4);font-weight:700;color:#ffe9a8}
+  #rankList .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #rankList .bag{flex:0 0 auto}
   #sensRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;
     padding-top:12px;border-top:1px solid rgba(255,255,255,.22)}
   #sensRow label{font-weight:700;color:#ffd968}
@@ -197,6 +204,7 @@
     #joyKnob{width:40px;height:40px}
     #runBtn{width:72px;height:72px;right:14px;font-size:11px;letter-spacing:.01em;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     #hint{font-size:11px;padding:6px 12px;max-width:94vw}
+    #statusLine{font-size:10px;padding:5px 9px;max-width:98vw}
   }
   @media (max-height:480px){
     #start{align-items:center;padding-bottom:10px}
@@ -288,7 +296,11 @@
     Mochila (fila superior ou teclado numérico): <b>1</b> arma · <b>2</b> blind · <b>3</b> negaças · <b>4</b> binóculos. <b>E</b> coloca/recolhe e apanha o pombo caído (semicírculo no chão). <b>Z/X</b> roda · <b>T</b> negaça/U · <b>G</b> recolhe negaças · <b>R</b> recarrega.<br>
     Botão direito premido aponta · esquerdo dispara. Três chumbos acumulados derrubam.<br>
     Manhã e anoitecer são as melhores horas; ao meio-dia eles descansam. Lê o vento e o tempo nos binóculos.<br>
-    Os colegas caçadores (botão COLEGAS: 0–15) aprendem com os dias: repetem sítios onde cobraram, evitam os maus e copiam quem cobra perto deles.
+    Os colegas caçadores (botão COLEGAS: 0–15) aprendem com os dias: repetem sítios onde cobraram, evitam os maus, copiam quem cobra perto deles — e os mais competitivos mudam-se para disputar a tua passagem. Ouvem-se os tiros pela herdade; o semicírculo e o feixe vermelho marcam onde caiu o teu pombo.
+  </div>
+  <div id="rankPanel">
+    <h3>Classificação do dia</h3>
+    <ol id="rankList"></ol>
   </div>
   <div id="sensRow">
     <label for="sensRange">Sensibilidade do rato</label>
@@ -505,7 +517,7 @@ try{ /* renderização por software ou GPU fraca: modo leve automático */
   var gpu=dbg?String(renderer.getContext().getParameter(dbg.UNMASKED_RENDERER_WEBGL)):'';
   if(/swiftshader|software|llvmpipe/i.test(gpu)||navigator.webdriver){QUALITY.mode='leve';QUALITY.software=true;}
 }catch(e){}
-renderer.setPixelRatio(QUALITY.mode==='alta'?Math.min(window.devicePixelRatio||1,1.5):(QUALITY.software?0.55:1));
+renderer.setPixelRatio(QUALITY.mode==='alta'?Math.min(window.devicePixelRatio||1,1.5):(QUALITY.software?0.35:1));
 renderer.shadowMap.enabled=QUALITY.mode==='alta';
 renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -785,6 +797,10 @@ TEX.concrete=canvasTex(256*TS,256*TS,function(g,w,h){
   speckle(g,w,h,['#6e7a52','#8a5a34'],260,1,5,0.35); /* musgo e ferrugem */
 },2,1);
 MAT.betao=std(0xb8b0a0,1);
+MAT.brancoVelho=std(0xe6d8ba,0.98);MAT.azulGasto=std(0x4a7aa8,0.9);
+MAT.telhaVelha=std(0x9c4a30,0.98);MAT.pedraClara=std(0xa89e8c,1);
+MAT.vidroQuente=new THREE.MeshStandardMaterial({flatShading:true,color:0xffd9a0,
+  roughness:0.25,emissive:0xcc8438,emissiveIntensity:0.55});
 TEX.tilesCone=TEX.tiles.clone();TEX.tilesCone.repeat.set(14,2.5);TEX.tilesCone.needsUpdate=true;
 MAT.telhaCone=std(0xb83a26,0.95);
 /* copas com smooth shading: formas arredondadas, sem facetado duro */
@@ -1027,6 +1043,9 @@ function clearOf(x,z,pad){
   if(rectDist(x,z,OLIVAL)===0)return false;
   var dl=Math.sqrt((x-LODGE.x)*(x-LODGE.x)+(z-LODGE.z)*(z-LODGE.z));
   if(dl<40)return false;
+  /* vista aberta do arranque/terreiro: nenhuma copa gigante à frente */
+  var dStart=Math.sqrt((x+312)*(x+312)+(z+249)*(z+249));
+  if(dStart<58)return false;
   var ds=Math.sqrt((x+312)*(x+312)+(z+249)*(z+249));
   if(ds<20)return false;
   var dp=Math.sqrt(Math.pow((x-POND.x)/POND.rx,2)+Math.pow((z-POND.z)/POND.rz,2));
@@ -1036,7 +1055,7 @@ function clearOf(x,z,pad){
   if(distStream(x,z)<7.5)return false;
   return true;
 }
-var sobreiros=[],oliveiras=[],pinheiros=[],choupos=[],carvalhos=[];
+var sobreiros=[],oliveiras=[],pinheiros=[],choupos=[],carvalhos=[],betulas=[],castanheiros=[];
 (function(){
   var tries=0;
   while(sobreiros.length<300&&tries<14000){
@@ -1063,7 +1082,8 @@ var sobreiros=[],oliveiras=[],pinheiros=[],choupos=[],carvalhos=[];
   for(var k=0;k<10;k++){
     var a2=rng()*6.28,d2=48+rng()*30;
     var lx=LODGE.x+Math.cos(a2)*d2,lz=LODGE.z+Math.sin(a2)*d2*0.85;
-    if(distPath(lx,lz)>7&&rectDist(lx,lz,CAMPO)>6)
+    if(distPath(lx,lz)>7&&rectDist(lx,lz,CAMPO)>6&&
+       Math.hypot(lx+312,lz+249)>55)
       oliveiras.push({x:lx,z:lz,s:0.9+rng()*0.28,rot:rng()*6.28});
   }
   tries=0;
@@ -1107,9 +1127,69 @@ var sobreiros=[],oliveiras=[],pinheiros=[],choupos=[],carvalhos=[];
     if(distPath(chx,chz)<6)continue;
     choupos.push({x:chx,z:chz,s:0.85+rng()*0.5,rot:rng()*6.28});
   }
+  /* bétulas douradas do PATU'S 1: tronco branco, copa amarela alta.
+     Em grupos junto à água e nas bordas do pinhal/montado — destaque
+     entre os verdes, sem fechar a vista nem as linhas de tiro. */
+  tries=0;
+  while(betulas.length<95&&tries<9000){
+    tries++;
+    var bx,bz,br=rng();
+    if(br<0.34){ /* margens da charca e da ribeira */
+      var ba3=rng()*6.28,bcr=1.28+rng()*0.55;
+      bx=POND.x+Math.cos(ba3)*POND.rx*bcr;bz=POND.z+Math.sin(ba3)*POND.rz*bcr;
+      if(rng()<0.45){var bs2=STREAM[Math.floor(rng()*(STREAM.length-1))];
+        bx=bs2[0]+(rng()<0.5?-1:1)*(11+rng()*16);bz=bs2[1]+(rng()-0.5)*46;}
+    }
+    else if(br<0.58){bx=-470+rng()*820;bz=-492+rng()*210;}        /* borda do pinhal norte */
+    else if(br<0.8){bx=MONTADO.x0+rng()*364;bz=MONTADO.z0+rng()*426;} /* montado */
+    else{bx=-492+rng()*700;bz=340+rng()*152;}                     /* sul */
+    if(Math.abs(bx)>492||Math.abs(bz)>492)continue;
+    if(!clearOf(bx,bz,8))continue;
+    var bok=true;
+    for(var bi2=0;bi2<betulas.length;bi2++){var bdx=betulas[bi2].x-bx,bdz=betulas[bi2].z-bz;
+      if(bdx*bdx+bdz*bdz<210){bok=false;break;}}
+    if(!bok)continue;
+    betulas.push({x:bx,z:bz,s:0.8+rng()*0.45,rot:rng()*6.28});
+  }
+  /* castanheiros de outono castanhos/laranja/vermelhos do PATU'S 1:
+     copas largas de destaque no montado, mato e bordas da seara */
+  tries=0;
+  while(castanheiros.length<115&&tries<11000){
+    tries++;
+    var kx,kz,kr=rng();
+    if(kr<0.42){kx=MONTADO.x0+rng()*364;kz=MONTADO.z0+rng()*426;}
+    else if(kr<0.62){kx=MATO.x0-24+rng()*300;kz=MATO.z0+rng()*250;}
+    else if(kr<0.78){kx=110+rng()*360;kz=40+rng()*90;}            /* borda norte da seara */
+    else if(kr<0.9){kx=-492+rng()*760;kz=360+rng()*132;}          /* sul */
+    else{kx=-460+rng()*620;kz=-470+rng()*190;}                    /* norte, entre pinheiros */
+    if(!clearOf(kx,kz,10))continue;
+    var kok=true;
+    for(var ki=0;ki<castanheiros.length;ki++){var kdx=castanheiros[ki].x-kx,kdz=castanheiros[ki].z-kz;
+      if(kdx*kdx+kdz*kdz<300){kok=false;break;}}
+    if(!kok)continue;
+    castanheiros.push({x:kx,z:kz,s:0.78+rng()*0.5,rot:rng()*6.28});
+  }
+  /* destaques de outono a enquadrar o lodge e a casa de guarda,
+     fora dos muros e dos caminhos */
+  castanheiros.push({x:-286,z:-318,s:1.0,rot:0.7});
+  betulas.push({x:-282,z:-206,s:0.95,rot:2.1});
+  castanheiros.push({x:-238,z:-104,s:0.92,rot:1.4});
+  castanheiros.push({x:-196,z:-232,s:0.88,rot:2.4});   /* sombra de outono no pasto */
+  betulas.push({x:-172,z:-286,s:0.9,rot:1.1});         /* dourada ao fundo do pasto */
+  castanheiros.push({x:-260,z:-228,s:0.85,rot:0.9});   /* outono visível do arranque */
+  betulas.push({x:-254,z:-276,s:0.88,rot:2.8});
+  betulas.push({x:-272,z:-62,s:0.9,rot:0.3});
 })();
 function buildTrees(list,trunkMat,colA,colB,opt){
   var n=list.length;
+  /* paleta por espécie: cada variante é [sombra interior, cor
+     principal, pontas ao sol] — nenhuma árvore igual à outra,
+     como na Pedra Ferida do PATU'S 1 */
+  var tones=(opt.tones||[[colA.getHex(),colB.getHex(),0x9aa84e]]).map(function(t){
+    return[new THREE.Color(t[0]),new THREE.Color(t[1]),new THREE.Color(t[2])];});
+  var trunkCols=(opt.trunkCols||[trunkMat.color.getHex()]).map(function(c){
+    return new THREE.Color(c);});
+  var trunkMat2=trunkMat.clone();trunkMat2.color=new THREE.Color(0xffffff);
   /* tronco grosso, afunilado e torto */
   var trunkGeo=new THREE.CylinderGeometry(opt.trunkR*0.48,opt.trunkR,opt.trunkH,7,3);
   trunkGeo.translate(0,opt.trunkH/2,0);
@@ -1123,21 +1203,21 @@ function buildTrees(list,trunkMat,colA,colB,opt){
     trunkGeo.computeVertexNormals();
   })();
   irregular(trunkGeo,0.16,opt.seed);
-  var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,n);
+  var trunks=new THREE.InstancedMesh(trunkGeo,trunkMat2,n);
   /* ramos a sustentar a copa por dentro, sem espetos a atravessar */
   var branchGeo=new THREE.CylinderGeometry(opt.trunkR*0.1,opt.trunkR*0.42,opt.canopyR*0.72,5,1);
   branchGeo.translate(0,opt.canopyR*0.36,0);
   irregular(branchGeo,0.12,opt.seed+3);
-  var branches=new THREE.InstancedMesh(branchGeo,trunkMat,n*opt.branches);
+  var branches=new THREE.InstancedMesh(branchGeo,trunkMat2,n*opt.branches);
   /* raminhos de segunda ordem: ramos ramificados, nunca paus espetados */
   var twigGeo=new THREE.CylinderGeometry(opt.trunkR*0.04,opt.trunkR*0.14,opt.canopyR*0.44,5,1);
   twigGeo.translate(0,opt.canopyR*0.22,0);
   irregular(twigGeo,0.14,opt.seed+5);
-  var twigs=new THREE.InstancedMesh(twigGeo,trunkMat,n*opt.branches*2);
+  var twigs=new THREE.InstancedMesh(twigGeo,trunkMat2,n*opt.branches*2);
   /* raízes/base integradas no chão */
   var rootGeo=new THREE.ConeGeometry(opt.trunkR*0.52,1.15,6);
   rootGeo.translate(0,0.32,0);
-  var roots=new THREE.InstancedMesh(rootGeo,trunkMat,n*3);
+  var roots=new THREE.InstancedMesh(rootGeo,trunkMat2,n*3);
   /* copa: muitos volumes menores, bordas irregulares */
   var blobGeo=irregular(new THREE.IcosahedronGeometry(opt.canopyR,0),0.18,opt.seed+9);
   var canopyMat=addWind(new THREE.MeshStandardMaterial({flatShading:true,color:0xffffff,roughness:1}),0.006);
@@ -1146,6 +1226,11 @@ function buildTrees(list,trunkMat,colA,colB,opt){
   var shGeo=new THREE.CircleGeometry(opt.canopyR*1.28,9);shGeo.rotateX(-Math.PI/2);
   var shadows=new THREE.InstancedMesh(shGeo,new THREE.MeshBasicMaterial({color:0x24351a,transparent:true,opacity:0.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),n);
   var bIdx=0,rIdx=0,twIdx=0;
+  var bands=null,bandIdx=0;
+  if(opt.barkBands){
+    var bandGeo=new THREE.CylinderGeometry(opt.trunkR*0.62,opt.trunkR*0.72,0.09,7);
+    bands=new THREE.InstancedMesh(bandGeo,std(0x3a342c,1),n*5);
+  }
   canopies.userData.fullCount=n*opt.blobs;
   for(var i=0;i<n;i++){
     var t=list[i],gy=terrainH(t.x,t.z);
@@ -1155,12 +1240,24 @@ function buildTrees(list,trunkMat,colA,colB,opt){
     dummy.rotation.set(lean,t.rot,(rng()-0.5)*0.24);
     dummy.scale.set(t.s*(0.85+rng()*0.45),t.s*(0.82+rng()*0.55),t.s*(0.85+rng()*0.45));
     dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+    var trunkCol=trunkCols[Math.floor(rng()*trunkCols.length)].clone();
+    trunkCol.offsetHSL(0,0,(rng()-0.5)*0.05);
+    trunks.setColorAt(i,trunkCol);
+    if(bands)for(var bd=0;bd<5;bd++){
+      var bh=0.35+bd*0.19+rng()*0.08;
+      dummy.position.set(t.x+Math.sin(bh*2.2)*opt.trunkR*0.5*t.s,
+        gy+opt.trunkH*bh*t.s,t.z+Math.cos(bh*1.7)*opt.trunkR*0.4*t.s);
+      dummy.rotation.set(lean,t.rot+bd*1.3,(rng()-0.5)*0.24);
+      var bsc=t.s*(1.05-bh*0.35);
+      dummy.scale.set(bsc,t.s,bsc);
+      dummy.updateMatrix();bands.setMatrixAt(bandIdx++,dummy.matrix);
+    }
     for(var rt=0;rt<3;rt++){
       var ra=t.rot+rt*2.15+rng()*0.8;
       dummy.position.set(t.x+Math.cos(ra)*opt.trunkR*0.75*t.s,gy-0.06,t.z+Math.sin(ra)*opt.trunkR*0.75*t.s);
       dummy.rotation.set(Math.sin(ra)*1.05,ra,-Math.cos(ra)*1.05);
       dummy.scale.set(t.s,t.s*(0.8+rng()*0.4),t.s);
-      dummy.updateMatrix();roots.setMatrixAt(rIdx++,dummy.matrix);
+      dummy.updateMatrix();roots.setMatrixAt(rIdx,dummy.matrix);roots.setColorAt(rIdx,trunkCol);rIdx++;
     }
     dummy.position.set(t.x,gy+0.09,t.z);
     dummy.rotation.set(0,t.rot,0);
@@ -1177,7 +1274,7 @@ function buildTrees(list,trunkMat,colA,colB,opt){
       dummy.quaternion.setFromUnitVectors(upVec,dirVec);
       var bs=t.s*(0.75+rng()*0.45);
       dummy.scale.set(bs,bs,bs);
-      dummy.updateMatrix();branches.setMatrixAt(bIdx++,dummy.matrix);
+      dummy.updateMatrix();branches.setMatrixAt(bIdx,dummy.matrix);branches.setColorAt(bIdx,trunkCol);bIdx++;
       for(var tw=0;tw<2;tw++){
         var ta=ba+(tw?0.5:-0.5)+(rng()-0.5)*0.35;
         var tTilt=Math.min(1.15,tilt+0.32+rng()*0.25);
@@ -1189,7 +1286,7 @@ function buildTrees(list,trunkMat,colA,colB,opt){
         dummy.quaternion.setFromUnitVectors(upVec,dirVec);
         var ts=t.s*(0.7+rng()*0.4);
         dummy.scale.set(ts,ts,ts);
-        dummy.updateMatrix();twigs.setMatrixAt(twIdx++,dummy.matrix);
+        dummy.updateMatrix();twigs.setMatrixAt(twIdx,dummy.matrix);twigs.setColorAt(twIdx,trunkCol);twIdx++;
         dirVec.set(Math.sin(tilt)*Math.cos(ba),Math.cos(tilt),Math.sin(tilt)*Math.sin(ba)).normalize();
       }
     }
@@ -1202,8 +1299,13 @@ function buildTrees(list,trunkMat,colA,colB,opt){
       var lift=j===0?opt.canopyR*0.32:(rng()-0.66)*opt.canopyR*0.72*liftAmt;
       var cs=t.s*(j===0?0.78:0.42+rng()*0.38);
       var flat=opt.flatten;
-      if(opt.shape==='pinheiro'){
-        /* copa cónica em camadas: larga em baixo, ponta em cima */
+      if(opt.shape==='pinheiro'&&i%3===0){
+        /* pinheiro-manso: guarda-sol achatado no topo do tronco nu */
+        rad=j===0?0:opt.canopyR*(0.55+rng()*0.85)*cw*1.25;
+        lift=opt.canopyR*(0.55+(rng()-0.5)*0.34);
+        cs=t.s*(j===0?0.8:0.48+rng()*0.3);flat=0.34;
+      }else if(opt.shape==='pinheiro'){
+        /* pinheiro-bravo: copa cónica em camadas, ponta em cima */
         var layer=j/Math.max(1,opt.blobs-1);
         rad=j===0?0:opt.canopyR*(0.95-layer*0.72)*cw;
         lift=opt.canopyR*(-0.55+layer*1.75);
@@ -1218,6 +1320,16 @@ function buildTrees(list,trunkMat,colA,colB,opt){
         rad=j===0?0:opt.canopyR*(0.42+rng()*0.72)*cw;
         lift=(rng()-0.55)*opt.canopyR*0.62;
         cs=t.s*(j===0?0.66:0.36+rng()*0.3);flat=0.68;
+      }else if(opt.shape==='betula'){
+        /* copa oval alta e leve sobre tronco branco fino */
+        rad=j===0?0:opt.canopyR*(0.22+rng()*0.55)*cw;
+        lift=opt.canopyR*(-0.85+j/Math.max(1,opt.blobs-1)*2.0);
+        cs=t.s*(0.5+rng()*0.26);flat=1.25;
+      }else if(opt.shape==='castanheiro'){
+        /* copa larga, redonda e cheia, de outono */
+        rad=j===0?0:opt.canopyR*(0.4+Math.pow(rng(),0.65)*0.92)*cw*1.12;
+        lift=(rng()-0.5)*opt.canopyR*0.78;
+        cs=t.s*(j===0?0.88:0.52+rng()*0.4);flat=0.72;
       }else if(opt.shape==='choupo'){
         rad=j===0?0:opt.canopyR*(0.16+rng()*0.4)*cw;
         lift=opt.canopyR*(-0.7+j/Math.max(1,opt.blobs-1)*1.9);
@@ -1231,12 +1343,13 @@ function buildTrees(list,trunkMat,colA,colB,opt){
       dummy.scale.set(cs*cw*(0.85+rng()*0.5),cs*flat*ch*(0.8+rng()*0.45),cs*cw*(0.85+rng()*0.5));
       var cSlot=j*n+i;dummy.updateMatrix();canopies.setMatrixAt(cSlot,dummy.matrix);
       var sunDot=j===0?0.25:(Math.cos(ang)*-0.93+Math.sin(ang)*0.36);
-      var treeTint=(i*0.37)%1;
-      tmpColor.copy(colA).lerp(colB,clamp(0.3+treeTint*0.36+sunDot*0.38+(rng()-0.5)*0.18,0,1));
-      if(sunDot>0.45)tmpColor.lerp(new THREE.Color(0x9aa84e),0.24);
-      else if(sunDot<-0.45)tmpColor.lerp(new THREE.Color(0x243d22),0.3);
-      if(lift<0)tmpColor.lerp(new THREE.Color(0x2e4a28),0.2);
-      if(opt.shape!=='oliveira'&&rng()<0.1)tmpColor.lerp(new THREE.Color(0xc07a2e),0.5); /* ocre de outono */
+      var tone=tones[(i*7+Math.floor((i*0.37)%1*tones.length))%tones.length];
+      /* sombra interior -> principal -> pontas ao sol, conforme
+         o volume está dentro/fora, em baixo/cima e virado ao sol */
+      var lightAmt=clamp(0.42+sunDot*0.34+lift/(opt.canopyR*2.4)+
+        (j===0?-0.12:0.08)+(rng()-0.5)*0.22,0,1);
+      if(lightAmt<0.5)tmpColor.copy(tone[0]).lerp(tone[1],lightAmt*2);
+      else tmpColor.copy(tone[1]).lerp(tone[2],(lightAmt-0.5)*2);
       canopies.setColorAt(cSlot,tmpColor);
     }
     if(Math.abs(t.x)<HX&&Math.abs(t.z)<HZ)addCollider(t.x,t.z,Math.max(0.2,opt.trunkR*t.s*0.92),gy-0.5,gy+opt.trunkH*t.s+0.6);
@@ -1245,17 +1358,47 @@ function buildTrees(list,trunkMat,colA,colB,opt){
   shadows.receiveShadow=false;
   canopyMeshes.push(canopies);
   scene.add(shadows);scene.add(roots);scene.add(trunks);scene.add(branches);scene.add(twigs);scene.add(canopies);
+  if(bands){bands.count=bandIdx;scene.add(bands);}
 }
+/* paletas [sombra, principal, pontas ao sol] por espécie, com as
+   cores de outono da Pedra Ferida misturadas nos verdes */
 buildTrees(sobreiros,MAT.tronco,new THREE.Color(0x3d6030),new THREE.Color(0x6d8a42),
-  {shape:'sobreiro',trunkH:2.7,trunkR:0.66,canopyR:3.0,canopyY:4.0,blobs:7,branches:3,branchTilt:0.72,flatten:0.62,spread:1.1,lift:0.8,seed:11});
+  {shape:'sobreiro',trunkH:2.7,trunkR:0.66,canopyR:3.0,canopyY:4.0,blobs:7,branches:3,branchTilt:0.72,flatten:0.62,spread:1.1,lift:0.8,seed:11,
+   trunkCols:[0x8a5a3a,0x7c4a30,0x9a6a44,0x6e4630],
+   tones:[[0x2c4a26,0x46662e,0x8aa04a],[0x2e4c28,0x3d6030,0x7d9a44],
+          [0x33502a,0x527038,0x9aa84e],[0x2c4424,0x40602c,0xa8a04a]]});
 buildTrees(carvalhos,MAT.tronco,new THREE.Color(0x406636),new THREE.Color(0x7c9a46),
-  {shape:'carvalho',trunkH:2.4,trunkR:0.72,canopyR:3.4,canopyY:3.7,blobs:8,branches:4,branchTilt:0.85,flatten:0.55,spread:1.2,lift:0.6,seed:53});
+  {shape:'carvalho',trunkH:2.4,trunkR:0.72,canopyR:3.4,canopyY:3.7,blobs:8,branches:4,branchTilt:0.85,flatten:0.55,spread:1.2,lift:0.6,seed:53,
+   trunkCols:[0x6e4a2e,0x7c5636,0x5d3e26],
+   tones:[[0x2e5228,0x4a7034,0xa8a84e],[0x33582c,0x5c8038,0xb8b058],
+          [0x2c4c26,0x3f6630,0x8aa04a],[0x4a5226,0x7a7a34,0xc8983a],
+          [0x3a4c24,0x667a36,0xd9a83e]]});
 buildTrees(oliveiras,MAT.troncoOl,new THREE.Color(0x6d8260),new THREE.Color(0xb4c09c),
-  {shape:'oliveira',twist:1.15,trunkH:1.8,trunkR:0.62,canopyR:1.8,canopyY:2.8,blobs:6,branches:3,branchTilt:0.68,flatten:0.68,spread:1.05,lift:0.7,seed:23});
+  {shape:'oliveira',twist:1.15,trunkH:1.8,trunkR:0.62,canopyR:1.8,canopyY:2.8,blobs:6,branches:3,branchTilt:0.68,flatten:0.68,spread:1.05,lift:0.7,seed:23,
+   trunkCols:[0x7a6a52,0x6e5c44,0x8a7a5e],
+   tones:[[0x4c5e46,0x70825e,0xb8c4a4],[0x546650,0x7d9070,0xc4d0ae],
+          [0x44543e,0x64785a,0xaab89a]]});
 buildTrees(pinheiros,MAT.tronco,new THREE.Color(0x2f5232),new THREE.Color(0x527a3e),
-  {shape:'pinheiro',trunkH:6.4,trunkR:0.46,canopyR:2.9,canopyY:7.6,blobs:8,branches:2,branchTilt:0.9,flatten:0.5,spread:0.95,lift:0.6,seed:37});
+  {shape:'pinheiro',trunkH:6.4,trunkR:0.46,canopyR:2.9,canopyY:7.6,blobs:8,branches:2,branchTilt:0.9,flatten:0.5,spread:0.95,lift:0.6,seed:37,
+   trunkCols:[0x7c4a2c,0x6e4026,0x8a5636],
+   tones:[[0x1c3a24,0x2c5232,0x4a7d52],[0x1f4028,0x33582f,0x527a44],
+          [0x18331f,0x264a2e,0x3d6b4a]]});
 buildTrees(choupos,MAT.troncoOl,new THREE.Color(0x406636),new THREE.Color(0x7c9a46),
-  {shape:'choupo',trunkH:4.6,trunkR:0.4,canopyR:1.6,canopyY:6.4,blobs:6,branches:2,branchTilt:0.4,flatten:1.35,spread:0.6,lift:1.1,seed:41});
+  {shape:'choupo',trunkH:4.6,trunkR:0.4,canopyR:1.6,canopyY:6.4,blobs:6,branches:2,branchTilt:0.4,flatten:1.35,spread:0.6,lift:1.1,seed:41,
+   trunkCols:[0x8a7a62,0x7a6a52],
+   tones:[[0x33582c,0x639244,0xa8bc58],[0x3a6030,0x709c46,0xbcc464],
+          [0x6e5a24,0xc9a83a,0xe8d86a]]});
+buildTrees(betulas,MAT.troncoOl,new THREE.Color(0xd9a832),new THREE.Color(0xf2d86a),
+  {shape:'betula',barkBands:true,trunkH:4.8,trunkR:0.3,canopyR:1.9,canopyY:6.2,blobs:7,branches:3,branchTilt:0.5,flatten:1.25,spread:0.7,lift:1.1,seed:67,
+   trunkCols:[0xf0ead8,0xe4dcc4,0xd8d0b8],
+   tones:[[0x9a6a24,0xd9a832,0xf2d86a],[0xa87a28,0xe8bc3e,0xf6e28a],
+          [0x8a5a20,0xc98a2a,0xecc95e],[0xb07a26,0xe0a83a,0xf2dc7a]]});
+buildTrees(castanheiros,MAT.tronco,new THREE.Color(0xa85a24),new THREE.Color(0xe09a3a),
+  {shape:'castanheiro',trunkH:2.9,trunkR:0.68,canopyR:3.2,canopyY:4.3,blobs:8,branches:4,branchTilt:0.8,flatten:0.72,spread:1.12,lift:0.7,seed:71,
+   trunkCols:[0x5d3e26,0x6e4a2e,0x4c3220],
+   tones:[[0x6e3a1e,0xa85a24,0xe09a3a],[0x7a4020,0xb86a2a,0xe8bc4a],
+          [0x5e2e1a,0x8a4a26,0xc97a34],[0x6e2418,0xa83a22,0xd96a2e],
+          [0x7a4a1e,0xc98a2e,0xf0cc5e]]});
 
 /* ---------- vegetação miúda (instancing) ---------- */
 function scatter(count,place,geo,mat,cast){
@@ -1506,8 +1649,8 @@ densityMeshes.push(buildInstanced(800,tuftGeo(5,0.2,0.05),
 var moitas=[];
 (function(){
   /* [folhagem escura, folhagem clara, flor] — cor da flor nunca pinta a moita */
-  var species=[[0x3f5c2e,0x5c7a3e,0xf6f1e4],[0x46622e,0x5f7a3a,0x9a76b0],
-               [0x4a6a30,0x6d8a3e,0xe8c95a],[0x54685a,0x74876c,0xc8b8d8]];
+  var species=[[0x3f5c2e,0x5c7a3e,0xffffff],[0x46622e,0x5f7a3a,0xa87ac4],
+               [0x4a6a30,0x6d8a3e,0xf2d13e],[0x54685a,0x7d9478,0x9ab8d8]];
   var tries=0;
   while(moitas.length<520&&tries<16000){
     tries++;
@@ -1562,10 +1705,10 @@ var moitas=[];
       },true);
     densityMeshes.push(mesh);canopyMeshes.push(mesh);
     /* flor da espécie em pontinhos legíveis */
-    var flowers=buildInstanced(list.length*5,new THREE.IcosahedronGeometry(0.055,0),
+    var flowers=buildInstanced(list.length*7,new THREE.IcosahedronGeometry(0.075,0),
       new THREE.MeshStandardMaterial({flatShading:true,color:0xffffff,roughness:0.9}),
       function(i){
-        var m=list[Math.floor(i/5)];
+        var m=list[Math.floor(i/7)];
         var a=rng()*6.28,rr=rng()*0.5*m.s;
         tmpColor.setHex(m.flower);
         return{x:m.x+Math.cos(a)*rr,z:m.z+Math.sin(a)*rr,
@@ -2195,6 +2338,145 @@ function roofPrism(w,h,d,mat){
   });
   return g;
 }
+
+/* ---------- casas com alma: peças partilhadas ----------
+   Base de pedra, cantos gastos, portadas, beirais com vigas,
+   chaminé afunilada e empena caiada — o monte alentejano low-poly
+   habitado, nunca caixa branca direita com telhado pousado. */
+function stoneBase(parent,w,d,cx,cz,h){
+  h=h||0.62;
+  box(w+0.34,h,d+0.34,MAT.pedra,cx,h/2-0.06,cz,parent);
+  if(QUALITY.software)return;
+  /* pedras individuais a sair da base, tamanhos e tons variados */
+  var n=Math.max(5,Math.round(w/1.7));
+  for(var i=0;i<n;i++){
+    var fx=cx-w/2+(i+0.5)*w/n+(rng()-0.5)*0.3;
+    (i%2?[cz+d/2+0.14]:[cz+d/2+0.14,cz-d/2-0.14]).forEach(function(fz){
+      var st=new THREE.Mesh(irregular(new THREE.DodecahedronGeometry(0.2+rng()*0.13,0),0.28,900+i*7+(fz>cz?3:0)),
+        rng()<0.5?MAT.pedra:MAT.pedraClara);
+      st.position.set(fx,0.14+rng()*0.3,fz);st.scale.y=0.72;
+      st.rotation.y=rng()*3;st.castShadow=true;parent.add(st);
+    });
+  }
+}
+function cornerStones(parent,w,d,cx,cz,h){
+  if(QUALITY.software)return;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
+    for(var i=0;i<Math.floor(h/1.15);i++){
+      var long=i%2===0;
+      box(long?0.78:0.5,0.52,long?0.5:0.78,i%3?MAT.pedraClara:MAT.brancoVelho,
+        cx+c[0]*(w/2-0.08),0.65+i*1.15,cz+c[1]*(d/2-0.08),parent);
+    }
+  });
+}
+function shutterWindow(parent,x,y,z,ry,w,h,opts){
+  opts=opts||{};
+  var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;parent.add(g);
+  var frame=opts.frame||MAT.azul;
+  box(w+0.3,h+0.3,0.14,MAT.brancoVelho,0,0,0,g);                 /* moldura caiada */
+  box(w,h,0.18,opts.lit?MAT.vidroQuente:MAT.escuro,0,0,0.02,g); /* vidro */
+  box(0.07,h,0.2,frame,0,0,0.05,g);
+  box(w,0.07,0.2,frame,0,0.1,0.05,g);
+  box(w+0.44,0.16,0.4,MAT.pedra,0,-h/2-0.2,0.1,g);               /* peitoril de pedra */
+  box(w+0.4,0.18,0.3,MAT.pedra,0,h/2+0.22,0.06,g);               /* lintel */
+  /* portadas de tábuas: uma aberta encostada, outra entreaberta */
+  [-1,1].forEach(function(sd){
+    var sh=new THREE.Group();
+    sh.position.set(sd*(w/2+0.16),0,0.1);
+    sh.rotation.y=sd*(opts.shutterOpen==null?0.5:opts.shutterOpen)*(sd<0?1:0.45);
+    g.add(sh);
+    box(w*0.92,h,0.06,frame,sd*w*0.46,0,0,sh);
+    box(0.045,h,0.075,MAT.azulGasto,sd*w*0.46,0,0.01,sh);
+    box(w*0.92,0.12,0.09,MAT.madeiraVelha,sd*w*0.42,h*0.32,0.05,sh);
+    box(w*0.92,0.12,0.09,MAT.madeiraVelha,sd*w*0.42,-h*0.32,0.05,sh);
+  });
+  if(opts.flowers&&!QUALITY.software){ /* vaso de gerânios no peitoril */
+    var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.12,0.26,9),MAT.telha);
+    pot.position.set(w*0.28,-h/2-0.02,0.3);pot.castShadow=true;g.add(pot);
+    var bush=new THREE.Mesh(irregular(new THREE.IcosahedronGeometry(0.24,1),0.3,1200+x*10),
+      std(0x4f7a33,1));
+    bush.position.set(w*0.28,-h/2+0.24,0.3);bush.scale.y=0.75;g.add(bush);
+    for(var fl=0;fl<5;fl++){
+      var fm=new THREE.Mesh(new THREE.IcosahedronGeometry(0.055,0),
+        std(fl%2?0xc23b2a:0xe86a7a,0.9));
+      fm.position.set(w*0.28+(rng()-0.5)*0.34,-h/2+0.3+rng()*0.14,0.3+(rng()-0.5)*0.2);
+      g.add(fm);
+    }
+  }
+  return g;
+}
+function plankDoor(parent,x,y,z,ry,w,h,mat){
+  var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;parent.add(g);
+  box(w+0.34,h+0.24,0.16,MAT.brancoVelho,0,0.06,-0.03,g);
+  var n=Math.max(3,Math.round(w/0.34));
+  for(var i=0;i<n;i++)
+    box(w/n-0.03,h,0.1,i%2?mat:MAT.azulGasto,-w/2+(i+0.5)*w/n,0,0.04,g);
+  box(w,0.16,0.14,MAT.madeiraVelha,0,h*0.34,0.08,g);
+  box(w,0.16,0.14,MAT.madeiraVelha,0,-h*0.34,0.08,g);
+  var diag=box(w*1.08,0.13,0.12,MAT.madeiraVelha,0,0,0.08,g);
+  diag.rotation.z=Math.atan2(h*0.68,w)*0.92;
+  var knob=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),std(0x3a342c,0.5));
+  knob.position.set(w/2-0.22,0,0.16);g.add(knob);
+  box(w+0.5,0.2,0.42,MAT.pedra,0,h/2+0.24,0.08,g);               /* lintel */
+  box(w+0.6,0.18,0.85,MAT.pedra,0,-h/2-0.02,0.34,g);             /* degrau gasto */
+  return g;
+}
+function gableWall(parent,w,h,x,y,z,ry){
+  var shape=new THREE.Shape();
+  shape.moveTo(-w/2,0);shape.lineTo(w/2,0);shape.lineTo(0,h);shape.closePath();
+  var geo=new THREE.ExtrudeGeometry(shape,{depth:0.3,bevelEnabled:false});
+  geo.translate(0,0,-0.15);
+  var m=new THREE.Mesh(geo,MAT.branco);
+  m.position.set(x,y,z);m.rotation.y=ry||0;
+  m.castShadow=true;m.receiveShadow=true;parent.add(m);
+  return m;
+}
+function eaveBeams(parent,len,x,y,z,ry){
+  if(QUALITY.software)return;
+  /* pontas de viga de madeira a sair sob o beiral */
+  var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;parent.add(g);
+  var n=Math.max(4,Math.round(len/2.1));
+  for(var i=0;i<n;i++)
+    box(0.16,0.18,0.85,MAT.madeiraVelha,-len/2+(i+0.5)*len/n,0,0.18,g);
+  return g;
+}
+function chimneyAlentejo(parent,x,y,z,h){
+  var g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+  var body=new THREE.Mesh(new THREE.CylinderGeometry(0.72,0.95,h,4),MAT.branco);
+  body.rotation.y=Math.PI/4;body.position.y=h/2;
+  body.castShadow=true;body.receiveShadow=true;g.add(body);
+  box(1.55,0.34,1.55,MAT.azul,0,h*0.32,0,g);                     /* faixa azul */
+  box(1.7,0.3,1.7,MAT.telha,0,h+0.12,0,g);                       /* remate de telha */
+  box(0.85,0.34,0.85,MAT.escuro,0,h+0.34,0,g);                   /* boca */
+  [[-0.62,-0.62],[0.62,-0.62],[-0.62,0.62],[0.62,0.62]].forEach(function(c){
+    box(0.3,0.5,0.3,MAT.brancoVelho,c[0],h+0.32,c[1],g);         /* pináculos */
+  });
+  return g;
+}
+function wornPatches(parent,w,h,cx,cy,cz,ry,n){
+  if(QUALITY.software)return;
+  /* manchas de caiado gasto e remendos, rentes à parede */
+  var g=new THREE.Group();g.position.set(cx,cy,cz);g.rotation.y=ry||0;parent.add(g);
+  for(var i=0;i<(n||7);i++){
+    var pw=0.7+rng()*1.7,ph=0.5+rng()*1.3;
+    var m=box(pw,ph,0.045,rng()<0.6?MAT.brancoVelho:MAT.pedraClara,
+      (rng()-0.5)*(w-pw), (rng()-0.5)*(h-ph),0.02,g);
+    m.castShadow=false;m.rotation.z=(rng()-0.5)*0.05;
+  }
+  return g;
+}
+function woodPile(parent,x,y,z,ry,n){
+  var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;parent.add(g);
+  for(var i=0;i<(n||16);i++){
+    var log=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,1.55,7),
+      i%3?MAT.tronco:MAT.madeiraVelha);
+    log.rotation.x=Math.PI/2;log.rotation.y=(rng()-0.5)*0.08;
+    log.position.set((i%5-2)*0.3,0.16+Math.floor(i/5)*0.27,(rng()-0.5)*0.12);
+    log.castShadow=true;g.add(log);
+  }
+  return g;
+}
+
 function signTexture(text,sub,bg,fg){
   var cv=document.createElement('canvas');cv.width=512;cv.height=sub?192:128;
   var g=cv.getContext('2d');
@@ -2231,36 +2513,108 @@ function signBoard(w,h,text,sub,bg,fg){
   var gy=terrainH(LODGE.x,LODGE.z);
   g.position.set(LODGE.x,gy,LODGE.z);
   g.rotation.y=Math.PI/2; /* fachada virada a este, para a herdade */
+  /* corpo principal: volumes desiguais, não uma caixa direita —
+     casa alta, ala baixa a sul e anexo de arrumos a norte */
   box(24,6,11,MAT.branco,0,3,0,g);
-  box(24.15,1.05,11.15,MAT.azul,0,0.53,0,g);
-  var roof=roofPrism(12.8,3.5,25.8,MAT.telha);
+  stoneBase(g,24,11,0,0,0.7);
+  box(24.15,0.72,11.15,MAT.azul,0,0.98,0,g);                     /* faixa azul */
+  box(24.12,0.3,11.12,MAT.azulGasto,0,5.72,0,g);                /* filete sob o beiral */
+  cornerStones(g,24,11,0,0,5.6);
+  wornPatches(g,22,4.6,0,3.1,5.52,0,9);
+  wornPatches(g,22,4.6,0,3.1,-5.52,Math.PI,6);
+  var roof=roofPrism(12.9,3.5,25.9,MAT.telha);
   roof.rotation.y=Math.PI/2;roof.position.set(0,6,0);g.add(roof);
-  box(2,4,2,MAT.branco,-7.5,8.8,0,g);
-  box(2.5,0.4,2.5,MAT.azul,-7.5,10.9,0,g);
-  box(1.7,3.1,0.18,MAT.azul,-4,1.55,5.56,g);
-  [-9.5,0.5,6,9.8].forEach(function(wx){
-    box(1.5,1.9,0.16,MAT.escuro,wx,3.4,5.56,g);
-    box(1.8,0.16,0.34,MAT.azul,wx,2.36,5.6,g);
-    box(0.14,1.9,0.2,MAT.azul,wx,3.4,5.6,g);
-  });
-  [-7,3].forEach(function(wx){box(1.4,1.7,0.16,MAT.escuro,wx,3.4,-5.56,g);});
-  /* placa do lodge */
-  var placa=new THREE.Mesh(new THREE.PlaneGeometry(7.6,2.85),
+  gableWall(g,10.9,3.35,-12.02,6,0,Math.PI/2);
+  gableWall(g,10.9,3.35,12.02,6,0,Math.PI/2);
+  eaveBeams(g,23,0,5.82,5.5,0);
+  eaveBeams(g,23,0,5.82,-5.5,Math.PI);
+  chimneyAlentejo(g,-7.5,6.7,0,3.7);
+  chimneyAlentejo(g,8.6,6.9,0,3.1);
+  plankDoor(g,-4,1.62,5.56,0,1.8,3.15,MAT.azul);
+  /* candeeiro quente junto à porta */
+  box(0.1,0.1,0.5,MAT.escuro,-2.75,3.35,5.75,g);
+  var lantern=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,0.34,8),MAT.vidroQuente);
+  lantern.position.set(-2.75,3.12,5.95);g.add(lantern);
+  box(0.42,0.08,0.42,MAT.escuro,-2.75,3.34,5.95,g);
+  shutterWindow(g,-9.5,3.55,5.56,0,1.35,1.8,{flowers:true,shutterOpen:0.85});
+  shutterWindow(g,0.5,3.55,5.56,0,1.35,1.8,{lit:true,shutterOpen:0.25});
+  shutterWindow(g,6,3.55,5.56,0,1.35,1.8,{flowers:true,shutterOpen:1.15});
+  shutterWindow(g,9.8,3.4,5.56,0,1.15,1.55,{shutterOpen:0.55});
+  shutterWindow(g,-7,3.4,-5.56,Math.PI,1.2,1.6,{shutterOpen:0.7});
+  shutterWindow(g,3,3.4,-5.56,Math.PI,1.2,1.6,{lit:true,shutterOpen:0.2});
+  shutterWindow(g,-12.06,3.3,0,-Math.PI/2,1.1,1.45,{shutterOpen:0.9});
+  /* placa do lodge, mais pequena e assente como azulejo */
+  var placa=new THREE.Mesh(new THREE.PlaneGeometry(6.4,2.4),
     new THREE.MeshStandardMaterial({flatShading:true,map:signTexture('MONTE BRANCO','lodge','#f6f1e4','#2e5f9e'),roughness:0.85}));
-  placa.position.set(2.5,5.15,5.58);g.add(placa);
-  /* alpendre / varanda */
-  box(15,0.24,4,MAT.telha,-1,4.1,7.4,g);
-  [-7.8,-1,5.8].forEach(function(px){
-    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,4,7),MAT.madeira);
-    post.position.set(px,2,9.1);post.castShadow=true;g.add(post);
+  placa.position.set(3.2,5.0,5.58);g.add(placa);
+  box(6.6,2.6,0.08,MAT.azul,3.2,5.0,5.53,g);
+  /* ala baixa a sul: cozinha/forno, telhado mais baixo e inclinado */
+  box(7.4,4.15,9.2,MAT.branco,-15.6,2.07,-0.5,g);
+  stoneBase(g,7.4,9.2,-15.6,-0.5,0.62);
+  box(7.55,0.62,9.35,MAT.azul,-15.6,0.9,-0.5,g);
+  cornerStones(g,7.4,9.2,-15.6,-0.5,3.9);
+  var roofWing=roofPrism(10.1,2.15,8.6,MAT.telhaVelha);
+  roofWing.rotation.y=Math.PI/2;roofWing.position.set(-15.6,4.15,-0.5);g.add(roofWing);
+  gableWall(g,9.1,2.0,-19.32,4.15,-0.5,Math.PI/2);
+  eaveBeams(g,7,-15.6,3.95,4.12,0);
+  chimneyAlentejo(g,-17.6,4.6,-0.5,2.7);
+  plankDoor(g,-14.2,1.45,4.16,0,1.45,2.75,MAT.madeira);
+  shutterWindow(g,-17.4,2.65,4.16,0,1.05,1.35,{lit:true,flowers:true,shutterOpen:0.6});
+  woodPile(g,-18.6,0.05,5.3,0.12,18);
+  /* alpendre: uma água inclinada sobre vigas, sombra a sério */
+  var porchRoof=box(15.6,0.2,4.7,MAT.telha,-1,4.32,7.55,g);
+  porchRoof.rotation.x=0.17;
+  var porchBeam=box(15.6,0.26,0.3,MAT.madeiraVelha,-1,3.86,9.42,g);
+  for(var rb2=0;rb2<11;rb2++){
+    var rafter=box(0.15,0.16,4.5,MAT.madeiraVelha,-7.9+rb2*1.38,4.12,7.55,g);
+    rafter.rotation.x=0.17;
+  }
+  [-7.8,-4.4,-1,2.4,5.8].forEach(function(px){
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.16,3.86,8),MAT.madeira);
+    post.position.set(px,1.93,9.42);post.castShadow=true;g.add(post);
+    box(0.52,0.5,0.52,MAT.pedra,px,0.25,9.42,g);                 /* base de pedra do poste */
+    var brace=box(0.11,1.05,0.11,MAT.madeiraVelha,px,3.42,9.05,g);
+    brace.rotation.x=0.72;
   });
-  box(15,0.18,4.2,MAT.pedra,-1,0.09,7.4,g);
-  /* anexo */
-  box(10,4.1,8,MAT.branco,19,2.05,1.5,g);
-  box(10.15,0.9,8.15,MAT.azul,19,0.45,1.5,g);
-  var roof2=roofPrism(9.4,2.4,11.4,MAT.telha);
+  box(15.4,0.18,4.5,MAT.pedra,-1,0.09,7.55,g);
+  /* vida no alpendre: mesa, bancos, vasos e cestos */
+  box(2.6,0.13,1.05,MAT.madeira,2.8,0.86,7.6,g);
+  [-0.62,0.62].forEach(function(v){box(2.35,0.1,0.34,MAT.madeira,2.8,0.5,7.6+v,g);});
+  [[1.75,7.25],[3.85,7.25],[1.75,7.95],[3.85,7.95]].forEach(function(c){
+    box(0.13,0.86,0.13,MAT.madeiraVelha,c[0],0.43,c[1],g);});
+  [-6.6,5.1].forEach(function(px2,i2){
+    var pot2=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.27,0.58,9),MAT.telha);
+    pot2.position.set(px2,0.47,9.0);pot2.castShadow=true;g.add(pot2);
+    var bush2=new THREE.Mesh(irregular(new THREE.IcosahedronGeometry(0.52,1),0.3,1400+i2),
+      std(i2?0x7a5a8e:0x4f7a33,1));
+    bush2.position.set(px2,1.12,9.0);bush2.scale.y=0.78;bush2.castShadow=true;g.add(bush2);
+  });
+  /* anexo de arrumos a norte, com portão de tábuas e palheiro */
+  box(10,4.1,8,MAT.brancoVelho,19,2.05,1.5,g);
+  stoneBase(g,10,8,19,1.5,0.62);
+  box(10.15,0.66,8.15,MAT.azul,19,0.92,1.5,g);
+  cornerStones(g,10,8,19,1.5,3.8);
+  wornPatches(g,9,3.2,19,2.3,5.52,0,5);
+  var roof2=roofPrism(9.4,2.4,11.4,MAT.telhaVelha);
   roof2.rotation.y=Math.PI/2;roof2.position.set(19,4.1,1.5);g.add(roof2);
-  box(3.8,3,0.18,MAT.madeira,19,1.5,5.56,g);
+  gableWall(g,7.9,2.25,24.02,4.1,1.5,Math.PI/2);
+  gableWall(g,7.9,2.25,13.98,4.1,1.5,Math.PI/2);
+  eaveBeams(g,9.5,19,3.9,5.5,0);
+  plankDoor(g,17.6,1.55,5.56,0,3.5,2.95,MAT.madeira);
+  shutterWindow(g,21.6,2.7,5.56,0,0.95,1.15,{shutterOpen:1.25});
+  box(1.15,1.05,0.14,MAT.escuro,19,4.85,5.02,g);                 /* boca do palheiro */
+  box(1.35,0.14,0.3,MAT.madeiraVelha,19,4.28,5.12,g);
+  /* alpendre encostado ao anexo: lenha, escada e alfaias */
+  var lean=box(6.4,0.16,2.7,MAT.telhaVelha,20.6,2.95,6.85,g);
+  lean.rotation.x=0.24;
+  [17.8,20.6,23.4].forEach(function(px3){
+    var lp=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.13,2.62,7),MAT.madeiraVelha);
+    lp.position.set(px3,1.31,8.0);lp.castShadow=true;g.add(lp);
+  });
+  woodPile(g,22.7,0.05,6.7,0,15);
+  var ladder=new THREE.Group();ladder.position.set(15.1,0,6.15);ladder.rotation.x=-0.22;g.add(ladder);
+  [-0.26,0.26].forEach(function(lx){box(0.09,3.9,0.09,MAT.madeiraVelha,lx,1.95,0,ladder);});
+  for(var lr=0;lr<8;lr++)box(0.58,0.07,0.07,MAT.madeira,0,0.42+lr*0.44,0,ladder);
   scene.add(g);
   /* paredes do monte e do anexo como segmentos (sem círculos gigantes) */
   addColliderSeg(LODGE.x-5.5,LODGE.z-12,LODGE.x-5.5,LODGE.z+12,0.3,gy-0.6,gy+6);
@@ -2271,6 +2625,10 @@ function signBoard(w,h,text,sub,bg,fg){
   addColliderSeg(LODGE.x+5.5,LODGE.z-24,LODGE.x+5.5,LODGE.z-14,0.3,gy-0.6,gy+4.1);
   addColliderSeg(LODGE.x-2.5,LODGE.z-24,LODGE.x+5.5,LODGE.z-24,0.3,gy-0.6,gy+4.1);
   addColliderSeg(LODGE.x-2.5,LODGE.z-14,LODGE.x+5.5,LODGE.z-14,0.3,gy-0.6,gy+4.1);
+  /* ala baixa a sul (local x -19,3..-11,9 -> mundo z +11,9..+19,3) */
+  addColliderSeg(LODGE.x-5.1,LODGE.z+11.9,LODGE.x-5.1,LODGE.z+19.3,0.3,gy-0.6,gy+4.15);
+  addColliderSeg(LODGE.x+4.1,LODGE.z+11.9,LODGE.x+4.1,LODGE.z+19.3,0.3,gy-0.6,gy+4.15);
+  addColliderSeg(LODGE.x-5.1,LODGE.z+19.3,LODGE.x+4.1,LODGE.z+19.3,0.3,gy-0.6,gy+4.15);
   /* piso e postes do alpendre */
   extraSurfaces.push({type:'rect',cx:LODGE.x+7.4,cz:LODGE.z+1,hx:2,hz:7.5,rot:0,y:gy+0.18});
   [-7.8,-1,5.8].forEach(function(px){addCollider(LODGE.x+9.1,LODGE.z-px,0.14,gy-0.4,gy+4);});
@@ -2351,7 +2709,7 @@ function signBoard(w,h,text,sub,bg,fg){
   scene.add(board);
   addCollider(bx,bz,0.55);
   /* sobreiro grande de sombra no terreiro */
-  var tx=-302,tz=-288,tgy=terrainH(tx,tz);
+  var tx=-318,tz=-297,tgy=terrainH(tx,tz);
   var trunk=new THREE.Mesh(irregular(new THREE.CylinderGeometry(0.42,0.74,4.4,14,4),0.08,77),MAT.tronco);
   trunk.position.set(tx,tgy+2.2,tz);trunk.rotation.z=0.05;trunk.castShadow=true;scene.add(trunk);
   var upV=new THREE.Vector3(0,1,0);
@@ -2376,10 +2734,10 @@ function signBoard(w,h,text,sub,bg,fg){
   var copaTones=[0x3f5c28,0x4a6a30,0x557a36,0x46662c,0x5c7f2e,0x3a5626,0x67843a];
   for(var bi=0;bi<19;bi++){
     var bmat=new THREE.MeshStandardMaterial({flatShading:true,color:copaTones[bi%copaTones.length],roughness:1});
-    var blob=new THREE.Mesh(irregular(new THREE.SphereGeometry(bi===0?2.7:1.05+rng()*0.95,16,12),0.14,950+bi),bmat);
+    var blob=new THREE.Mesh(irregular(new THREE.SphereGeometry(bi===0?1.85:0.68+rng()*0.52,14,10),0.14,950+bi),bmat);
     var ba=bi/18*6.28+rng()*0.6;
-    var brad=bi===0?0:1.7+rng()*1.9;
-    blob.position.set(tx+Math.cos(ba)*brad,tgy+6.7+(bi===0?1.15:(rng()-0.45)*1.9),tz+Math.sin(ba)*brad);
+    var brad=bi===0?0:1.05+rng()*1.05;
+    blob.position.set(tx+Math.cos(ba)*brad,tgy+7.0+(bi===0?1.0:(rng()-0.45)*1.6),tz+Math.sin(ba)*brad);
     blob.scale.set(1+rng()*0.35,0.66+rng()*0.26,1+rng()*0.35);
     blob.rotation.set(rng()*3,rng()*3,rng()*3);
     blob.castShadow=true;scene.add(blob);
@@ -2499,6 +2857,28 @@ function signBoard(w,h,text,sub,bg,fg){
     barrel.castShadow=true;scene.add(barrel);
     addCollider(bp[0],bp[1],0.44);
   });
+  /* carroça de mão com feno junto ao muro do terreiro */
+  var hcart=new THREE.Group();
+  hcart.position.set(-300,terrainH(-300,-300),-300);hcart.rotation.y=0.55;scene.add(hcart);
+  box(2.5,0.15,1.45,MAT.madeira,0,0.92,0,hcart);
+  [-0.7,0.7].forEach(function(v){box(2.5,0.46,0.09,MAT.madeiraVelha,0,1.2,v,hcart);});
+  [-1.22,1.22].forEach(function(u){box(0.09,0.46,1.45,MAT.madeiraVelha,u,1.2,0,hcart);});
+  [-0.82,0.82].forEach(function(v){
+    var hw=new THREE.Mesh(new THREE.TorusGeometry(0.58,0.07,9,20),MAT.madeiraVelha);
+    hw.position.set(-0.25,0.58,v);hw.castShadow=true;hcart.add(hw);
+    for(var hs=0;hs<6;hs++){
+      var hsp=box(0.06,1.08,0.06,MAT.madeira,-0.25,0.58,v,hcart);
+      hsp.rotation.z=hs*Math.PI/6;
+    }
+  });
+  [-0.48,0.48].forEach(function(v){
+    var hshaft=box(2.1,0.09,0.09,MAT.madeira,2.15,0.62,v,hcart);
+    hshaft.rotation.z=-0.2;
+    box(0.1,0.62,0.1,MAT.madeiraVelha,1.05,0.31,v,hcart);
+  });
+  var hay=new THREE.Mesh(irregular(new THREE.IcosahedronGeometry(0.85,1),0.22,1500),MAT.feno);
+  hay.position.set(-0.2,1.42,0);hay.scale.set(1.35,0.62,0.85);hay.castShadow=true;hcart.add(hay);
+  addCollider(-300,-300,1.35,terrainH(-300,-300)-0.4,terrainH(-300,-300)+1.8);
   /* hera e vigas caídas na ruína */
   for(var iv=0;iv<12;iv++){
     var a=iv/12*6.283;
@@ -2585,6 +2965,20 @@ function signBoard(w,h,text,sub,bg,fg){
   box(1.1,0.09,0.28,MAT.azul,0,8.6,3.5,g);
   box(1.7,0.18,0.44,MAT.pedra,0,7.58,3.48,g);
   box(1.15,1.35,0.2,MAT.escuro,2.6,5.6,2.6,g).rotation.y=0.78;
+  shutterWindow(g,-2.55,4.6,2.95,0.72,0.85,1.1,{shutterOpen:0.8});
+  /* anexo baixo do moleiro, encostado à torre */
+  var annex=new THREE.Group();annex.position.set(-5.6,0,1.8);annex.rotation.y=0.5;g.add(annex);
+  box(4.6,2.7,3.6,MAT.brancoVelho,0,1.35,0,annex);
+  stoneBase(annex,4.6,3.6,0,0,0.52);
+  box(4.75,0.5,3.75,MAT.azul,0,0.78,0,annex);
+  cornerStones(annex,4.6,3.6,0,0,2.5);
+  var annexRoof=roofPrism(4.5,1.35,5.5,MAT.telhaVelha);
+  annexRoof.rotation.y=Math.PI/2;annexRoof.position.set(0,2.7,0);annex.add(annexRoof);
+  gableWall(annex,3.55,1.22,-2.32,2.7,0,Math.PI/2);
+  eaveBeams(annex,4.4,0,2.52,1.8,0);
+  plankDoor(annex,-1.1,1.12,1.84,0,1.05,2.1,MAT.madeira);
+  shutterWindow(annex,1.15,1.75,1.84,0,0.85,1.05,{lit:true,flowers:true,shutterOpen:0.65});
+  woodPile(annex,2.95,0.02,1.2,0.2,12);
   /* velas: mastro, grade de madeira, pano gasto curvo, cordas e eixo */
   var sails=new THREE.Group();
   sails.position.set(0,11.6,3.95);
@@ -2898,8 +3292,25 @@ for(var ri=0;ri<RAIL.length-1;ri++)
   shelter.position.set(8,terrainH(8,pz-3),pz-3.2);
   box(7,2.7,0.35,MAT.branco,0,1.35,-1.6,shelter);
   box(0.35,2.7,3.4,MAT.branco,-3.5,1.35,0,shelter);
-  box(8,0.2,4.4,MAT.telha,0,2.95,0,shelter);
+  box(7.2,0.55,0.5,MAT.azul,0,0.32,-1.6,shelter);
+  stoneBase(shelter,7,0.4,0,-1.6,0.5);
+  wornPatches(shelter,6.4,2.1,0,1.5,-1.4,0,5);
+  var shelterRoof=box(8.3,0.2,4.9,MAT.telha,0,3.12,0.1,shelter);
+  shelterRoof.rotation.x=0.16;
+  box(8.3,0.24,0.28,MAT.madeiraVelha,0,2.78,2.28,shelter);
+  for(var sr2=0;sr2<7;sr2++){
+    var srafter=box(0.14,0.15,4.6,MAT.madeiraVelha,-3.6+sr2*1.2,2.94,0.1,shelter);
+    srafter.rotation.x=0.16;
+  }
+  [-3.4,3.4].forEach(function(px4){
+    var spost=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.14,2.78,8),MAT.madeira);
+    spost.position.set(px4,1.39,2.28);spost.castShadow=true;shelter.add(spost);
+    box(0.46,0.44,0.46,MAT.pedra,px4,0.22,2.28,shelter);
+  });
   box(3.6,0.14,0.6,MAT.madeiraVelha,0,0.62,-0.9,shelter);
+  [-1.55,1.55].forEach(function(bx2){box(0.14,0.62,0.55,MAT.madeiraVelha,bx2,0.31,-0.9,shelter);});
+  shutterWindow(shelter,-2.2,1.75,-1.38,0,0.95,1.2,{shutterOpen:1.3});
+  woodPile(shelter,2.9,0.02,-0.95,0.1,10);
   var sign=signBoard(4.6,1.15,'APEADERO',null,'#2e4a66','#f2ead2');
   sign.position.set(0,2.25,1.75);shelter.add(sign);
   scene.add(shelter);
@@ -3173,6 +3584,17 @@ function ivyClump(parent,x,y,z,s,col){
   });
   ivyClump(g,3.05,1.1,-1.6,0.95);ivyClump(g,-3.1,1.4,1.8,1.05,0x55703a);
   ivyClump(g,1.2,0.45,1.7,0.6,0x7a5a8e);
+  /* restos de vida: base de pedra, faixa azul gasta, portada torta,
+     chaminé partida, lenha e vaso esquecido */
+  stoneBase(g,6.2,4.9,0,0,0.48);
+  box(6.25,0.42,0.5,MAT.azulGasto,0,0.72,-2.28,g);
+  wornPatches(g,5.6,2.3,0,1.55,-2.48,Math.PI,6);
+  var crooked=shutterWindow(g,2.2,1.55,-2.5,Math.PI,0.95,1.15,{shutterOpen:1.45});
+  crooked.rotation.z=0.045;
+  chimneyAlentejo(g,-2.35,2.7,0.9,1.55);
+  woodPile(g,4.15,0.02,1.15,0.35,12);
+  var gpot=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.22,0.48,9),MAT.telhaVelha);
+  gpot.position.set(-1.65,0.24,-3.05);gpot.rotation.z=0.12;gpot.castShadow=true;g.add(gpot);
   wallColliders(GUARD.x,GUARD.z,rot,[
     [-3,-2.25,-1.25,-2.25],[0.05,-2.25,3,-2.25],[-3,2.25,3,2.25],
     [-3,-2.25,-3,2.25],[3,-2.25,3,2.25]]);
@@ -4840,13 +5262,28 @@ function updateFarm(t,dt){
   var SX=MX+1,SZ=MZ-7.5,srot=0.12;
   shop.position.set(SX,terrainH(SX,SZ),SZ);shop.rotation.y=srot;g.add(shop);
   box(7.6,3.4,4.6,MAT.branco,0,1.7,0,shop);
-  box(7.75,0.85,4.75,MAT.azul,0,0.43,0,shop);
-  var sroof=roofPrism(5.6,1.9,8.8,MAT.telha);
+  stoneBase(shop,7.6,4.6,0,0,0.58);
+  box(7.75,0.62,4.75,MAT.azul,0,0.86,0,shop);
+  cornerStones(shop,7.6,4.6,0,0,3.2);
+  wornPatches(shop,7,2.6,0,2.0,2.32,0,5);
+  var sroof=roofPrism(5.7,1.95,8.9,MAT.telha);
   sroof.rotation.y=Math.PI/2;sroof.position.set(0,3.4,0);shop.add(sroof);
+  gableWall(shop,4.55,1.8,-3.82,3.4,0,Math.PI/2);
+  gableWall(shop,4.55,1.8,3.82,3.4,0,Math.PI/2);
+  eaveBeams(shop,7.4,0,3.22,2.3,0);
+  chimneyAlentejo(shop,-2.7,4.35,0,1.9);
+  shutterWindow(shop,3.86,2.0,0,Math.PI/2,0.95,1.25,{lit:true,shutterOpen:0.7});
+  /* toldo de madeira sobre a montra, sombra na fachada */
+  var awning=box(4.6,0.13,1.5,MAT.madeiraVelha,0.7,2.95,3.0,shop);
+  awning.rotation.x=0.3;
+  [-1.35,2.75].forEach(function(ax2){
+    var abrace=box(0.1,1.15,0.1,MAT.madeiraVelha,ax2,2.5,3.35,shop);
+    abrace.rotation.x=0.65;
+  });
   var shopSign=signBoard(6.4,0.95,'FERRAMENTAS · ARMEIRO',null,'#2e4a66','#f2ead2');
   shopSign.position.set(0,3.05,2.38);shop.add(shopSign);
   /* porta e montra discreta com ferramentas */
-  box(1.25,2.35,0.16,MAT.azul,-2.2,1.18,2.34,shop);
+  plankDoor(shop,-2.2,1.22,2.34,0,1.25,2.35,MAT.azul);
   box(2.7,1.7,0.14,MAT.madeiraVelha,1.35,1.75,2.34,shop);
   var shopGlass=new THREE.Mesh(new THREE.PlaneGeometry(2.45,1.45),
     new THREE.MeshStandardMaterial({flatShading:true,color:0xffe2b0,roughness:0.18,emissive:0xcc8438,emissiveIntensity:0.5}));
@@ -5394,6 +5831,7 @@ function setMenu(open){
        nem para o cursor de sensibilidade da pausa */
     if(isLocked()&&document.exitPointerLock)document.exitPointerLock();
     updateHUD();updateHuntHUD();
+    if(typeof updateRanking==='function')updateRanking();
   }else if(wasOpen&&started&&hasMouse&&lastInput==='mouse'&&!isLocked()){
     /* fechar a pausa volta logo ao olhar sem premir, sem clique extra;
        se o navegador recusar a captura, o modo livre já está ativo */
@@ -5741,7 +6179,7 @@ var hunt={mode:null,aiming:false,ammo:2,reserve:24,reloading:0,recoil:0,
   nextBigFlock:null,lastBigFlock:null,lastWingMix:null,lastFlushSoundAt:-9,
   nextSingle:3,lastNearAt:0,lastSeenAt:-99,visibleInboundUntil:0,lastVisibleSpawn:-99,modeTime:0,yawRate:0,lastYaw:null,bigSchedule:null,bigFired:0,bigToday:0,lastBigHour:-9,
   /* mochila: 1 arma · 2 blind portátil · 3 negaças · 4 binóculos */
-  tool:'gun',blindCarried:true,decoysCarried:14,decoyPattern:false,decoyURadius:6.5,
+  tool:'gun',blindCarried:true,decoysCarried:14,decoyPattern:false,decoyURadius:7.5,
   ghostRot:0,decoyYaw:0,decoyScore:0,decoyC:null,binoT:0};
 var pigeons=[],feathers=[];
 var huntInfoEl=document.getElementById('huntInfo'),huntMsgEl=document.getElementById('huntMsg');
@@ -5782,11 +6220,17 @@ function updateHuntHUD(){
     ' · Vento de '+hunt.windFrom+' '+hunt.windSpeed.toFixed(0)+' m/s · '+pack+
     (hunt.pressure>0.55?' · aves desconfiadas':(!hunt.inHide?' · fora do abrigo':''));
   huntInfoEl.title=hunt.log.length?('Diário: '+hunt.log.slice(-4).join(' · ')):'';
+  var leaderTxt='';
+  if(typeof NPCS!=='undefined'&&NPCS.length){
+    var lead=NPCS.slice().sort(function(a,b){return b.bag-a.bag;})[0];
+    if(lead&&lead.bag>hunt.bagged)leaderTxt=' · à frente: '+lead.name+' '+lead.bag;
+    else if(hunt.bagged>0&&(!lead||hunt.bagged>lead.bag))leaderTxt=' · vais à frente';
+  }
   if(statusEl)statusEl.textContent=dayClockText()+' · '+HUNT_MODES[hunt.mode].label+
     ' · '+TOOL_LABELS[hunt.tool].split('· ')[1].toLowerCase()+
     ' · cartuchos '+hunt.ammo+'/2 · saco '+hunt.bagged+
     (hunt.down?' · por cobrar '+hunt.down:'')+
-    ' · vento '+hunt.windFrom+' '+hunt.windSpeed.toFixed(0)+' m/s · '+weatherLabel();
+    ' · vento '+hunt.windFrom+' '+hunt.windSpeed.toFixed(0)+' m/s · '+weatherLabel()+leaderTxt;
 }
 
 
@@ -6234,119 +6678,85 @@ var featherTex=(function(){
 })();
 
 /* ---- espingarda em primeira pessoa ----
-   Dois canos lado a lado com banda, bocas e almas, fuste xadrezado,
-   báscula com placas/parafusos/alavanca, guarda-mato, gatilhos e
-   coronha com bochecha e chapa. Detalhe perto dos olhos, sem tapar
-   o céu quando a arma está montada. */
+   Limpa e bonita como a do PATU'S original: dois canos finos e
+   direitos, banda escura discreta (nada de faixa clara aos
+   quadrados), fuste e coronha de nogueira proporcionados, ponto
+   de mira de latão. Pequena no ecrã: ao apontar, a banda alinha
+   com o centro sem tapar pombos nem o segundo tiro. */
 scene.add(camera);
 var gun=new THREE.Group();camera.add(gun);
 (function(){
-  var steel=std(0x191a1e,0.5);steel.metalness=0.55;
-  var steelSoft=std(0x33363c,0.55);steelSoft.metalness=0.45;
+  var steel=std(0x23262c,0.42);steel.metalness=0.62;
+  var steelSoft=std(0x363b42,0.5);steelSoft.metalness=0.5;
   var brass=std(0xc9a84c,0.34);brass.metalness=0.72;
-  var darkBore=new THREE.MeshBasicMaterial({color:0x090a0c});
-  var woodG=std(0x8a3d22,0.8);
-    var woodDark=std(0x5d2a18,0.85);
-    [-0.019,0.019].forEach(function(x){ /* dois canos lado a lado */
-    var barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.0148,0.0178,0.76,18),steel);
-    barrel.rotation.x=Math.PI/2;barrel.position.set(x,0,-0.405);gun.add(barrel);
-    var muzzle=new THREE.Mesh(new THREE.CylinderGeometry(0.0168,0.0168,0.034,18),steelSoft);
-    muzzle.rotation.x=Math.PI/2;muzzle.position.set(x,0,-0.782);gun.add(muzzle);
-    var rim=new THREE.Mesh(new THREE.TorusGeometry(0.0138,0.0026,7,18),steelSoft);
-    rim.position.set(x,0,-0.8);gun.add(rim);
-    var bore=new THREE.Mesh(new THREE.CircleGeometry(0.0108,18),darkBore);
-    bore.position.set(x,0,-0.801);bore.rotation.y=Math.PI;gun.add(bore);
-    /* câmara reforçada junto à báscula */
-    var chamber=new THREE.Mesh(new THREE.CylinderGeometry(0.0195,0.0205,0.13,18),steel);
+  var darkBore=new THREE.MeshBasicMaterial({color:0x0a0b0d});
+  var walnut=std(0x7a4526,0.72),walnutDark=std(0x5d3319,0.78);
+  [-0.0135,0.0135].forEach(function(x){ /* dois canos finos lado a lado */
+    var barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.0115,0.0138,0.72,14),steel);
+    barrel.rotation.x=Math.PI/2;barrel.position.set(x,0,-0.40);gun.add(barrel);
+    var rim=new THREE.Mesh(new THREE.TorusGeometry(0.0108,0.0022,7,16),steelSoft);
+    rim.position.set(x,0,-0.76);gun.add(rim);
+    var bore=new THREE.Mesh(new THREE.CircleGeometry(0.0084,14),darkBore);
+    bore.position.set(x,0,-0.761);bore.rotation.y=Math.PI;gun.add(bore);
+    var chamber=new THREE.Mesh(new THREE.CylinderGeometry(0.0155,0.0165,0.11,14),steel);
     chamber.rotation.x=Math.PI/2;chamber.position.set(x,0,-0.055);gun.add(chamber);
   });
-  /* banda superior estriada e ponto de mira de latão */
-  var rib=box(0.015,0.007,0.76,std(0xe8dcc8,0.6),0,0.0175,-0.405,gun);rib.castShadow=false;
-  for(var gi=0;gi<15;gi++){
-    var groove=box(0.017,0.0025,0.006,steel,0,0.022,-0.13-gi*0.043,gun);
-    groove.castShadow=false;
-  }
-  var bead=new THREE.Mesh(new THREE.SphereGeometry(0.0062,10,8),brass);
-  bead.position.set(0,0.027,-0.785);gun.add(bead);
-  var beadPost=box(0.004,0.012,0.004,steel,0,0.02,-0.785,gun);beadPost.castShadow=false;
-  /* fuste de nogueira, mais cheio atrás e a afinar para a frente */
-  var fore=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.041,0.34,16),woodG);
-  fore.rotation.x=Math.PI/2;fore.scale.set(1.08,1,0.82);
-  fore.position.set(0,-0.03,-0.31);gun.add(fore);
-  var foreTip=blob(gun,0.032,1.05,0.78,1.25,0,-0.03,-0.485,woodDark);
+  /* banda superior escura e fina, ponto de mira discreto */
+  var rib=box(0.011,0.005,0.7,steelSoft,0,0.0135,-0.40,gun);rib.castShadow=false;
+  var bead=new THREE.Mesh(new THREE.SphereGeometry(0.005,10,8),brass);
+  bead.position.set(0,0.021,-0.745);gun.add(bead);
+  box(0.0035,0.009,0.0035,steel,0,0.015,-0.745,gun).castShadow=false;
+  /* fuste de nogueira a afinar para a frente, sem xadrezado */
+  var fore=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.034,0.30,14),walnut);
+  fore.rotation.x=Math.PI/2;fore.scale.set(1.18,1,0.78);
+  fore.position.set(0,-0.024,-0.27);gun.add(fore);
+  var foreTip=blob(gun,0.026,1.12,0.72,1.1,0,-0.024,-0.425,walnutDark);
   foreTip.castShadow=false;
-  for(var ci=0;ci<7;ci++){ /* xadrezado do fuste */
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.037-ci*0.0008,0.0018,6,20),woodDark);
-    ring.position.set(0,-0.03,-0.2-ci*0.038);
-    ring.scale.set(1.08,0.82,1);gun.add(ring);
-  }
-  box(0.018,0.012,0.07,steelSoft,0,-0.066,-0.28,gun); /* fecho do fuste */
-  /* mão enluvada: palma, dedos enrolados e polegar */
+  box(0.016,0.01,0.06,steelSoft,0,-0.052,-0.24,gun).castShadow=false; /* fecho */
+  /* mão enluvada simples sob o fuste, sem dedos a distrair */
   var gloveMat=std(0x5d4a34,1);
-  var glove=blob(gun,0.046,0.92,0.72,1.45,-0.012,-0.062,-0.31,gloveMat);
+  var glove=blob(gun,0.04,0.95,0.68,1.5,-0.008,-0.055,-0.28,gloveMat);
   glove.castShadow=false;
-  for(var fi=0;fi<4;fi++){
-    var finger=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.0105,0.062,8),gloveMat);
-    finger.rotation.z=Math.PI/2-0.22;
-    finger.rotation.y=(fi-1.5)*0.08;
-    finger.position.set(-0.004,-0.052,-0.255-fi*0.034);
-    gun.add(finger);
-  }
-  var thumb=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.011,0.07,8),gloveMat);
-  thumb.rotation.set(0.5,0,1.05);thumb.position.set(0.038,-0.045,-0.35);gun.add(thumb);
-  /* báscula com placas laterais, pinos, alavanca e segurança */
-  box(0.078,0.072,0.17,steel,0,-0.01,0.025,gun);
+  var thumb=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.01,0.06,8),gloveMat);
+  thumb.rotation.set(0.5,0,1.05);thumb.position.set(0.032,-0.04,-0.32);gun.add(thumb);
+  /* báscula enxuta com placas, alavanca e segurança */
+  box(0.062,0.058,0.15,steel,0,-0.008,0.02,gun).castShadow=false;
   [-1,1].forEach(function(side){
-    var plate=box(0.006,0.056,0.135,steelSoft,side*0.042,-0.008,0.028,gun);
-    plate.castShadow=false;
-    [-0.025,0.045].forEach(function(z){
-      var pin=new THREE.Mesh(new THREE.CylinderGeometry(0.007,0.007,0.008,12),brass);
-      pin.rotation.z=Math.PI/2;pin.position.set(side*0.047,-0.006,z);gun.add(pin);
-    });
-    var screw=box(0.004,0.0025,0.014,steel,side*0.052,-0.006,0.045,gun);
-    screw.rotation.x=side*0.5;screw.castShadow=false;
+    box(0.005,0.046,0.12,steelSoft,side*0.033,-0.006,0.022,gun).castShadow=false;
+    var pin=new THREE.Mesh(new THREE.CylinderGeometry(0.0055,0.0055,0.007,10),brass);
+    pin.rotation.z=Math.PI/2;pin.position.set(side*0.037,-0.004,0.03);gun.add(pin);
   });
-  var topLever=box(0.018,0.01,0.075,steelSoft,0,0.032,0.055,gun);
+  var topLever=box(0.015,0.008,0.065,steelSoft,0,0.026,0.045,gun);
   topLever.rotation.x=-0.1;topLever.castShadow=false;
-  box(0.02,0.008,0.035,brass,0,0.039,0.105,gun); /* botão de segurança */
-  box(0.014,0.01,0.12,steelSoft,0,0.026,0.13,gun); /* cauda da báscula */
-  /* guarda-mato e dois gatilhos */
-  var guard=new THREE.Mesh(new THREE.TorusGeometry(0.037,0.0045,7,22,Math.PI),steel);
+  box(0.016,0.007,0.03,brass,0,0.031,0.09,gun).castShadow=false;
+  box(0.012,0.008,0.1,steelSoft,0,0.02,0.115,gun).castShadow=false;
+  /* guarda-mato e gatilhos */
+  var guard=new THREE.Mesh(new THREE.TorusGeometry(0.031,0.0038,7,20,Math.PI),steel);
   guard.rotation.y=Math.PI/2;guard.rotation.z=Math.PI;
-  guard.position.set(0,-0.052,0.075);gun.add(guard);
-  [-0.012,0.018].forEach(function(z){
-    var trigger=new THREE.Mesh(new THREE.TorusGeometry(0.02,0.0038,6,14,Math.PI*0.72),steelSoft);
+  guard.position.set(0,-0.044,0.065);gun.add(guard);
+  [-0.008,0.016].forEach(function(z){
+    var trigger=new THREE.Mesh(new THREE.TorusGeometry(0.017,0.0032,6,12,Math.PI*0.72),steelSoft);
     trigger.rotation.y=Math.PI/2;trigger.rotation.z=Math.PI*0.72;
-    trigger.position.set(0,-0.052,z+0.055);gun.add(trigger);
+    trigger.position.set(0,-0.044,z+0.048);gun.add(trigger);
   });
-  /* coronha: punho, bochecha, dorso e chapa de coice */
-  var stock=new THREE.Mesh(new THREE.CylinderGeometry(0.027,0.054,0.43,14),woodG);
-  stock.rotation.x=Math.PI/2-0.31;stock.scale.set(0.82,1,1);
-  stock.position.set(0,-0.078,0.245);gun.add(stock);
-  var cheek=blob(gun,0.062,0.58,1.28,1.55,-0.018,-0.105,0.34,woodG);
+  /* coronha: punho fino, bochecha suave, chapa de coice */
+  var stock=new THREE.Mesh(new THREE.CylinderGeometry(0.023,0.047,0.40,14),walnut);
+  stock.rotation.x=Math.PI/2-0.28;stock.scale.set(0.78,1,1);
+  stock.position.set(0,-0.07,0.235);gun.add(stock);
+  var cheek=blob(gun,0.054,0.52,1.18,1.45,-0.014,-0.095,0.325,walnut);
   cheek.castShadow=false;
-  var butt=blob(gun,0.071,0.52,1.52,0.78,0,-0.145,0.43,woodDark);
+  var butt=blob(gun,0.062,0.46,1.42,0.7,0,-0.132,0.405,walnutDark);
   butt.castShadow=false;
-  var pad=blob(gun,0.068,0.5,1.48,0.34,0,-0.15,0.485,std(0x2c2119,0.92));
+  var pad=blob(gun,0.059,0.44,1.38,0.3,0,-0.136,0.455,std(0x2c2119,0.92));
   pad.castShadow=false;
-  var gripCap=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.03,0.018,12),steelSoft);
-  gripCap.rotation.x=Math.PI/2-0.31;gripCap.position.set(0,-0.128,0.19);gun.add(gripCap);
-  for(var si=0;si<5;si++){ /* xadrezado do punho */
-    var sring=new THREE.Mesh(new THREE.TorusGeometry(0.034-si*0.0015,0.0016,6,18),woodDark);
-    sring.rotation.x=0.31;sring.scale.set(0.82,1,1);
-    sring.position.set(0,-0.075-si*0.018,0.17+si*0.026);gun.add(sring);
-  }
-  /* argolas da bandoleira */
-  [[0,-0.078,-0.24],[0,-0.17,0.36]].forEach(function(p){
-    var swivel=new THREE.Mesh(new THREE.TorusGeometry(0.014,0.0028,6,14),steelSoft);
-    swivel.position.set(p[0],p[1],p[2]);swivel.rotation.y=Math.PI/2;gun.add(swivel);
-  });
+  var gripCap=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.026,0.016,12),steelSoft);
+  gripCap.rotation.x=Math.PI/2-0.28;gripCap.position.set(0,-0.112,0.175);gun.add(gripCap);
   gun.traverse(function(o){if(o.isMesh)o.castShadow=false;});
-  gun.scale.setScalar(0.58);
-  /* clarão de boca mínimo e instantâneo: nunca tapa pombos nem mira */
-  var flash=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xffd98a,
-    transparent:true,opacity:0.4,depthWrite:false}));
-  flash.position.set(0,0.01,-0.86);flash.scale.set(0.13,0.13,1);
+  gun.scale.setScalar(0.5); /* mais pequena no ecrã, céu livre */
+  /* clarão de boca curto e elegante: sem fumo a tapar a vista */
+  var flash=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xffc978,
+    transparent:true,opacity:0.5,depthWrite:false}));
+  flash.position.set(0,0.005,-0.80);flash.scale.set(0.075,0.075,1);
   flash.visible=false;gun.add(flash);gun.userData.flash=flash;
   gun.visible=false;
 })();
@@ -6784,6 +7194,7 @@ function placeDecoyAt(x,z,yaw,silent){
   var d=makePigeonMesh(species,false,pose);
   var baseY=terrainH(x,z)+0.135;
   d.g.position.set(x,baseY,z);
+  d.g.scale.multiplyScalar(1.32);
   d.g.rotation.y=yaw;d.g.rotation.x=d.pitch;
   scene.add(d.g);
   portableDecoys.push({x:x,z:z,yaw:yaw,group:d.g,parts:d,species:species,
@@ -6996,12 +7407,13 @@ function buildHunter(cfg){
     box(0.27,0.09,0.115,bootMat,0.06,-0.465,0,shin);
     legs.push(hip);shins.push(shin);
   });
-  blob(g,0.23,0.95,0.8,1.22,0,0.97,0,trousers);
+  blob(g,0.23,0.95,0.8,cfg.female?1.34:1.18,0,0.97,0,trousers); /* anca */
   var torso=new THREE.Group();torso.position.y=0.98;g.add(torso);
   var chest=new THREE.Mesh(new THREE.CylinderGeometry(0.205,0.235,0.58,13),jacket);
-  chest.position.y=0.3;chest.scale.set(0.88,1,1.26);chest.castShadow=true;torso.add(chest);
-  blob(torso,0.19,0.86,0.8,1.12,0.01,0.1,0,jacket);
-  [-0.26,0.26].forEach(function(z){blob(torso,0.112,1,1,1,0,0.54,z,jacket);});
+  chest.position.y=0.3;chest.scale.set(0.88,1,cfg.female?1.1:1.26);chest.castShadow=true;torso.add(chest);
+  blob(torso,0.19,0.86,0.8,cfg.female?1.02:1.12,0.01,0.1,0,jacket);
+  var shoulderZ=cfg.female?0.225:0.26;
+  [-shoulderZ,shoulderZ].forEach(function(z){blob(torso,cfg.female?0.1:0.112,1,1,1,0,0.54,z,jacket);});
   /* colete de caça com bolsos e cartucheira */
   box(0.07,0.46,0.42,vest,0.19,0.3,0,torso);
   box(0.07,0.46,0.42,vest,-0.19,0.3,0,torso);
@@ -7027,7 +7439,7 @@ function buildHunter(cfg){
   var neck=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.065,0.14,8),skin);
   neck.position.y=0.65;torso.add(neck);
   var arms=[],elbows=[];
-  [-0.3,0.3].forEach(function(z){
+  [-(cfg.female?0.26:0.3),(cfg.female?0.26:0.3)].forEach(function(z){
     var shoulder=new THREE.Group();shoulder.position.set(0,0.54,z);torso.add(shoulder);
     var upper=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.084,0.34,9),jacket);
     upper.position.y=-0.17;upper.castShadow=true;shoulder.add(upper);
@@ -7048,8 +7460,16 @@ function buildHunter(cfg){
     box(0.02,0.018,0.055,hairMat,0.128,0.085,z,head);
     blob(head,0.04,0.6,1,0.45,-0.01,0.01,z>0?0.135:-0.135,skin);
   });
-  if(cfg.beard==='full')blob(head,0.115,0.82,0.95,0.88,0.045,-0.1,0,hairMat);
-  else if(cfg.beard==='moustache')box(0.05,0.035,0.13,hairMat,0.125,-0.075,0,head);
+  if(!cfg.female&&cfg.beard==='full')blob(head,0.115,0.82,0.95,0.88,0.045,-0.1,0,hairMat);
+  else if(!cfg.female&&cfg.beard==='moustache')box(0.05,0.035,0.13,hairMat,0.125,-0.075,0,head);
+  if(cfg.female){
+    /* cabelo comprido atrás, apanhado: nunca nome feminino em corpo masculino */
+    blob(head,0.135,0.82,1.25,0.94,-0.075,-0.06,0,hairMat);
+    var pony=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.062,0.42,8),hairMat);
+    pony.position.set(-0.17,-0.24,0);pony.rotation.z=0.24;pony.castShadow=true;head.add(pony);
+    blob(head,0.062,1,1,1,-0.145,0.02,0,hairMat);               /* carrapito */
+    [-0.115,0.115].forEach(function(z){blob(head,0.075,0.7,1.35,0.5,-0.03,-0.08,z,hairMat);});
+  }
   if(cfg.hat==='hat'){
     var hatG=new THREE.Group();hatG.position.y=0.14;hatG.rotation.z=0.06;head.add(hatG);
     var brim=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.29,0.055,18),std(cfg.hatCol,0.95));
@@ -7189,7 +7609,8 @@ function npcScoreSite(npc,siteIdx,ctx){
   /* custos: viagem, sítio ocupado, não roubar o sítio ao jogador */
   score-=Math.hypot(site[0]-ctx.x,site[1]-ctx.z)/420;
   var dPlayer=Math.hypot(site[0]-ctx.px,site[1]-ctx.pz);
-  if(dPlayer<110)score-=2.5;
+  if(dPlayer<48)score-=3.4;                        /* não cola nem rouba o sítio */
+  else if(dPlayer<190)score+=(npc.rival||0.5)*1.9; /* rival: disputa a mesma passagem */
   else if(dPlayer<420)score+=0.5;
   if(ctx.occupied[siteIdx])score-=3.2;
   if(siteIdx===ctx.current)score-=1.2;
@@ -7277,7 +7698,7 @@ function npcSetup(npc){
   npc.decoyGroup=new THREE.Group();scene.add(npc.decoyGroup);
   npc.decoyParts=[];
   var cs=Math.cos(yaw),sn=Math.sin(yaw);
-  decoyUPattern(8,5.5).forEach(function(pt,i){
+  decoyUPattern(8,7).forEach(function(pt,i){
     var pose=['feed','alert','feed','rest'][i%4];
     var d=makePigeonMesh(i%3===0?'torcaz':'bravo',false,pose);
     var wx=npc.decoyC.x+pt[0]*cs+pt[1]*sn;
@@ -7285,6 +7706,7 @@ function npcSetup(npc){
     var baseY=terrainH(wx,wz)+0.135;
     var dyaw=yaw+Math.PI+(i%3-1)*0.35;
     d.g.position.set(wx,baseY,wz);
+    d.g.scale.multiplyScalar(1.32); /* negaça legível à distância, sem parecer formiga */
     d.g.rotation.y=dyaw;d.g.rotation.x=d.pitch;
     d.g.visible=false;
     npc.decoyGroup.add(d.g);
@@ -7298,41 +7720,41 @@ function npcSetup(npc){
    personalidade própria — paciência, curiosidade, lealdade ao sítio
    bom e tendência para copiar quem cobra perto dele */
 var NPC_DEFS=[
-  {name:'Zé Manel',personality:'calmo e preciso',skill:0.52,interval:[16,32],speed:1.5,
+  {name:'Zé Manel',rival:0.3,personality:'calmo e preciso',skill:0.52,interval:[16,32],speed:1.5,
    patience:1.35,explore:0.35,epsilon:0.06,loyalty:1.1,copycat:0.3,zonePref:'montado',
    height:1.72,build:1.08,skin:0xb88868,hair:0x8a8078,hat:'hat',hatCol:0x6d5a3a,
    jacket:0x5a6b42,vest:0x7a6a48,trousers:0x5d4a34,pack:0x6d7a4a,beard:'full',home:[-320,-238]},
-  {name:'Marta',personality:'paciente e observadora',skill:0.47,interval:[15,30],speed:1.65,
+  {name:'Marta',rival:0.45,female:true,personality:'paciente e observadora',skill:0.47,interval:[15,30],speed:1.65,
    patience:1.5,explore:0.5,epsilon:0.08,loyalty:0.8,copycat:0.5,zonePref:'seara',
    height:1.68,build:0.94,skin:0xc89878,hair:0x3a2818,hat:'beanie',hatCol:0x7a4a3a,
    jacket:0x6b5a42,vest:0x54683c,trousers:0x4a4a42,pack:0x8a6a4a,beard:'none',home:[-306,-234]},
-  {name:'Tiago',personality:'impaciente e rápido',skill:0.38,interval:[12,26],speed:2.05,
+  {name:'Tiago',rival:0.85,personality:'impaciente e rápido',skill:0.38,interval:[12,26],speed:2.05,
    patience:0.65,explore:0.9,epsilon:0.22,loyalty:0.2,copycat:0.9,zonePref:'prado',
    height:1.82,build:0.98,skin:0xa87858,hair:0x201812,hat:'cap',hatCol:0x3f5233,
    jacket:0x4a5d3a,vest:0x8a7a52,trousers:0x3f4638,pack:0x54604a,beard:'moustache',home:[-313,-228]},
-  {name:'Inês',personality:'metódica',skill:0.5,interval:[15,29],speed:1.6,
+  {name:'Inês',rival:0.4,female:true,personality:'metódica',skill:0.5,interval:[15,29],speed:1.6,
    patience:1.2,explore:0.3,epsilon:0.05,loyalty:1.3,copycat:0.2,zonePref:'charca',beard:'none'},
-  {name:'Rui',personality:'explorador',skill:0.42,interval:[13,27],speed:1.9,
+  {name:'Rui',rival:0.55,personality:'explorador',skill:0.42,interval:[13,27],speed:1.9,
    patience:0.8,explore:1.2,epsilon:0.28,loyalty:0,copycat:0.4,zonePref:'ribeira',beard:'full'},
-  {name:'Carla',personality:'competitiva',skill:0.55,interval:[14,26],speed:1.75,
+  {name:'Carla',rival:1.0,female:true,personality:'competitiva',skill:0.55,interval:[14,26],speed:1.75,
    patience:0.9,explore:0.6,epsilon:0.12,loyalty:0.5,copycat:1.2,zonePref:'seara norte',beard:'none'},
-  {name:'Jorge',personality:'teimoso',skill:0.45,interval:[17,34],speed:1.45,
+  {name:'Jorge',rival:0.2,personality:'teimoso',skill:0.45,interval:[17,34],speed:1.45,
    patience:1.6,explore:0.15,epsilon:0.03,loyalty:1.6,copycat:0.1,zonePref:'montado',beard:'full'},
-  {name:'Ana',personality:'intuitiva',skill:0.48,interval:[14,28],speed:1.7,
+  {name:'Ana',rival:0.6,female:true,personality:'intuitiva',skill:0.48,interval:[14,28],speed:1.7,
    patience:1.0,explore:0.8,epsilon:0.18,loyalty:0.4,copycat:0.7,zonePref:'olival',beard:'none'},
-  {name:'Miguel',personality:'madrugador',skill:0.46,interval:[13,25],speed:1.8,
+  {name:'Miguel',rival:0.7,personality:'madrugador',skill:0.46,interval:[13,25],speed:1.8,
    patience:1.1,explore:0.55,epsilon:0.1,loyalty:0.7,copycat:0.6,zonePref:'pinhal',beard:'moustache'},
-  {name:'Sofia',personality:'cautelosa',skill:0.5,interval:[18,34],speed:1.55,
+  {name:'Sofia',rival:0.35,female:true,personality:'cautelosa',skill:0.5,interval:[18,34],speed:1.55,
    patience:1.45,explore:0.25,epsilon:0.05,loyalty:1.0,copycat:0.35,zonePref:'mato',beard:'none'},
-  {name:'Pedro',personality:'oportunista',skill:0.44,interval:[12,24],speed:1.95,
+  {name:'Pedro',rival:0.95,personality:'oportunista',skill:0.44,interval:[12,24],speed:1.95,
    patience:0.7,explore:0.7,epsilon:0.15,loyalty:0.3,copycat:1.4,zonePref:'charca',beard:'moustache'},
-  {name:'Luísa',personality:'constante',skill:0.51,interval:[16,30],speed:1.6,
+  {name:'Luísa',rival:0.5,female:true,personality:'constante',skill:0.51,interval:[16,30],speed:1.6,
    patience:1.3,explore:0.4,epsilon:0.07,loyalty:0.9,copycat:0.45,zonePref:'seara',beard:'none'},
-  {name:'Fernando',personality:'veterano',skill:0.54,interval:[17,32],speed:1.5,
+  {name:'Fernando',rival:0.45,personality:'veterano',skill:0.54,interval:[17,32],speed:1.5,
    patience:1.25,explore:0.3,epsilon:0.04,loyalty:1.2,copycat:0.25,zonePref:'ruínas',beard:'full'},
-  {name:'Beatriz',personality:'curiosa',skill:0.43,interval:[13,26],speed:1.85,
+  {name:'Beatriz',rival:0.65,female:true,personality:'curiosa',skill:0.43,interval:[13,26],speed:1.85,
    patience:0.85,explore:1.1,epsilon:0.25,loyalty:0.15,copycat:0.8,zonePref:'prado',beard:'none'},
-  {name:'Hugo',personality:'sossegado',skill:0.46,interval:[16,31],speed:1.55,
+  {name:'Hugo',rival:0.3,personality:'sossegado',skill:0.46,interval:[16,31],speed:1.55,
    patience:1.4,explore:0.45,epsilon:0.09,loyalty:0.75,copycat:0.5,zonePref:'ribeira',beard:'full'}
 ];
 var NPC_POOL=[];
@@ -7343,10 +7765,13 @@ function createNPC(cfg,i){
   var jackets=[0x5a6b42,0x6b5a42,0x4a5d3a,0x71563a,0x54683c,0x63543e];
   var vests=[0x7a6a48,0x54683c,0x8a7a52,0x6d5a3a];
   var trousers=[0x5d4a34,0x4a4a42,0x3f4638,0x55483a];
+  var femaleHair=[0x2a1a10,0x4c2e18,0x6b4a2a,0x181008,0x7a5a34];
   var full={
-    name:cfg.name,height:cfg.height||(1.64+((i*37)%18)/100),
-    build:cfg.build||(0.92+((i*29)%20)/100),
-    skin:cfg.skin||skins[i%skins.length],hair:cfg.hair||hairs[i%hairs.length],
+    name:cfg.name,female:!!cfg.female,
+    height:cfg.height||(cfg.female?1.6+((i*37)%13)/100:1.7+((i*37)%16)/100),
+    build:cfg.build||(cfg.female?0.88+((i*29)%12)/100:0.96+((i*29)%18)/100),
+    skin:cfg.skin||skins[i%skins.length],
+    hair:cfg.hair||(cfg.female?femaleHair[i%femaleHair.length]:hairs[i%hairs.length]),
     hat:cfg.hat||hats[i%hats.length],hatCol:cfg.hatCol||jackets[(i+2)%jackets.length],
     jacket:cfg.jacket||jackets[i%jackets.length],vest:cfg.vest||vests[i%vests.length],
     trousers:cfg.trousers||trousers[i%trousers.length],
@@ -7354,6 +7779,7 @@ function createNPC(cfg,i){
   var parts=buildHunter(full);
   var home=cfg.home||[-322+(i%5)*9,-240+Math.floor(i/5)*9];
   var npc={name:cfg.name,personality:cfg.personality,skill:cfg.skill,
+    female:!!cfg.female,rival:cfg.rival==null?0.5:cfg.rival,barrels:2,
     interval:cfg.interval,speed:cfg.speed,zone:cfg.zonePref,parts:parts,
     patience:cfg.patience,explore:cfg.explore,epsilon:cfg.epsilon,
     loyalty:cfg.loyalty,copycat:cfg.copycat,zonePref:cfg.zonePref,
@@ -7408,6 +7834,23 @@ document.querySelectorAll('.npcCountBtn').forEach(function(b){
     this.blur();
   });
 });
+function dayRanking(){
+  var rows=NPCS.map(function(n){return{name:n.name,bag:n.bag,shots:n.shots,
+    zone:n.zone,activity:n.activity,me:false};});
+  rows.push({name:'Tu',bag:hunt.bagged,shots:hunt.shots,zone:'',activity:'',me:true});
+  rows.sort(function(a,b){return b.bag-a.bag||a.shots-b.shots;});
+  return rows;
+}
+function updateRanking(){
+  var el=document.getElementById('rankList');if(!el)return;
+  var rows=dayRanking();
+  el.innerHTML=rows.map(function(r,i){
+    var detail=r.me?'':(' · '+r.zone);
+    return '<li'+(r.me?' class="me"':'')+'><span class="who">'+(i+1)+'. '+
+      r.name+detail+'</span><span class="bag">'+r.bag+
+      (r.bag===1?' pombo':' pombos')+' · '+r.shots+' tiros</span></li>';
+  }).join('')+(NPCS.length?'':'<li><span class="who">Sem colegas — herdade só tua.</span></li>');
+}
 function npcLearningSummary(){
   return NPCS.map(function(n){
     return{name:n.name,personality:n.personality,zone:n.zone,state:n.state,
@@ -7486,6 +7929,7 @@ function distantShotSound(dist,pan){
 }
 function npcFire(npc){
   var b=npc.targetBird;
+  npc.barrels=Math.max(0,(npc.barrels==null?2:npc.barrels)-1);
   npc.flashT=0.1;npc.parts.flash.visible=true;
   npc.shots++;npc.shotsAtSite=(npc.shotsAtSite||0)+1;npc.lastShotAt=hunt.elapsed;
   var distPlayer=Math.hypot(npc.x-player.x,npc.z-player.z);
@@ -7553,6 +7997,15 @@ function npcFire(npc){
   });
   npc.nextTry=hunt.elapsed+(npc.interval[0]+
     Math.random()*(npc.interval[1]-npc.interval[0]))/clamp(huntActivity(),0.55,1.4);
+  /* segundo cano: se a ave escapou e continua ao alcance, o rival
+     não baixa logo a arma — como o jogador */
+  if(npc.barrels>0&&b&&!b.dead&&b.state!=='fall'&&b.state!=='ground'&&
+     distBird<78&&Math.random()<0.55){
+    npc.state='mount';npc.timer=0.5+Math.random()*0.35;
+    npc.mountTarget=1;npc.activity='segundo cano';
+    return;
+  }
+  npc.barrels=2;
   npc.targetBird=null;
 }
 function npcThink(npc){
@@ -7562,12 +8015,13 @@ function npcThink(npc){
     if(b.dead||b.state==='ground'||b.state==='fall'||b.state==='landed')return;
     var p=b.parts.g.position;
     var dNpc=Math.hypot(p.x-npc.x,p.z-npc.z);
-    if(dNpc<13||dNpc>68*(1-weather.fog*0.3-weather.rain*0.15))return;
+    if(dNpc<13||dNpc>78*(1-weather.fog*0.3-weather.rain*0.15))return;
     var dPlayer=Math.hypot(p.x-player.x,p.z-player.z);
-    /* não rouba jogo: se o pombo está mais para o jogador, fica quieto */
-    if(dPlayer<42||dPlayer<dNpc+10)return;
+    /* não rouba jogo: ave claramente do jogador fica para o jogador;
+       ave disputada entre os dois é rivalidade a sério */
+    if(dPlayer<38||dPlayer<dNpc-6)return;
     var dx=(p.x-npc.x)/dNpc,dz=(p.z-npc.z)/dNpc;
-    if(dx*npc.front.x+dz*npc.front.z<-0.12)return; /* fora do campo do blind */
+    if(dx*npc.front.x+dz*npc.front.z<-0.38)return; /* fora do campo do blind */
     var oy=terrainH(npc.x,npc.z)+1.55;
     if(lineBlocked(npc.x,oy,npc.z,p.x,p.y,p.z,'npc-'+npc.name))return;
     if(dNpc<bestD){bestD=dNpc;best=b;}
@@ -7689,6 +8143,15 @@ function updateNPCs(t,dt){
       npc.lifeT-=dt;
       if(npc.lifeT<=0){
         npc.lifeT=6+Math.random()*9;
+        /* rivalidade audível: quem está atrás no saco e ouviu tiros
+           do jogador perto encurta a espera e procura sítio ao lado
+           da mesma passagem — sem omnisciência, só ouvido e saco */
+        var dRivalP=Math.hypot(npc.x-player.x,npc.z-player.z);
+        if(npc.rival>0.55&&hunt.bagged>npc.bag&&dRivalP>70&&dRivalP<330&&
+           npc.siteTimer>90&&Math.random()<npc.rival*0.34){
+          npc.siteTimer=18+Math.random()*35;
+          if(dRivalP<260)huntNote(npc.name+' ouviu-te cobrar e vai mudar-se para perto.');
+        }
         var acts=['à espera no blind','a varrer o céu','a espreitar as negaças',
           'a ouvir os bandos','a ajeitar-se no blind'];
         npc.activity=acts[Math.floor(Math.random()*acts.length)];
@@ -7759,6 +8222,7 @@ function updateNPCs(t,dt){
           (npc.downBird.featherMarks||[]).forEach(function(mk){scene.remove(mk);});
           pigeons.splice(pigeons.indexOf(npc.downBird),1);
           npc.bag++;npc.bagAtSite=(npc.bagAtSite||0)+1;npc.downBird=null;
+          updateRanking();updateHuntHUD();
         }
         npc.state='return';
         npc.waypoints=[npc.rear,
@@ -7956,12 +8420,14 @@ function updateWingAudio(){
 }
 
 /* ---- marcador do pombo caído por cobrar ----
-   Semicírculo dourado no chão, a acompanhar o relevo, com a abertura
-   virada para o caçador (não tapa o corpo nem as penas, que ficam no
-   meio aberto) e pulso suave para se ler ao longe sem gritar. Some
-   ao cobrar com E. Só para pombos do jogador — os dos colegas não,
-   para não confundir com negaças nem com caça alheia. */
+   Semicírculo no chão com a abertura virada para o caçador e uma
+   torre de luz VERMELHA muito suave para o céu: coluna translúcida
+   de bordas desfocadas, a respirar devagar, visível a 100-200 m
+   por cima de erva e arbustos sem parecer laser nem tapar a mira.
+   Some ao cobrar com E. Só pombos do jogador — os dos colegas não,
+   para não confundir com caça alheia. */
 function makeDownMarker(pos){
+  var group=new THREE.Group();
   var toPlayer=Math.atan2(player.z-pos.z,player.x-pos.x);
   var centreA=toPlayer+Math.PI; /* arco do lado oposto ao caçador */
   var rIn=0.92,rOut=1.18,seg=26;
@@ -7977,18 +8443,60 @@ function makeDownMarker(pos){
   var geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
   geo.setIndex(idx);
-  var mat=new THREE.MeshBasicMaterial({color:0xffd968,transparent:true,
-    opacity:0.6,side:THREE.DoubleSide,depthWrite:false});
-  var mesh=new THREE.Mesh(geo,mat);
-  mesh.position.set(pos.x,baseY,pos.z);
-  mesh.renderOrder=3;
-  return mesh;
+  var arcMat=new THREE.MeshBasicMaterial({color:0xff5a3c,transparent:true,
+    opacity:0.55,side:THREE.DoubleSide,depthWrite:false});
+  var arc=new THREE.Mesh(geo,arcMat);
+  arc.renderOrder=3;
+  group.add(arc);
+  /* feixe: shader com desvanecimento nas bordas (centro luminoso,
+     silhueta a sumir) e ao longo da altura — luz, não tubo sólido */
+  function beamMat(strength){
+    return new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      blending:THREE.AdditiveBlending,
+      uniforms:{uPulse:{value:0.75},uStrength:{value:strength},
+        uColor:{value:new THREE.Color(0xff2e1e)}},
+      vertexShader:[
+        'varying vec2 vUv;varying vec3 vNormal;varying vec3 vView;',
+        'void main(){vUv=uv;',
+        ' vec4 wp=modelMatrix*vec4(position,1.0);',
+        ' vNormal=normalize(mat3(modelMatrix)*normal);',
+        ' vView=normalize(cameraPosition-wp.xyz);',
+        ' gl_Position=projectionMatrix*viewMatrix*wp;}'].join('\n'),
+      fragmentShader:[
+        'uniform float uPulse;uniform float uStrength;uniform vec3 uColor;',
+        'varying vec2 vUv;varying vec3 vNormal;varying vec3 vView;',
+        'void main(){',
+        ' float facing=abs(dot(normalize(vNormal),normalize(vView)));',
+        ' float edge=pow(facing,1.6);',
+        ' float heightFade=smoothstep(0.0,0.12,vUv.y)*(1.0-smoothstep(0.45,1.0,vUv.y));',
+        ' float a=edge*heightFade*uStrength*uPulse;',
+        ' gl_FragColor=vec4(uColor,a);}'].join('\n')
+    });
+  }
+  var beamH=30;
+  var outer=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.05,0.62,beamH,24,1,true),beamMat(0.16));
+  outer.position.y=beamH/2;outer.renderOrder=4;group.add(outer);
+  var core=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42,0.26,beamH,18,1,true),beamMat(0.13));
+  core.position.y=beamH/2;core.renderOrder=4;group.add(core);
+  /* halo suave rente ao chão, a ligar o feixe ao semicírculo */
+  var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xff4030,
+    transparent:true,opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.position.y=0.55;halo.scale.set(2.6,1.5,1);halo.renderOrder=4;
+  group.add(halo);
+  group.position.set(pos.x,baseY,pos.z);
+  group.userData={arcMat:arcMat,beamMats:[outer.material,core.material],haloMat:halo.material};
+  return group;
 }
 function removeDownMarker(b){
   if(b&&b.downMarker){
     scene.remove(b.downMarker);
-    if(b.downMarker.geometry)b.downMarker.geometry.dispose();
-    if(b.downMarker.material)b.downMarker.material.dispose();
+    b.downMarker.traverse(function(o){
+      if(o.geometry)o.geometry.dispose();
+      if(o.material)o.material.dispose();
+    });
     b.downMarker=null;
   }
 }
@@ -8770,7 +9278,7 @@ function shootGun(){
   if(nowMs-hunt.lastShotAt<150)return false; /* mesmo clique via 2 eventos = 1 tiro */
   hunt.lastShotAt=nowMs;
   if(hunt.ammo<=0){clickSound();huntMsg('Sem cartuchos na arma — R para recarregar.');return false;}
-  hunt.ammo--;hunt.shots++;hunt.recoil=1;hunt.flashT=0.035;
+  hunt.ammo--;hunt.shots++;hunt.recoil=1;hunt.flashT=0.03;
   if(audio.ctx&&audio.on&&audio.ctx.state==='suspended')audio.ctx.resume();
   shotSound();
   var origin=camera.position.clone();
@@ -8875,7 +9383,7 @@ function collectDowned(){
   removeDownMarker(best);
   (best.featherMarks||[]).forEach(function(m){scene.remove(m);});
   pigeons.splice(pigeons.indexOf(best),1);
-  hunt.bagged++;hunt.down=Math.max(0,hunt.down-1);
+  hunt.bagged++;hunt.down=Math.max(0,hunt.down-1);updateRanking();
   if(hunt.lastDown&&Math.abs(hunt.lastDown.x-best.parts.g.position.x)<0.01)hunt.lastDown=null;
   hunt.log.push((best.species==='torcaz'?'torcaz':'pombo-bravo')+' no saco ('+hunt.bagged+')');
   huntMsg('Apanhado: '+(best.species==='torcaz'?'torcaz':'pombo-bravo')+
@@ -8996,7 +9504,7 @@ function updateHunt(t,dt){
   }
   /* arma: sobe a apontar, baixa ao largar, recuo ao disparar */
   hunt.aimBlend+=((hunt.aiming?1:0)-hunt.aimBlend)*(1-Math.exp(-dt*11));
-  hunt.recoil=Math.max(0,hunt.recoil-dt*5.5);
+  hunt.recoil=Math.max(0,hunt.recoil-dt*6.5);
   gun.visible=!!hunt.mode&&hunt.tool==='gun';
   if(hunt.tool==='binoculars'){
     /* zoom dos binóculos: direito premido aproxima, largar volta */
@@ -9007,20 +9515,23 @@ function updateHunt(t,dt){
     }
   }
   if(gun.visible){
-    var ab=hunt.aimBlend,sway=hunt.aiming?0.0007:0.002;
+    var ab=hunt.aimBlend,sway=hunt.aiming?0.0004:0.0016;
+    /* montada: banda e ponto de mira ao centro, coronha em baixo;
+       em repouso: canto inferior direito, fora da vista */
+    var hipX=camera.aspect<1?0.125:0.26,hipY=camera.aspect<1?-0.34:-0.30;
     gun.position.set(
-      lerp(0.3,0.02,ab)+Math.sin(t*1.4)*sway,
-      lerp(-0.36,-0.17,ab)+Math.cos(t*1.1)*sway+hunt.recoil*0.03,
-      lerp(-0.62,-0.64,ab)+hunt.recoil*0.07);
+      lerp(hipX,0,ab)+Math.sin(t*1.4)*sway,
+      lerp(hipY,-0.012,ab)+Math.cos(t*1.1)*sway+hunt.recoil*0.014,
+      lerp(-0.52,-0.52,ab)+hunt.recoil*0.045);
     if(gun.userData.flash){
       hunt.flashT=Math.max(0,hunt.flashT-dt);
       gun.userData.flash.visible=hunt.flashT>0;
       if(hunt.flashT>0){
         gun.userData.flash.material.rotation=Math.random()*3;
-        gun.userData.flash.material.opacity=0.4*(hunt.flashT/0.035);
+        gun.userData.flash.material.opacity=0.5*(hunt.flashT/0.03);
       }
     }
-    gun.rotation.set(lerp(0.34,0.012,ab)+hunt.recoil*0.12,lerp(-0.18,0,ab),0);
+    gun.rotation.set(lerp(0.22,0.004,ab)+hunt.recoil*0.07,lerp(-0.16,0,ab),lerp(0.02,0,ab));
     var baseFov=camera.aspect<1?66:64;
     var targetFov=lerp(baseFov,51,ab);
     if(Math.abs(camera.fov-targetFov)>0.05){camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-dt*10));camera.updateProjectionMatrix();}
@@ -9122,7 +9633,7 @@ function updateHunt(t,dt){
         var dirs=['norte','nordeste','este','sudeste','sul','sudoeste','oeste','noroeste'];
         var dName=dirs[Math.round(((Math.atan2(ddx,-ddz)*180/Math.PI)+360)%360/45)%8];
         hunt.log.push((b.species==='torcaz'?'torcaz':'pombo-bravo')+' caído a '+dDist+' m para '+dName);
-        huntMsg('Caiu a '+dDist+' m para '+dName+'. Segue o semicírculo no chão e prime E para apanhar.');
+        huntMsg('Caiu a '+dDist+' m para '+dName+'. Segue a torre de luz vermelha e prime E para apanhar.');
         updateHuntHUD();
       }
       continue;
@@ -9130,10 +9641,16 @@ function updateHunt(t,dt){
     if(b.state==='ground'){
       g.scale.setScalar((b.baseScale||0.5)*clamp(distPlayer/85,1,1.6));
       if(b.downMarker){
-        var pulse=0.5+0.5*Math.sin(t*2.6+b.phase);
-        var ms=1+0.08*pulse;
+        /* respiração lenta da torre vermelha e do semicírculo */
+        var pulse=0.5+0.5*Math.sin(t*1.7+b.phase);
+        var ms=1+0.05*pulse;
         b.downMarker.scale.set(ms,1,ms);
-        b.downMarker.material.opacity=0.42+0.38*pulse;
+        var mu=b.downMarker.userData;
+        if(mu){
+          mu.arcMat.opacity=0.38+0.3*pulse;
+          mu.beamMats.forEach(function(m){m.uniforms.uPulse.value=0.62+0.38*pulse;});
+          mu.haloMat.opacity=0.15+0.12*pulse;
+        }
       }
       if(distPlayer<13&&b.timer>2.6){
         b.timer=0;noiseBurst(0.22,1100,clamp(1-distPlayer/13,0,1)*0.07,'bandpass');
@@ -9442,7 +9959,7 @@ function frame(now){
   requestAnimationFrame(frame);
   /* GPU por software/muito fraca: limitar a ~10 fps para a thread
      principal respirar (entrada, HUD e sonda visual não bloqueiam) */
-  if(QUALITY.software&&now-lastRenderAt<100)return;
+  if(QUALITY.software&&now-lastRenderAt<220)return;
   lastRenderAt=now;
   try{
     var dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -9562,7 +10079,7 @@ function updateHUD(){
 function applyQuality(mode){
   QUALITY.mode=mode;
   var alta=mode==='alta';
-  renderer.setPixelRatio(alta?Math.min(window.devicePixelRatio||1,1.5):(QUALITY.software?0.55:1));
+  renderer.setPixelRatio(alta?Math.min(window.devicePixelRatio||1,1.5):(QUALITY.software?0.35:1));
   document.body.classList.toggle('alta',alta);
   bounceLight.visible=false;
   var shSize=alta?2048:1024;
@@ -9572,10 +10089,10 @@ function applyQuality(mode){
   }
   scene.fog.far=alta?2600:2100;
   if(renderer.shadowMap.enabled!==alta){renderer.shadowMap.enabled=alta;scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});}
-  grassCap=alta?3600:(QUALITY.software?1400:2200);
+  grassCap=alta?3600:(QUALITY.software?900:2200);
   grassCenter.x=1e9; /* repovoar erva com a nova densidade */
-  canopyMeshes.forEach(function(m){m.castShadow=alta;if(m.userData.fullCount)m.count=alta?m.userData.fullCount:Math.floor(m.userData.fullCount*(QUALITY.software?0.45:0.85));});
-  densityMeshes.forEach(function(m){if(m.userData.fullCount==null)m.userData.fullCount=m.count;m.count=alta?m.userData.fullCount:Math.floor(m.userData.fullCount*(QUALITY.software?0.4:0.7));});
+  canopyMeshes.forEach(function(m){m.castShadow=alta;if(m.userData.fullCount)m.count=alta?m.userData.fullCount:Math.floor(m.userData.fullCount*(QUALITY.software?0.3:0.85));});
+  densityMeshes.forEach(function(m){if(m.userData.fullCount==null)m.userData.fullCount=m.count;m.count=alta?m.userData.fullCount:Math.floor(m.userData.fullCount*(QUALITY.software?0.3:0.7));});
   pollen.visible=false;
   document.getElementById('qHigh').classList.toggle('on',alta);
   document.getElementById('qLight').classList.toggle('on',!alta);
@@ -9609,7 +10126,7 @@ window.__monteBranco={player:player,stepPlayer:stepPlayer,collide:collide,
     blindPlaced:!!portableBlind,blindPos:portableBlind?{x:portableBlind.x,z:portableBlind.z}:null,decoyScore:hunt.decoyScore,decoyC:hunt.decoyC,
     ghost:{x:ghostState.x,z:ghostState.z,yaw:ghostState.yaw,valid:ghostState.valid,visible:ghostState.visible}};},
   NPCS:NPCS,npcThink:npcThink,npcFire:npcFire,updateNPCs:updateNPCs,shotSound:shotSound,
-  setNpcCount:setNpcCount,npcLearningSummary:npcLearningSummary,NPC_SITES:NPC_SITES,
+  setNpcCount:setNpcCount,npcLearningSummary:npcLearningSummary,NPC_SITES:NPC_SITES,dayRanking:dayRanking,updateRanking:updateRanking,
   hitsToFall:HITS_TO_FALL,pelletsDown:pelletsDown,
   wingGainFor:wingGainFor,wingLayersFor:wingLayersFor,updateWingAudio:updateWingAudio,
   bigFlockSize:bigFlockSize,spawnBigFlock:spawnBigFlock,flightCoverage:flightCoverage,
