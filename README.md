@@ -1,2 +1,3 @@
-# humanos-zombies
-site e jogo dos zombies
+# PATU’S 2 — Monte Branco
+
+Jogo de caça aos pombos na Herdade do Monte Branco.
