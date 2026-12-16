@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>PATU’S 2 — Terreno limpo · 2,5 km</title>
+<title>PATU’S 2 — Montes e montanhas · 2,5 km</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#bcd3e8;
@@ -144,6 +144,7 @@
 </div>
 <div class="hud" id="compassWrap" aria-hidden="true"><div id="compassStrip"></div></div>
 <div class="hud" id="topBtns">
+  <button class="btn" id="vistaBtn" type="button">VISTA: PLANÍCIE ▸</button>
   <button class="btn" id="gridBtn" type="button">GRELHA 250 m</button>
   <button class="btn" id="flyBtn" type="button">VOAR (F)</button>
   <button class="btn" id="shotBtn" type="button">FOTOGRAFAR</button>
@@ -151,9 +152,9 @@
 </div>
 <div class="hud" id="mapWrap">
   <canvas id="minimap" width="296" height="296"></canvas>
-  <div>2,5 × 2,5 km · grelha 500 m · N ↑</div>
+  <div>2,5 × 2,5 km · relevo · subidas a tracejado · N ↑</div>
 </div>
-<div class="hud" id="statusLine">Clica para olhar com o rato · WASD anda · Shift corre · F voa · Esc liberta</div>
+<div class="hud" id="statusLine">Clica para olhar com o rato · WASD anda · Shift corre · V muda de vista · F voa · Esc liberta</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
   <span>Vazio — as peças futuras entram aqui para aprovação · arrastar roda · roda do rato aproxima</span></div>
@@ -173,10 +174,11 @@
     <p class="clube">CLUBE DE CAÇA</p>
     <h1>PATU’S 2</h1>
     <div class="rule"></div>
-    <p class="sub">Recomeço do zero — terreno limpo de 2,5 × 2,5 km</p>
-    <p class="how">625 hectares de relevo suave, sem árvores, casas nem animais.<br>
-    <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>F</b> voa para ver a escala.<br>
-    O campo de testes fica vazio, à espera das primeiras peças para aprovares.</p>
+    <p class="sub">Montes e montanhas — 2,5 × 2,5 km</p>
+    <p class="how">Planície aberta no centro, montes de planalto verde com escarpas castanhas,<br>
+    vales e serras nas bordas. Subidas naturais cortam as escarpas — segue-as a pé.<br>
+    <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>V</b> muda de vista · <b>F</b> voa.<br>
+    Ainda sem árvores, casas nem animais: primeiro o mundo, peça a peça.</p>
     <div class="modeRow">
       <button class="modeBtn" id="enterBtn" type="button">ENTRAR NO TERRENO</button>
       <button class="modeBtn alt" id="enterTestBtn" type="button">CAMPO DE TESTES</button>
@@ -198,8 +200,9 @@ function smoothstep(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
 /* ================= terreno: 2,5 x 2,5 km ================= */
 var SIZE=2500, HALF=SIZE/2;                 // metros; 1 unidade = 1 m
 function hash2(ix,iz){
-  var n=Math.sin(ix*127.1+iz*311.7)*43758.5453;
-  return n-Math.floor(n);
+  var n=Math.imul(ix,374761393)^Math.imul(iz,668265263);
+  n=Math.imul(n^(n>>>13),1274126177);
+  return ((n^(n>>>16))>>>0)/4294967296;
 }
 function valueNoise(x,z){
   var ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz;
@@ -207,11 +210,92 @@ function valueNoise(x,z){
   return lerp(lerp(hash2(ix,iz),hash2(ix+1,iz),ux),
               lerp(hash2(ix,iz+1),hash2(ix+1,iz+1),ux),uz)*2-1;
 }
+/* Montes interiores: planaltos suaves à volta da planície central.
+   [x, z, altura, raio] — o centro fica aberto, vista livre para as serras. */
+var HILLS=[[-720,-260,36,280],[680,-420,42,285],[760,300,32,265],[-640,520,28,280],
+  [240,760,24,245],[-260,-760,40,285],[700,160,20,250],[-480,200,15,230]];
+/* Vales que cortam as serras e descem à planície (passagens naturais). */
+var VALLEYS=[[[-1250,-820],[-760,-560],[-430,-300],[-150,-110]],
+  [[300,1250],[240,900],[180,620],[60,300]],
+  [[1250,620],[980,520],[700,430],[380,240]]];
+/* Subidas: rampas naturais que cortam as escarpas dos planaltos,
+   para se subir a pé sem paredes impossíveis onde deve dar para subir. */
+var RAMPS=[[[-430,-90],[-600,-180],[-720,-260]],
+  [[430,-210],[560,-330],[680,-420]],
+  [[690,445],[735,370],[760,300]],
+  [[-400,330],[-530,430],[-640,520]],
+  [[180,620],[215,700],[240,760]],
+  [[-140,-470],[-205,-620],[-260,-760]],
+  [[-260,-760],[-320,-950],[-260,-1120]],
+  [[760,-880],[880,-1010],[980,-1130]],
+  [[820,-80],[980,-40],[1120,0]],
+  [[-820,60],[-980,20],[-1120,-20]],
+  [[-80,880],[-140,1050],[-180,1200]]];
+function segDist(px,pz,ax,az,bx,bz){
+  var dx=bx-ax,dz=bz-az;
+  var t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz),0,1);
+  var ex=ax+dx*t-px,ez=az+dz*t-pz;
+  return Math.sqrt(ex*ex+ez*ez);
+}
+function pathFactor(x,z,paths,width){
+  var best=1e9;
+  for(var v=0;v<paths.length;v++){
+    var pts=paths[v];
+    for(var i=0;i<pts.length-1;i++){
+      var d=segDist(x,z,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);
+      if(d<best)best=d;
+    }
+  }
+  var t=best/width;
+  return Math.exp(-t*t);
+}
+/* Escalonamento: planalto plano, depois escarpa curta e íngreme,
+   em degraus de 16 m — o estilo da referência do Cláudio. */
+function terrace(h,strength){
+  if(strength<=0.01||h<9)return h;
+  var S=16,u=h/S,fl=Math.floor(u),fr=u-fl;
+  var th=(fl+smoothstep(0.68,0.98,fr))*S;
+  return lerp(h,th,strength*smoothstep(9,26,h));
+}
+var _vf=0,_rf=0; /* fatores de vale/subida do último ponto calculado */
 function rawHeight(x,z){
-  return valueNoise(x/950,z/950)*24
-       + valueNoise(x/470+13.7,z/470+7.3)*12
-       + valueNoise(x/235+41.2,z/235+19.8)*5
-       + valueNoise(x/118+77.5,z/118+53.1)*1.8;
+  _rf=pathFactor(x,z,RAMPS,30);
+  /* planície central: ondulação leve */
+  var h=4+valueNoise(x/620+3.7,z/620+9.1)*3.6
+         +valueNoise(x/260+21.4,z/260+14.8)*1.6;
+  /* montes interiores */
+  for(var i=0;i<HILLS.length;i++){
+    var H=HILLS[i],dx=x-H[0],dz=z-H[1];
+    h+=H[2]*Math.exp(-(dx*dx+dz*dz)/(H[3]*H[3]));
+  }
+  /* serras nas bordas: cristas de ruído em crista (ridged),
+     mais altas a norte/nordeste, mais baixas a sul */
+  var edge=HALF-Math.max(Math.abs(x),Math.abs(z));
+  var t=Math.pow(1-smoothstep(40,720,edge),1.5);
+  if(t>0.001){
+    var r1=1-Math.abs(valueNoise(x/430+51.2,z/430+27.6));
+    var r2=1-Math.abs(valueNoise(x/190+8.4,z/190+63.9));
+    var r3=1-Math.abs(valueNoise(x/85+37.1,z/85+12.5));
+    var ridge=r1*r1*0.68+r2*r2*0.24+r3*r3*0.08;
+    ridge=ridge*(1-0.55*_rf)+0.16*_rf; /* subida suaviza a crista */
+    var sector=0.80+0.42*clamp(-z/HALF,0,1)+0.20*clamp(x/HALF,0,1)
+      -0.16*clamp(z/HALF,0,1)+(valueNoise(x/640+71.3,z/640+44.7)*0.5)*0.22;
+    h+=t*(50+176*ridge)*sector;
+    h+=t*valueNoise(x/46+5.9,z/46+81.2)*2.0*(1-_rf*0.8);
+  }
+  h+=valueNoise(x/23+17.7,z/23+55.3)*0.55;
+  /* vales escavados através das serras */
+  _vf=pathFactor(x,z,VALLEYS,165);
+  if(_vf>0.01){
+    var dc=Math.sqrt(x*x+z*z);
+    var floor=5+30*smoothstep(280,1250,dc)+valueNoise(x/300+31.1,z/300+6.6)*2.5;
+    h=lerp(h,Math.min(h,floor+14),_vf*0.88);
+  }
+  if(h>235)h=235+(h-235)*0.55; /* teto suave dos picos */
+  /* degraus de planalto; vales e subidas ficam lisos para andar */
+  h=terrace(h,(0.88-0.18*t)*(1-_vf*0.72)*(1-_rf*0.94));
+  h+=valueNoise(x/31+43.8,z/31+19.4)*0.35*(1-_rf*0.7);
+  return h;
 }
 var CENTER_H=rawHeight(0,0);
 function terrainHeight(x,z){
@@ -231,10 +315,10 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
 
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xd8e2e4,1000,4600);
+scene.fog=new THREE.Fog(0xdce4e2,1500,5400);
 var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,9000);
 
-var sunDir=new THREE.Vector3(-0.55,0.62,-0.35).normalize();
+var sunDir=new THREE.Vector3(-0.62,0.52,0.30).normalize();
 var sky=new THREE.Mesh(
   new THREE.SphereGeometry(6500,32,16),
   new THREE.ShaderMaterial({
@@ -259,7 +343,7 @@ var sky=new THREE.Mesh(
   }));
 scene.add(sky);
 
-var hemi=new THREE.HemisphereLight(0xcfe4f5,0x8a7a4a,0.95);
+var hemi=new THREE.HemisphereLight(0xcfe4f5,0x7a7a44,0.85);
 scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xffe3b0,2.1);
 sun.position.copy(sunDir).multiplyScalar(1000);
@@ -267,18 +351,40 @@ scene.add(sun);
 
 /* ================= terreno com LOD por blocos ================= */
 var CHUNK=250, NCH=SIZE/CHUNK;              // 10 x 10 blocos de 250 m
-var terrainMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
-var cGreen=new THREE.Color(0x6d7f36), cDry=new THREE.Color(0xa79a56),
-    cPale=new THREE.Color(0xbfb06a), cEarth=new THREE.Color(0x8a6f45),
-    tmpC=new THREE.Color();
-function vertexColor(x,z,h,slope,out){
+var terrainMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,
+  metalness:0,flatShading:true});
+/* Paleta da referência: planaltos verdes vivos, escarpas castanhas,
+   vales verde-claros, pedra cinzenta só nos picos e nas rochas. */
+var cTopA=new THREE.Color(0x7fae3f), cTopB=new THREE.Color(0xb9c94e),
+    cDry=new THREE.Color(0xc2b264), cOlive=new THREE.Color(0x7d8f43),
+    cVale=new THREE.Color(0x93b84a), cCliff=new THREE.Color(0x74482a),
+    cCliffDark=new THREE.Color(0x5d3a22), cRamp=new THREE.Color(0xa8895a),
+    cRock=new THREE.Color(0x7c766c), cPale=new THREE.Color(0xa8a06a),
+    tmpC=new THREE.Color(), tmpC2=new THREE.Color();
+function vertexColor(x,z,h,slope,vf,rf,out){
   var patch=valueNoise(x/340+91.4,z/340+37.9)*0.5+0.5;
   var patch2=valueNoise(x/95+5.2,z/95+61.7)*0.5+0.5;
   var grain=valueNoise(x/16+3.1,z/16+88.4)*0.5+0.5;
-  tmpC.copy(cGreen).lerp(cDry,smoothstep(0.18,0.85,patch));
-  tmpC.lerp(cPale,smoothstep(0.5,0.95,patch2)*0.55);
-  tmpC.lerp(cEarth,smoothstep(0.3,0.8,slope));
-  var shade=0.88+patch2*0.14+grain*0.10;
+  /* topo verde, mais seco em manchas e mais oliveira em altura */
+  tmpC.copy(cTopA).lerp(cTopB,smoothstep(0.2,0.9,patch));
+  tmpC.lerp(cDry,smoothstep(0.55,0.97,patch2)*(h<24?0.7:0.45));
+  tmpC.lerp(cOlive,smoothstep(70,150,h)*0.55);
+  tmpC.lerp(cPale,smoothstep(170,240,h)*0.45);
+  /* fundo de vale mais verde e fresco */
+  tmpC.lerp(cVale,vf*smoothstep(80,25,h)*0.6);
+  /* subida: terra pisada clara a cortar a escarpa */
+  tmpC.lerp(cRamp,rf*0.45);
+  /* escarpa castanha nas encostas íngremes, com estratos subtis */
+  var cliff=smoothstep(0.55,1.05,slope);
+  if(cliff>0.01){
+    tmpC2.copy(cCliff).lerp(cCliffDark,patch2*0.7);
+    tmpC2.lerp(cRock,smoothstep(150,235,h)*0.55);
+    var strata=0.94+0.06*Math.sin(h*0.85+patch*2.0);
+    tmpC.lerp(tmpC2,cliff);
+    tmpC.multiplyScalar(lerp(1,strata,cliff));
+  }
+  var patch3=valueNoise(x/38+63.5,z/38+28.9)*0.5+0.5;
+  var shade=0.86+patch2*0.12+grain*0.08+patch3*0.10;
   out[0]=tmpC.r*shade;out[1]=tmpC.g*shade;out[2]=tmpC.b*shade;
 }
 function buildChunk(cx,cz,seg){
@@ -287,19 +393,32 @@ function buildChunk(cx,cz,seg){
   var pos=new Float32Array((verts+skirtVerts)*3);
   var nor=new Float32Array((verts+skirtVerts)*3);
   var col=new Float32Array((verts+skirtVerts)*3);
-  var c3=[0,0,0], e=2.5;
-  function fill(i,x,z,drop){
-    var h=terrainHeight(x,z);
-    pos[i*3]=x;pos[i*3+1]=h-drop;pos[i*3+2]=z;
-    var hx=terrainHeight(x+e,z)-terrainHeight(x-e,z);
-    var hz=terrainHeight(x,z+e)-terrainHeight(x,z-e);
-    var nx=-hx/(2*e),nz=-hz/(2*e),il=1/Math.sqrt(nx*nx+1+nz*nz);
-    nor[i*3]=nx*il;nor[i*3+1]=il;nor[i*3+2]=nz*il;
-    vertexColor(x,z,h,Math.sqrt(nx*nx+nz*nz),c3);
-    col[i*3]=c3[0];col[i*3+1]=c3[1];col[i*3+2]=c3[2];
+  var c3=[0,0,0];
+  var heights=new Float32Array(verts),vfs=new Float32Array(verts),
+      rfs=new Float32Array(verts);
+  for(var j=0;j<=seg;j++)for(var i=0;i<=seg;i++){
+    var vi=j*(seg+1)+i;
+    heights[vi]=terrainHeight(x0+i*step,z0+j*step);
+    vfs[vi]=_vf;rfs[vi]=_rf;
   }
-  for(var j=0;j<=seg;j++)for(var i=0;i<=seg;i++)
-    fill(j*(seg+1)+i,x0+i*step,z0+j*step,0);
+  function fill(i,src,x,z,drop){
+    /* saia: copia a cor do vértice da borda, desce para tapar fendas */
+    pos[i*3]=x;pos[i*3+1]=heights[src]-drop;pos[i*3+2]=z;
+    nor[i*3]=0;nor[i*3+1]=1;nor[i*3+2]=0;
+    col[i*3]=col[src*3]*0.82;col[i*3+1]=col[src*3+1]*0.82;col[i*3+2]=col[src*3+2]*0.82;
+  }
+  for(var j2=0;j2<=seg;j2++)for(var i2=0;i2<=seg;i2++){
+    var idx2=j2*(seg+1)+i2;
+    var gx=(heights[j2*(seg+1)+Math.min(i2+1,seg)]-
+            heights[j2*(seg+1)+Math.max(i2-1,0)])/(step*(i2===0||i2===seg?1:2));
+    var gz=(heights[Math.min(j2+1,seg)*(seg+1)+i2]-
+            heights[Math.max(j2-1,0)*(seg+1)+i2])/(step*(j2===0||j2===seg?1:2));
+    var x=x0+i2*step,z=z0+j2*step;
+    pos[idx2*3]=x;pos[idx2*3+1]=heights[idx2];pos[idx2*3+2]=z;
+    nor[idx2*3]=0;nor[idx2*3+1]=1;nor[idx2*3+2]=0; /* flatShading trata das normais */
+    vertexColor(x,z,heights[idx2],Math.sqrt(gx*gx+gz*gz),vfs[idx2],rfs[idx2],c3);
+    col[idx2*3]=c3[0];col[idx2*3+1]=c3[1];col[idx2*3+2]=c3[2];
+  }
   var idx=[];
   for(var j2=0;j2<seg;j2++)for(var i2=0;i2<seg;i2++){
     var a=j2*(seg+1)+i2,b=a+1,c=a+seg+1,d=c+1;
@@ -313,7 +432,7 @@ function buildChunk(cx,cz,seg){
       var gx,gz;
       if(edge===0){gx=k;gz=0;}else if(edge===1){gx=k;gz=seg;}
       else if(edge===2){gx=0;gz=k;}else{gx=seg;gz=k;}
-      fill(base+k,x0+gx*step,z0+gz*step,4);
+      fill(base+k,gz*(seg+1)+gx,x0+gx*step,z0+gz*step,9);
     }
     for(var k2=0;k2<seg;k2++){
       var g0,g1;
@@ -341,34 +460,41 @@ for(var cz=0;cz<NCH;cz++)for(var cx=0;cx<NCH;cx++){
     mx:-HALF+cx*CHUNK+CHUNK/2,mz:-HALF+cz*CHUNK+CHUNK/2});
 }
 function lodSeg(dist){
-  if(dist<380)return 80;
-  if(dist<760)return 40;
-  if(dist<1250)return 20;
+  if(dist<420)return 64;
+  if(dist<820)return 32;
+  if(dist<1350)return 16;
   return 10;
 }
 var lodTimer=0;
 function updateLOD(px,pz,force){
+  /* reconstrói primeiro os blocos mais perto e reparte o resto
+     pelos frames seguintes: mudar de vista não bloqueia o jogo */
+  var need=[];
   for(var i=0;i<chunks.length;i++){
     var ch=chunks[i];
     var dx=ch.mx-px,dz=ch.mz-pz;
-    var seg=lodSeg(Math.sqrt(dx*dx+dz*dz));
-    if(force||seg!==ch.seg){
-      var old=ch.mesh.geometry;
-      ch.mesh.geometry=buildChunk(ch.cx,ch.cz,seg);
-      ch.seg=seg;
-      if(old)old.dispose();
-    }
+    var dist=Math.sqrt(dx*dx+dz*dz);
+    var seg=lodSeg(dist);
+    if(force||seg!==ch.seg)need.push({ch:ch,seg:seg,dist:dist});
+  }
+  need.sort(function(a,b){return a.dist-b.dist;});
+  var budget=force?need.length:4;
+  for(var k=0;k<Math.min(budget,need.length);k++){
+    var old=need[k].ch.mesh.geometry;
+    need[k].ch.mesh.geometry=buildChunk(need[k].ch.cx,need[k].ch.cz,need[k].seg);
+    need[k].ch.seg=need[k].seg;
+    if(old)old.dispose();
   }
 }
 
 /* ================= grelha de escala e limite ================= */
-var gridGroup=new THREE.Group();scene.add(gridGroup);
+var gridGroup=new THREE.Group();gridGroup.visible=false;scene.add(gridGroup);
 (function buildGrid(){
   var pts=[];
   for(var g=-HALF;g<=HALF;g+=250){
     for(var s=-HALF;s<HALF;s+=25){
-      pts.push(g,terrainHeight(g,s)+0.18,s, g,terrainHeight(g,s+25)+0.18,s+25);
-      pts.push(s,terrainHeight(s,g)+0.18,g, s+25,terrainHeight(s+25,g)+0.18,g);
+      pts.push(g,terrainHeight(g,s)+0.45,s, g,terrainHeight(g,s+25)+0.45,s+25);
+      pts.push(s,terrainHeight(s,g)+0.45,g, s+25,terrainHeight(s+25,g)+0.45,g);
     }
   }
   var geo=new THREE.BufferGeometry();
@@ -386,8 +512,122 @@ var gridGroup=new THREE.Group();scene.add(gridGroup);
   }
   var bgeo=new THREE.BufferGeometry();
   bgeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bpts),3));
-  gridGroup.add(new THREE.LineSegments(bgeo,new THREE.LineBasicMaterial({
-    color:0xffd968,transparent:true,opacity:0.85})));
+  scene.add(new THREE.LineSegments(bgeo,new THREE.LineBasicMaterial({
+    color:0xffd968,transparent:true,opacity:0.55})));
+})();
+
+/* ================= serras distantes (fundo, fora do terreno) ================= */
+(function buildBackdrop(){
+  var SEG=168;
+  var rings=[[1760,-2],[1980,46],[2280,150],[2620,245],[3000,185],[3500,40]];
+  var pos=[],nor=[],col=[],idx=[];
+  var cLow=new THREE.Color(0x93a468),cMid=new THREE.Color(0x9c8663),
+      cHigh=new THREE.Color(0xaeb8a2),cc=new THREE.Color();
+  /* chão distante até às serras de fundo: fecha o horizonte sem intervalos */
+  var apron=new THREE.Mesh(new THREE.CircleGeometry(3550,72),
+    new THREE.MeshStandardMaterial({color:0x8a9a58,roughness:1,metalness:0}));
+  apron.rotation.x=-Math.PI/2;apron.position.y=-3;
+  scene.add(apron);
+  for(var j=0;j<rings.length;j++){
+    for(var i=0;i<=SEG;i++){
+      var a=i/SEG*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+      var n1=1-Math.abs(valueNoise(ca*2.6+13.2,sa*2.6+7.7));
+      var n2=1-Math.abs(valueNoise(ca*6.1+31.4,sa*6.1+19.9));
+      var ridge=n1*n1*0.68+n2*n2*0.32;
+      var north=0.82+0.42*Math.max(0,-sa);
+      var h=rings[j][1]*(0.45+0.75*ridge)*north;
+      h=lerp(h,Math.round(h/30)*30,0.4); /* degraus também ao longe */
+      pos.push(ca*rings[j][0],h-6,sa*rings[j][0]);
+      nor.push(0,1,0);
+      cc.copy(cLow).lerp(cMid,smoothstep(60,170,h));
+      cc.lerp(cHigh,smoothstep(180,320,h));
+      col.push(cc.r,cc.g,cc.b);
+    }
+  }
+  for(var j2=0;j2<rings.length-1;j2++)for(var i2=0;i2<SEG;i2++){
+    var a2=j2*(SEG+1)+i2,b2=a2+1,c2=a2+SEG+1,d2=c2+1;
+    idx.push(a2,b2,c2,b2,d2,c2); /* virado para dentro/para cima */
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
+  geo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(nor),3));
+  geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(col),3));
+  geo.setIndex(idx);
+  var mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+    vertexColors:true,roughness:1,metalness:0,flatShading:true,
+    emissive:0x232b1c,side:THREE.DoubleSide}));
+  mesh.frustumCulled=false;
+  scene.add(mesh);
+})();
+
+/* ================= rochas cinzentas (clusters, como na referência) ================= */
+function mulberry(seed){
+  return function(){
+    seed|=0;seed=seed+0x6D2B79F5|0;
+    var t=Math.imul(seed^seed>>>15,1|seed);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+(function buildRocks(){
+  var rand=mulberry(20261216);
+  function rockGeometry(seed,squash){
+    var r=mulberry(seed),geo=new THREE.IcosahedronGeometry(1,0);
+    var p=geo.attributes.position,seen={};
+    for(var i=0;i<p.count;i++){
+      var x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+      var key=x.toFixed(3)+','+y.toFixed(3)+','+z.toFixed(3);
+      if(seen[key]===undefined)seen[key]=0.70+r()*0.58;
+      var f=seen[key];
+      p.setXYZ(i,x*f*1.18,y*f*squash,z*f*0.92);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  var spots=[],last=null,tries=0;
+  while(spots.length<860&&tries<42000){
+    tries++;
+    var x,z;
+    if(last&&rand()<0.55){x=last.x+(rand()-0.5)*30;z=last.z+(rand()-0.5)*30;}
+    else{x=(rand()*2-1)*1230;z=(rand()*2-1)*1230;}
+    if(Math.abs(x)>1235||Math.abs(z)>1235)continue;
+    if(x*x+z*z<190*190)continue;               /* planície e campo de testes limpos */
+    var h=terrainHeight(x,z);
+    if(h<13||_vf>0.5)continue;                 /* fora do fundo dos vales */
+    var gx=(terrainHeight(x+3,z)-terrainHeight(x-3,z))/6;
+    var gz=(terrainHeight(x,z+3)-terrainHeight(x,z-3))/6;
+    var slope=Math.sqrt(gx*gx+gz*gz);
+    if(slope>1.5)continue;                     /* nada colado a paredes */
+    var p=0.16+slope*0.6+(h>26&&slope<0.12?0.24:0)+(h>110?0.15:0);
+    if(rand()>p)continue;
+    var size=1.1+Math.pow(rand(),2.2)*6.4;
+    last={x:x,z:z,h:h,size:size,rot:rand()*Math.PI*2,
+      tx:(rand()-0.5)*0.55,tz:(rand()-0.5)*0.55,
+      sx:0.8+rand()*0.55,sz:0.8+rand()*0.55,grey:0.42+rand()*0.2};
+    spots.push(last);
+  }
+  var mat=new THREE.MeshStandardMaterial({roughness:1,metalness:0,flatShading:true});
+  var geos=[rockGeometry(7101,0.74),rockGeometry(9203,0.62)];
+  var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
+      v=new THREE.Vector3(),s=new THREE.Vector3(),col=new THREE.Color();
+  for(var g=0;g<2;g++){
+    var mine=spots.filter(function(_,i){return i%2===g;});
+    var inst=new THREE.InstancedMesh(geos[g],mat,mine.length);
+    for(var i2=0;i2<mine.length;i2++){
+      var sp=mine[i2];
+      e.set(sp.tx,sp.rot,sp.tz);q.setFromEuler(e);
+      v.set(sp.x,sp.h+sp.size*0.16,sp.z);
+      s.set(sp.size*sp.sx,sp.size,sp.size*sp.sz);
+      m4.compose(v,q,s);
+      inst.setMatrixAt(i2,m4);
+      col.setHSL(0.09,0.05,sp.grey);
+      inst.setColorAt(i2,col);
+    }
+    inst.instanceMatrix.needsUpdate=true;
+    if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+    inst.frustumCulled=false;
+    scene.add(inst);
+  }
 })();
 
 /* ================= campo de testes (vazio) ================= */
@@ -415,7 +655,7 @@ var testGroup=new THREE.Group();testGroup.visible=false;scene.add(testGroup);
 })();
 
 /* ================= jogador e controlos ================= */
-var player={x:0,z:300,y:0,yaw:0,pitch:-0.04,fly:false,dist:0};
+var player={x:-40,z:430,y:0,yaw:0,pitch:0.01,fly:false,dist:0};
 var started=false,testOpen=false,keys={};
 var savedPose=null;
 function eyeHeight(){return terrainHeight(player.x,player.z)+1.7;}
@@ -442,14 +682,68 @@ function headingDeg(){
   return ((d%360)+360)%360;
 }
 var CARD=['N','NE','E','SE','S','SO','O','NO'];
+/* Relevo do minimapa: pré-renderizado uma vez (cores por altura +
+   escarpas castanhas + sombreado), depois só se desenha o jogador. */
+var reliefCanvas=(function(){
+  var N=250,cell=SIZE/N;
+  var heights=new Float32Array((N+1)*(N+1));
+  for(var j=0;j<=N;j++)for(var i=0;i<=N;i++)
+    heights[j*(N+1)+i]=terrainHeight(-HALF+i*cell,-HALF+j*cell);
+  var cv=document.createElement('canvas');cv.width=N;cv.height=N;
+  var cx=cv.getContext('2d'),img=cx.createImageData(N,N);
+  var stops=[[0,0x86,0xb4,0x46],[26,0x9f,0xbf,0x47],[70,0x8a,0xa8,0x44],
+    [130,0x93,0x8f,0x4e],[190,0xa3,0x95,0x68],[260,0xb5,0xa9,0x8a]];
+  function ramp(h){
+    for(var s=1;s<stops.length;s++){
+      if(h<=stops[s][0]||s===stops.length-1){
+        var a=stops[s-1],b=stops[s];
+        var t=clamp((h-a[0])/(b[0]-a[0]),0,1);
+        return [lerp(a[1],b[1],t),lerp(a[2],b[2],t),lerp(a[3],b[3],t)];
+      }
+    }
+    return [160,160,120];
+  }
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+    var h=heights[y*(N+1)+x];
+    var gx=(heights[y*(N+1)+x+1]-h)/cell;
+    var gz=(heights[(y+1)*(N+1)+x]-h)/cell;
+    var slope=Math.sqrt(gx*gx+gz*gz);
+    var c=ramp(h);
+    var cliff=smoothstep(0.45,1.0,slope);
+    c[0]=lerp(c[0],0x74,cliff*0.85);
+    c[1]=lerp(c[1],0x48,cliff*0.85);
+    c[2]=lerp(c[2],0x2a,cliff*0.85);
+    var shade=clamp(1-(gx*0.55+gz*0.35),0.62,1.28); /* luz de sudoeste */
+    var o=(y*N+x)*4;
+    img.data[o]=clamp(c[0]*shade,0,255);
+    img.data[o+1]=clamp(c[1]*shade,0,255);
+    img.data[o+2]=clamp(c[2]*shade,0,255);
+    img.data[o+3]=255;
+  }
+  cx.putImageData(img,0,0);
+  return cv;
+})();
 function drawMinimap(){
   var W2=minimap.width,S=W2/SIZE;
-  mm.fillStyle='#5c6b34';mm.fillRect(0,0,W2,W2);
-  mm.strokeStyle='rgba(255,255,255,.28)';mm.lineWidth=1;
+  mm.imageSmoothingEnabled=true;
+  mm.drawImage(reliefCanvas,0,0,W2,W2);
+  mm.strokeStyle='rgba(255,255,255,.22)';mm.lineWidth=1;
   for(var g=0;g<=SIZE;g+=500){
     mm.beginPath();mm.moveTo(g*S,0);mm.lineTo(g*S,W2);mm.stroke();
     mm.beginPath();mm.moveTo(0,g*S);mm.lineTo(W2,g*S);mm.stroke();
   }
+  /* subidas a tracejado claro */
+  mm.strokeStyle='rgba(255,242,200,.75)';mm.lineWidth=2;
+  mm.setLineDash([5,4]);
+  for(var r=0;r<RAMPS.length;r++){
+    mm.beginPath();
+    for(var k=0;k<RAMPS[r].length;k++){
+      var rx=(RAMPS[r][k][0]+HALF)*S,rz=(RAMPS[r][k][1]+HALF)*S;
+      if(k===0)mm.moveTo(rx,rz);else mm.lineTo(rx,rz);
+    }
+    mm.stroke();
+  }
+  mm.setLineDash([]);
   mm.strokeStyle='#ffd968';mm.lineWidth=3;mm.strokeRect(1.5,1.5,W2-3,W2-3);
   /* centro / campo de testes */
   mm.fillStyle='#ffe9a8';
@@ -462,12 +756,33 @@ function drawMinimap(){
   mm.beginPath();mm.moveTo(0,-11);mm.lineTo(7,8);mm.lineTo(0,4);mm.lineTo(-7,8);
   mm.closePath();mm.fill();mm.stroke();mm.restore();
 }
+function zoneName(x,z,h){
+  terrainHeight(x,z); /* atualiza _vf/_rf */
+  var edge=HALF-Math.max(Math.abs(x),Math.abs(z));
+  if(h>195)return 'Pico alto';
+  if(_rf>0.5){
+    var atTop=false;
+    for(var i=0;i<RAMPS.length;i++){
+      var end=RAMPS[i][RAMPS[i].length-1];
+      var dx=x-end[0],dz=z-end[1];
+      if(dx*dx+dz*dz<45*45)atTop=true;
+    }
+    if(!atTop)return 'Subida';
+  }
+  if(edge<300&&h>65)return 'Serra';
+  if(_vf>0.55&&h<65)return 'Vale';
+  if(Math.sqrt(x*x+z*z)<520&&h<28)return 'Planície da herdade';
+  if(h>26)return 'Planalto';
+  return 'Encosta';
+}
 function updateHUD(){
   var h=headingDeg();
+  var alt=terrainHeight(player.x,player.z);
   coordsEl.innerHTML='X '+fmtSigned(player.x)+' · Z '+fmtSigned(player.z)+
-    '<small>Rumo '+Math.round(h)+'° '+CARD[Math.round(h/45)%8]+
-    ' · altitude '+Math.round(terrainHeight(player.x,player.z))+' m'+
-    ' · percorridos '+(player.dist>=1000?(player.dist/1000).toFixed(2)+' km':Math.round(player.dist)+' m')+
+    ' — '+zoneName(player.x,player.z,alt)+
+    '<small>rumo '+Math.round(h)+'° '+CARD[Math.round(h/45)%8]+
+    ' · alt. '+Math.round(alt)+' m'+
+    ' · '+(player.dist>=1000?(player.dist/1000).toFixed(2)+' km':Math.round(player.dist)+' m')+' percorridos'+
     (player.fly?' · a voar':'')+'</small>';
   compassStrip.style.transform='translateX('+(-h*2)+'px)';
   drawMinimap();
@@ -506,6 +821,28 @@ function exitTest(){
   updateLOD(player.x,player.z,false);
 }
 
+/* Vistas para julgar o relevo: planície, planalto, vale, subida e serra */
+var VISTAS=[
+  {name:'PLANÍCIE',x:-40,z:430,tx:0,tz:-600,pitch:0.01},
+  {name:'MONTE',x:-720,z:-260,tx:60,tz:140,pitch:-0.05},
+  {name:'VALE',x:180,z:700,tx:30,tz:-250,pitch:0.03},
+  {name:'SUBIDA',x:430,z:-210,tx:680,tz:-420,pitch:0.10},
+  {name:'PLANALTO ALTO',x:925,z:-1075,tx:-60,tz:260,pitch:-0.06}
+];
+var vistaIdx=0;
+var vistaBtn=document.getElementById('vistaBtn');
+function goVista(i){
+  vistaIdx=((i%VISTAS.length)+VISTAS.length)%VISTAS.length;
+  var v=VISTAS[vistaIdx];
+  player.x=v.x;player.z=v.z;player.fly=false;syncFlyBtn();
+  player.yaw=Math.atan2(-(v.tx-v.x),-(v.tz-v.z));
+  player.pitch=v.pitch;
+  player.y=eyeHeight();
+  vistaBtn.textContent='VISTA: '+v.name+' ▸';
+  updateLOD(player.x,player.z,false);
+}
+vistaBtn.addEventListener('click',function(){goVista(vistaIdx+1);});
+
 /* câmara do campo de testes: órbita sobre o estrado vazio */
 var orbit={az:0.7,el:0.42,r:34};
 function setTestView(v){
@@ -537,11 +874,10 @@ document.getElementById('enterBtn').addEventListener('click',function(){enterTer
 document.getElementById('enterTestBtn').addEventListener('click',enterTest);
 document.getElementById('testBtn').addEventListener('click',enterTest);
 document.getElementById('testExitBtn').addEventListener('click',function(){exitTest();});
-document.getElementById('shotBtn').addEventListener('click',function(){photograph('patus2-terreno.png');});
+document.getElementById('shotBtn').addEventListener('click',function(){photograph('patus2-montes.png');});
 document.getElementById('testShotBtn').addEventListener('click',function(){photograph('patus2-campo-testes.png');});
 flyBtn.addEventListener('click',toggleFly);
 var gridBtn=document.getElementById('gridBtn');
-gridBtn.classList.add('on');
 gridBtn.addEventListener('click',function(){
   gridGroup.visible=!gridGroup.visible;
   gridBtn.classList.toggle('on',gridGroup.visible);
@@ -554,6 +890,7 @@ window.addEventListener('keydown',function(e){
   keys[e.code]=true;
   if(!started)return;
   if(e.code==='KeyF'&&!testOpen)toggleFly();
+  if(e.code==='KeyV'&&!testOpen)goVista(vistaIdx+1);
   if(e.code==='KeyT'){testOpen?exitTest():enterTest();}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0)e.preventDefault();
 });
@@ -666,11 +1003,11 @@ function step(now){
   var dt=Math.min((now-lastT)/1000,0.05);lastT=now;
 
   if(!started){
-    /* vista de abertura: sobrevoo lento a mostrar a escala do terreno */
+    /* vista de abertura: planície em primeiro plano, montes e serra ao fundo */
     previewT+=dt;
-    var px=Math.sin(previewT*0.03)*160,pz=560+Math.cos(previewT*0.021)*90;
-    camera.position.set(px,terrainHeight(px,pz)+85,pz);
-    camera.lookAt(0,CENTER_H+6,-500);
+    var px=Math.sin(previewT*0.025)*230,pz=830+Math.cos(previewT*0.018)*70;
+    camera.position.set(px,terrainHeight(px,pz)+118,pz);
+    camera.lookAt(0,52,-720);
     lodTimer+=dt;
     if(lodTimer>0.6){lodTimer=0;updateLOD(px,pz,false);}
   }else if(testOpen){
@@ -694,8 +1031,16 @@ function step(now){
     if(m>0.001){
       fwd/=Math.max(m,1);str/=Math.max(m,1);
       var sin=Math.sin(player.yaw),cos=Math.cos(player.yaw);
-      var vx=(-sin*fwd+cos*str)*speed;
-      var vz=(-cos*fwd-sin*str)*speed;
+      var ux=-sin*fwd+cos*str,uz=-cos*fwd-sin*str;
+      if(!player.fly){
+        /* subir encosta abranda; descer ajuda um pouco.
+           Nas subidas naturais o declive é suave e anda-se bem. */
+        var grade=(terrainHeight(player.x+ux*2.4,player.z+uz*2.4)-
+                   terrainHeight(player.x,player.z))/2.4;
+        speed*=clamp(1-grade*0.85,0.30,1.14);
+      }
+      var vx=ux*speed;
+      var vz=uz*speed;
       var nx=clamp(player.x+vx*dt,-HALF+8,HALF-8);
       var nz=clamp(player.z+vz*dt,-HALF+8,HALF-8);
       player.dist+=Math.sqrt((nx-player.x)*(nx-player.x)+(nz-player.z)*(nz-player.z));
@@ -704,9 +1049,12 @@ function step(now){
     if(player.fly){
       if(keys.Space||keys.KeyE)player.y+=speed*0.7*dt;
       if(keys.KeyQ||keys.KeyC)player.y-=speed*0.7*dt;
-      player.y=clamp(player.y,eyeHeight(),420);
+      player.y=clamp(player.y,eyeHeight(),540);
     }else{
-      player.y=eyeHeight();
+      /* olho suavizado: os degraus do planalto não sacodem a câmara */
+      var targetY=eyeHeight();
+      player.y+=(targetY-player.y)*Math.min(1,dt*9);
+      if(Math.abs(targetY-player.y)<0.02)player.y=targetY;
     }
     camera.position.set(player.x,player.y,player.z);
     camera.rotation.order='YXZ';
