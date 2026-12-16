@@ -19212,237 +19212,426 @@ document.getElementById('timeSpeedBtn').addEventListener('click',function(){
   this.textContent=daySpeed===1?'TEMPO: NORMAL':'TEMPO: RÁPIDO ×4';
 });
 
-/* ---- modelo do pombo-torcaz (frente = -Z), pela referência do Cláudio:
-   low-poly facetado, postura erguida, peito rosado forte, cabeça cinzenta
-   erguida com olho dourado e bico rosa de cera branca, mancha branca
-   lateral no pescoço, brilho verde subtil por baixo dela, asa cinzenta
-   com faixa branca, cauda escura em leque, duas patas rosa bem visíveis.
-   Escala real: torcaz ~42 cm, envergadura ~75 cm; bravo um pouco menor.
-   Posturas: 'fly' asas abertas · 'feed'/'alert'/'rest' asas dobradas
-   junto aos flancos, pontas sobre a cauda. ---- */
+/* ---- modelo do pombo-torcaz (frente = -Z), refeito pela referência
+   do Cláudio: malha contínua anatómica, não bolas coladas. Corpo
+   alongado em gota numa só superfície com cores por faceta (peito
+   rosado a fundir no ventre claro, dorso cinzento-azulado), pescoço
+   e cabeça numa só peça com mancha branca lateral, brilho verde e
+   olho dourado, asa dobrada como lâmina única encostada ao flanco
+   (faixa branca, primárias escuras curtas sobre a base da cauda —
+   nunca lâmina dupla comprida), asa aberta própria para o voo e
+   cauda proporcional com faixa terminal escura.
+   Escala real: torcaz ~43 cm, envergadura ~73 cm; bravo menor.
+   Posturas: 'fly' asas abertas · 'feed'/'alert'/'rest' asa dobrada. ---- */
 yield 6854; /* arranque faseado: respirar entre construções */
 function featherMat(color,rough){return std(color,rough==null?0.95:rough);}
-var PIGEON_MATS={
-  torcaz:{head:featherMat(0x7d8b99),body:featherMat(0x8b98a3),wing:featherMat(0x7e8c99),
-    covert:featherMat(0x97a4ae),breast:featherMat(0xc98a7e),belly:featherMat(0xd9cabd),
-    neck:featherMat(0xc08d7f),green:std(0x527a66,0.5),patch:std(0xf7f3e9,0.95),
-    tail:featherMat(0x59636e),tailDark:featherMat(0x3f4852)},
-  bravo:{head:featherMat(0x6e7a88),body:featherMat(0x7e8a96),wing:featherMat(0x707d8a),
-    covert:featherMat(0x8a96a2),breast:featherMat(0xa87a72),belly:featherMat(0xcabfae),
-    neck:featherMat(0x8a7a72),green:std(0x3d7a68,0.42),patch:std(0x272e36,0.95),
-    tail:featherMat(0x525c66),tailDark:featherMat(0x333b44)}
+var PIGEON_PAL={
+  torcaz:{back:0x7e8c9a,flank:0x8d9aa6,covert:0x9aa8b3,breast:0xd29a8c,
+    belly:0xdccbbd,neck:0xc79a92,head:0x93a2ae,green:0x4e8268,
+    patch:0xf6f1e6,wing:0x8493a1,wingDark:0x55606b,primary:0x454f59,
+    tail:0x6d7985,tailBand:0x454f59,bar:0xf2eee2,under:0xb9c0c4},
+  bravo:{back:0x707d8a,flank:0x7e8a96,covert:0x8a96a2,breast:0xa87a72,
+    belly:0xcabfae,neck:0x8a7a72,head:0x6e7a88,green:0x3d7a68,
+    patch:0x272e36,wing:0x75828f,wingDark:0x4a545f,primary:0x3a434d,
+    tail:0x525c66,tailBand:0x333b44,bar:0x272e36,under:0xa8b0b4}
 };
-var PIGEON_GEO=null;
-function pigeonGeo(){
-  if(PIGEON_GEO)return PIGEON_GEO;
-  PIGEON_GEO={
-    body:new THREE.IcosahedronGeometry(0.16,1),
-    breast:new THREE.IcosahedronGeometry(0.135,1),
-    neck:new THREE.IcosahedronGeometry(0.085,1),
-    patch:new THREE.IcosahedronGeometry(0.05,1),
-    head:new THREE.IcosahedronGeometry(0.072,1),
-    beak:new THREE.ConeGeometry(0.016,0.065,7),
-    cere:new THREE.IcosahedronGeometry(0.02,0),
-    eye:new THREE.SphereGeometry(0.016,10,8),
-    pupil:new THREE.SphereGeometry(0.008,8,6),
-    feather:new THREE.IcosahedronGeometry(0.09,0),
-    wing:new THREE.IcosahedronGeometry(0.17,1),
-    tip:new THREE.IcosahedronGeometry(0.145,1),
-    bar:new THREE.IcosahedronGeometry(0.1,0),
-    leg:new THREE.CylinderGeometry(0.011,0.01,0.15,6),
-    toe:new THREE.IcosahedronGeometry(0.035,0)
+var _pigVC=null,_pigVC2=null;
+function pigeonVCmat(doubleSide){
+  if(doubleSide){if(!_pigVC2)_pigVC2=new THREE.MeshStandardMaterial(
+    {flatShading:true,vertexColors:true,roughness:0.92,metalness:0,
+     side:THREE.DoubleSide});return _pigVC2;}
+  if(!_pigVC)_pigVC=new THREE.MeshStandardMaterial(
+    {flatShading:true,vertexColors:true,roughness:0.92,metalness:0});
+  return _pigVC;
+}
+function pigClamp(v){return v<0?0:(v>1?1:v);}
+function pigQ(v){return Math.round(pigClamp(v)*4)/4;} /* passos de cor: mosaico facetado */
+function pigMix(a,b,t){
+  t=pigQ(t);
+  var r=((a>>16)&255)+(((b>>16)&255)-((a>>16)&255))*t;
+  var g=((a>>8)&255)+(((b>>8)&255)-((a>>8)&255))*t;
+  var bl=(a&255)+((b&255)-(a&255))*t;
+  return (Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(bl);
+}
+function pigShade(hex,f){
+  var r=Math.min(255,((hex>>16)&255)*f),g=Math.min(255,((hex>>8)&255)*f),
+      b=Math.min(255,(hex&255)*f);
+  return (Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(b);
+}
+function pigHash(x,y,z){
+  var s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;
+  return s-Math.floor(s);
+}
+/* construtor de malha facetada: triângulos com cor por faceta */
+function pigBuilder(){
+  var pos=[],col=[];
+  return{
+    tri:function(a,b,c,hex){
+      var cx=(a[0]+b[0]+c[0])/3,cy=(a[1]+b[1]+c[1])/3,cz=(a[2]+b[2]+c[2])/3;
+      var f=0.955+pigHash(cx,cy,cz)*0.09; /* variação de faceta, como na referência */
+      var cc=new THREE.Color(pigShade(hex,f));
+      [a,b,c].forEach(function(p){pos.push(p[0],p[1],p[2]);col.push(cc.r,cc.g,cc.b);});
+    },
+    quad:function(a,b,c,d,hex){this.tri(a,b,c,hex);this.tri(a,c,d,hex);},
+    build:function(){
+      var geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+      geo.computeVertexNormals();
+      return geo;
+    }
   };
-  return PIGEON_GEO;
+}
+function pigCentroid(a,b,c,d){
+  return[(a[0]+b[0]+c[0]+d[0])/4,(a[1]+b[1]+c[1]+d[1])/4,(a[2]+b[2]+c[2]+d[2])/4];
+}
+/* loft de secções elípticas: cada secção [centroY,centroZ,raioX,raioY]
+   com eixo ao longo de Z (corpo) — ou [centroY,centroZ,raioX,raioZ]
+   com eixo ao longo de Y (pescoço/cabeça), conforme 'axis' */
+function pigLoft(sections,radial,axis,colorFn,shapeFn){
+  var rings=sections.map(function(s){
+    var ring=[];
+    for(var i=0;i<radial;i++){
+      var a=i/radial*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+      var ex=Math.sign(ca)*Math.pow(Math.abs(ca),0.85);
+      var p;
+      if(axis==='z'){
+        var ey=sa>0?sa*0.92:sa*1.06; /* dorso mais plano, ventre cheio */
+        p=[ex*s[2],s[0]+ey*s[3],s[1]];
+      }else{
+        p=[ex*s[2],s[0],s[1]+sa*s[3]];
+      }
+      if(shapeFn)p=shapeFn(p,s,a);
+      ring.push(p);
+    }
+    return ring;
+  });
+  var B=pigBuilder();
+  for(var r=0;r<rings.length-1;r++){
+    for(var i2=0;i2<radial;i2++){
+      var j=(i2+1)%radial;
+      var a2=rings[r][i2],b2=rings[r][j],c2=rings[r+1][j],d2=rings[r+1][i2];
+      B.quad(a2,b2,c2,d2,colorFn(pigCentroid(a2,b2,c2,d2)));
+    }
+  }
+  /* tampas das pontas */
+  [[rings[0],sections[0],true],[rings[rings.length-1],sections[sections.length-1],false]]
+  .forEach(function(cap){
+    var ring=cap[0],s=cap[1];
+    var ctr=axis==='z'?[0,s[0],s[1]]:[0,s[0],s[1]];
+    for(var i3=0;i3<radial;i3++){
+      var j3=(i3+1)%radial;
+      var hex=colorFn(pigCentroid(ring[i3],ring[j3],ctr,ctr));
+      if(cap[2])B.tri(ring[j3],ring[i3],ctr,hex);
+      else B.tri(ring[i3],ring[j3],ctr,hex);
+    }
+  });
+  return B.build();
+}
+/* grelha sólida fina (asa/cauda): superfície de cima, de baixo
+   descaída 'thick' no eixo dado, e rebordo cosido à volta */
+function pigSheet(rows,thick,axis,colorFn){
+  var B=pigBuilder();
+  var off=[0,0,0];off[axis]=thick;
+  function dn(p){return[p[0]+off[0],p[1]+off[1],p[2]+off[2]];}
+  var R=rows.length,C=rows[0].length;
+  for(var r=0;r<R-1;r++)for(var c=0;c<C-1;c++){
+    var a=rows[r][c],b=rows[r][c+1],d=rows[r+1][c+1],e=rows[r+1][c];
+    B.quad(a,b,d,e,colorFn(pigCentroid(a,b,d,e),true));
+    B.quad(dn(b),dn(a),dn(e),dn(d),colorFn(pigCentroid(a,b,d,e),false));
+  }
+  function edge(p,q){
+    var hex=colorFn([(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],true);
+    B.quad(p,q,dn(q),dn(p),hex);
+  }
+  var c2,r2;
+  for(c2=0;c2<C-1;c2++){edge(rows[0][c2+1],rows[0][c2]);edge(rows[R-1][c2],rows[R-1][c2+1]);}
+  for(r2=0;r2<R-1;r2++){edge(rows[r2][0],rows[r2+1][0]);edge(rows[r2+1][C-1],rows[r2][C-1]);}
+  return B.build();
 }
 yield 6898; /* arranque faseado: respirar entre construções */
-function pigeonPart(parent,geo,sx,sy,sz,x,y,z,mat){
-  var m=new THREE.Mesh(geo,mat);
-  m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+function pigeonGeos(species,variant){
+  var key=species+variant;
+  if(PIGEON_GEO_CACHE[key])return PIGEON_GEO_CACHE[key];
+  var base=PIGEON_PAL[species];
+  var vf=species==='torcaz'?[1.05,0.98,0.90][variant]:1;
+  var P={};Object.keys(base).forEach(function(k){P[k]=pigShade(base[k],vf);});
+  var torcaz=species==='torcaz';
+  /* --- corpo: gota alongada, peito à frente a fundir no ventre --- */
+  var bodySecs=[
+    [-0.002,-0.292,0.018,0.050],[0.008,-0.258,0.076,0.112],
+    [0.026,-0.208,0.106,0.144],[0.040,-0.138,0.119,0.154],
+    [0.046,-0.048,0.122,0.148],[0.048,0.040,0.113,0.132],
+    [0.050,0.130,0.098,0.110],[0.052,0.212,0.076,0.086],
+    [0.054,0.282,0.048,0.058],[0.056,0.326,0.020,0.030]];
+  var body=pigLoft(bodySecs,14,'z',function(c){
+    var hex=P.flank;
+    var bf=pigClamp((-c[2]+0.02)/0.24)*pigClamp((0.185-c[1])/0.24);
+    hex=pigMix(hex,P.breast,bf);                       /* peito rosado */
+    var bt=pigClamp((-c[1]-0.065)/0.07)*pigClamp((c[2]+0.10)/0.24);
+    hex=pigMix(hex,P.belly,bt*0.9);                    /* ventre claro */
+    var dt=pigClamp((c[1]-0.075)/0.08);
+    hex=pigMix(hex,P.back,dt);                         /* dorso */
+    var rt=pigClamp((c[2]-0.16)/0.14)*pigClamp((c[1]+0.02)/0.09);
+    hex=pigMix(hex,P.covert,rt*0.65);                  /* garupa pálida */
+    return hex;
+  });
+  /* --- pescoço+cabeça numa só peça (origem na base do pescoço) --- */
+  var headSecs=[
+    [-0.095,0.040,0.098,0.108],[-0.030,0.022,0.093,0.101],
+    [0.045,-0.002,0.086,0.094],[0.118,-0.030,0.078,0.087],
+    [0.168,-0.060,0.074,0.091],[0.212,-0.078,0.071,0.094],
+    [0.252,-0.084,0.058,0.080],[0.282,-0.078,0.032,0.050]];
+  var head=pigLoft(headSecs,14,'y',function(c){
+    var hex=P.head;
+    if(c[1]<0.185){
+      var front=pigClamp((-c[2]-0.015)/0.06);
+      hex=pigMix(hex,P.neck,front*pigClamp((0.185-c[1])/0.13)); /* garganta rosada */
+      var green=pigClamp((c[1]+0.01)/0.05)*pigClamp((0.155-c[1])/0.05)*
+        pigClamp((0.035-c[2])/0.07)*pigClamp((Math.abs(c[0])-0.012)/0.04);
+      hex=pigMix(hex,P.green,green*0.9);               /* brilho verde */
+      if(torcaz){
+        var patch=pigClamp((Math.abs(c[0])-0.026)/0.02)*
+          pigClamp((c[1]-0.045)/0.035)*pigClamp((0.198-c[1])/0.035)*
+          pigClamp((c[2]+0.065)/0.05);
+        hex=pigMix(hex,P.patch,patch);                 /* mancha branca lateral */
+      }
+    }
+    return hex;
+  },function(p,s,a){
+    /* testa mais direita e coroa arredondada: achata a frente alta */
+    if(p[1]>0.185&&p[2]<-0.140)p[2]=-0.140-( -0.140-p[2])*0.55;
+    return p;
+  });
+  /* --- asa dobrada: lâmina única junto ao flanco, ponta curta --- */
+  function foldedGeo(sd){
+    var st=[ /* z, topoY, fundoY, xExterior */
+      [-0.162,0.078,-0.028,0.086],[-0.118,0.130,-0.080,0.116],
+      [-0.040,0.144,-0.106,0.126],[0.040,0.134,-0.102,0.118],
+      [0.122,0.108,-0.072,0.100],[0.198,0.074,-0.034,0.072],
+      [0.260,0.042,0.002,0.044],[0.308,0.024,0.016,0.024]];
+    var rows=st.map(function(s){
+      var row=[];
+      for(var t=0;t<=3;t++){
+        var f=t/3;
+        row.push([sd*(s[3]+Math.sin(f*Math.PI)*0.011),
+          s[1]+(s[2]-s[1])*f,s[0]]);
+      }
+      return row;
+    });
+    return pigSheet(rows,-sd*0.017,0,function(c,top){
+      if(!top)return P.under;
+      var hex=pigMix(P.covert,P.wing,pigClamp((c[2]+0.08)/0.2));
+      hex=pigMix(hex,P.wingDark,pigClamp((0.03-c[1])/0.11)*0.75);
+      hex=pigMix(hex,P.primary,pigClamp((c[2]-0.15)/0.13)); /* primárias */
+      var s=c[2]+0.85*(0.03-c[1]);                            /* faixa diagonal */
+      if(torcaz){
+        if(s>0.128&&s<0.188&&c[1]<0.075)hex=P.bar;             /* faixa branca */
+      }else{
+        if((s>0.055&&s<0.095)||(s>0.13&&s<0.17))hex=P.bar;   /* duas faixas escuras */
+      }
+      return hex;
+    });
+  }
+  /* --- asa aberta (voo): interior + ponta articulada --- */
+  function openGeo(sd,span0,span1){
+    var st=[ /* envergadura x, bordoAtaqueZ, bordoFugaZ, y */
+      [0.045,-0.140,0.132,0.020],[0.160,-0.158,0.142,0.016],
+      [0.280,-0.152,0.126,0.006],[0.390,-0.132,0.100,-0.004],
+      [0.495,-0.102,0.064,-0.010],[0.585,-0.066,0.030,-0.012],
+      [0.655,-0.028,0.006,-0.010],[0.690,0.002,-0.004,-0.008]];
+    var sel=st.filter(function(s){return s[0]>=span0-0.001&&s[0]<=span1+0.001;});
+    var rows=sel.map(function(s){
+      var row=[];
+      for(var t=0;t<=4;t++){
+        var f=t/4;
+        row.push([sd*(s[0]-span0),
+          s[3]+Math.sin(f*Math.PI)*0.017*(1-s[0]*0.75),
+          s[1]+(s[2]-s[1])*f]);
+      }
+      return row;
+    });
+    return pigSheet(rows,-0.009,1,function(c,top){
+      var span=Math.abs(c[0])+span0;
+      if(!top)return pigMix(P.under,P.wingDark,pigClamp((span-0.4)/0.28)*0.7);
+      var hex=pigMix(P.covert,P.wing,pigClamp((c[2]+0.1)/0.2));
+      hex=pigMix(hex,P.primary,pigClamp((span-0.38)/0.26));  /* primárias escuras */
+      if(torcaz){
+        if(span>0.24&&span<0.40&&c[2]>-0.01&&c[2]<0.105)hex=P.bar;
+      }else{
+        if(((span>0.20&&span<0.26)||(span>0.32&&span<0.38))&&c[2]>-0.03)hex=P.bar;
+      }
+      return hex;
+    });
+  }
+  /* --- cauda: leque proporcional, faixa terminal escura --- */
+  var tailSt=[ /* z, meiaLargura, y */
+    [0.228,0.046,0.060],[0.305,0.072,0.058],[0.382,0.092,0.054],
+    [0.442,0.102,0.049],[0.486,0.098,0.045]];
+  var tailRows=tailSt.map(function(s){
+    var row=[];
+    for(var t=0;t<=6;t++){
+      var f=t/6-0.5;
+      row.push([f*2*s[1],s[2]-Math.abs(f)*0.020,s[0]+Math.abs(f)*0.014]);
+    }
+    return row;
+  });
+  var tail=pigSheet(tailRows,-0.024,1,function(c,top){
+    var hex=top?P.tail:pigMix(P.tail,P.under,0.45);
+    if(c[2]>0.416)hex=P.tailBand;                             /* faixa terminal */
+    else if(c[2]>0.388)hex=pigMix(hex,P.covert,0.55);         /* faixa pálida */
+    if(Math.abs(c[0])<0.014)hex=pigShade(hex,0.92);           /* penas centrais */
+    return hex;
+  });
+  var geos={body:body,head:head,tail:tail,
+    foldedL:foldedGeo(-1),foldedR:foldedGeo(1),
+    openInL:openGeo(-1,0.045,0.390),openInR:openGeo(1,0.045,0.390),
+    openTipL:openGeo(-1,0.390,0.690),openTipR:openGeo(1,0.390,0.690),
+    pal:P};
+  PIGEON_GEO_CACHE[key]=geos;
+  return geos;
+}
+var PIGEON_GEO_CACHE={};
+var PIGEON_SMALL=null;
+function pigeonSmall(){
+  if(PIGEON_SMALL)return PIGEON_SMALL;
+  PIGEON_SMALL={
+    beak:new THREE.ConeGeometry(0.021,0.088,7),
+    cere:new THREE.IcosahedronGeometry(0.019,0),
+    eye:new THREE.SphereGeometry(0.017,10,8),
+    pupil:new THREE.SphereGeometry(0.0075,8,6),
+    thigh:new THREE.ConeGeometry(0.042,0.13,8),
+    shin:new THREE.CylinderGeometry(0.013,0.0115,0.115,6),
+    toe:new THREE.CylinderGeometry(0.0055,0.009,0.074,5),
+    claw:new THREE.ConeGeometry(0.005,0.02,5)
+  };
+  return PIGEON_SMALL;
 }
 function makePigeonMesh(species,simple,pose){
-  var variant=Math.floor(rng()*3);
-  var M=PIGEON_MATS[species];
-  if(species==='torcaz'&&!simple){
-    if(!PIGEON_MATS.torcazVariants)PIGEON_MATS.torcazVariants=[
-      PIGEON_MATS.torcaz,
-      {head:featherMat(0x74828f),body:featherMat(0x828f9a),wing:featherMat(0x75838f),
-       covert:featherMat(0x8e9ba5),breast:featherMat(0xbf7f73),belly:featherMat(0xd2bfae),
-       neck:featherMat(0xb07f74),green:std(0x47826a,0.42),patch:PIGEON_MATS.torcaz.patch,
-       tail:featherMat(0x525c66),tailDark:featherMat(0x39424c)},
-      {head:featherMat(0x687684),body:featherMat(0x76838f),wing:featherMat(0x687684),
-       covert:featherMat(0x828f9a),breast:featherMat(0xb37468),belly:featherMat(0xc6b29e),
-       neck:featherMat(0xa37468),green:std(0x3f7a62,0.42),patch:PIGEON_MATS.torcaz.patch,
-       tail:featherMat(0x49525c),tailDark:featherMat(0x323a44)}];
-    M=PIGEON_MATS.torcazVariants[variant];
-  }
+  var variant=species==='torcaz'?Math.floor(rng()*3):0;
+  var G=pigeonGeos(species,variant),P=G.pal,PS=pigeonSmall();
   var g=new THREE.Group();
-  g.scale.setScalar(species==='torcaz'?[0.54,0.57,0.60][variant]:0.50);
-  var PG=pigeonGeo();
-  /* corpo em gota: dorso cinzento a afinar para a cauda */
   g.rotation.order='YXZ';
-  var bodyMesh=pigeonPart(g,PG.body,0.84,0.94,1.46,0,0.012,0.030,M.body);
-  bodyMesh.rotation.x=-0.08;
-  pigeonPart(g,PG.body,0.70,0.74,1.0,0,0.048,0.140,M.wing); /* garupa */
-  /* peito rosado alto e cheio, a subir para o pescoço — nunca bola solta */
-  var breast=pigeonPart(g,PG.breast,0.80,1.04,0.96,0,-0.006,-0.102,M.breast);
-  breast.rotation.x=0.22;
-  pigeonPart(g,PG.breast,0.70,0.52,1.05,0,-0.082,0.020,M.belly); /* ventre claro */
-  /* pescoço e cabeça: pivô na base, cabeça erguida e bem ligada */
-  var head=new THREE.Group();head.position.set(0,0.075,-0.185);g.add(head);
-  var neck=pigeonPart(head,PG.neck,0.80,1.30,0.98,0,0.012,0.012,M.neck);
-  neck.rotation.x=0.30;
-  /* brilho verde: colar subtil por baixo da mancha branca, nunca o
-     pescoço inteiro verde */
-  var collar=pigeonPart(head,PG.neck,0.82,0.40,0.94,0,0.026,0.020,M.green);
-  collar.rotation.x=0.30;
+  var _ps=species==='torcaz'?[0.49,0.51,0.53][variant]:0.46;
+  g.scale.set(_ps,_ps,_ps*0.94);
   var detail=[];
-  if(species==='torcaz')[-1,1].forEach(function(sd){
-    /* mancha branca lateral do pescoço, grande e legível */
-    var np=pigeonPart(head,PG.patch,0.36,1.05,1.35,sd*0.056,0.052,0.016,M.patch);
-    np.rotation.x=0.28;np.rotation.z=sd*-0.16;detail.push(np);
-  });
-  var skull=pigeonPart(head,PG.head,0.92,1.04,1.14,0,0.140,-0.040,M.head);
-  skull.rotation.x=0.10;
+  var bodyMesh=new THREE.Mesh(G.body,pigeonVCmat(false));
+  bodyMesh.castShadow=true;g.add(bodyMesh);
+  /* cabeça/pescoço: pivô na base, bem enterrado no peito */
+  var head=new THREE.Group();head.position.set(0,0.066,-0.184);g.add(head);
+  var headMesh=new THREE.Mesh(G.head,pigeonVCmat(false));
+  headMesh.castShadow=true;head.add(headMesh);
   if(!simple){
-    /* bico rosa com cera branca, como na referência */
     var beakMat=PIGEON_MATS['beak_'+species]||
       (PIGEON_MATS['beak_'+species]=std(species==='torcaz'?0xd98a7a:0x8a6a66,0.8));
-    var beak=new THREE.Mesh(PG.beak,beakMat);
-    beak.rotation.x=-Math.PI/2-0.16;beak.position.set(0,0.134,-0.128);head.add(beak);
-    var cere=pigeonPart(head,PG.cere,1.05,0.72,1.15,0,0.152,-0.102,M.patch);
-    detail.push(beak,cere);
+    var beak=new THREE.Mesh(PS.beak,beakMat);
+    beak.scale.set(0.82,1,0.72);
+    beak.rotation.x=-Math.PI/2-0.22;beak.position.set(0,0.200,-0.166);head.add(beak);
+    var cere=new THREE.Mesh(PS.cere,std(0xf3ead9,0.9));
+    cere.scale.set(1.0,0.62,1.25);cere.position.set(0,0.220,-0.144);head.add(cere);
     var eyeMat=PIGEON_MATS['eye_'+species]||
       (PIGEON_MATS['eye_'+species]=std(species==='torcaz'?0xd9a83c:0xc65a2e,0.35));
     var pupilMat=PIGEON_MATS.pupilMat||(PIGEON_MATS.pupilMat=std(0x14100c,0.4));
+    detail.push(beak,cere);
     [-1,1].forEach(function(sd){
-      var eye=new THREE.Mesh(PG.eye,eyeMat);
-      eye.position.set(sd*0.052,0.160,-0.072);head.add(eye);
-      var pupil=new THREE.Mesh(PG.pupil,pupilMat);
-      pupil.position.set(sd*0.063,0.162,-0.080);head.add(pupil);
+      var eye=new THREE.Mesh(PS.eye,eyeMat);
+      eye.position.set(sd*0.060,0.224,-0.104);head.add(eye);
+      var pupil=new THREE.Mesh(PS.pupil,pupilMat);
+      pupil.position.set(sd*0.072,0.226,-0.110);head.add(pupil);
       detail.push(eye,pupil);
     });
   }
-  /* cauda escura em leque: penas individuais + faixa terminal */
-  var tail=new THREE.Group();tail.position.set(0,0.032,0.215);g.add(tail);
-  for(var fi=-2;fi<=2;fi++){
-    var tf=pigeonPart(tail,PG.feather,0.38,0.11,1.32,fi*0.030,0,0.080,
-      fi%2?M.tailDark:M.tail);
-    tf.rotation.y=fi*0.13;
-  }
-  pigeonPart(tail,PG.feather,1.30,0.10,0.42,0,0.004,0.172,M.tailDark);
-  pigeonPart(tail,PG.feather,1.24,0.09,0.18,0,0.006,0.128,M.covert);
+  /* cauda: pivô na garupa para abrir/fechar o leque */
+  var tail=new THREE.Group();tail.position.set(0,0.054,0.240);g.add(tail);
+  var tailMesh=new THREE.Mesh(G.tail,pigeonVCmat(true));
+  tailMesh.position.set(0,-0.054,-0.240);
+  tailMesh.castShadow=true;tail.add(tailMesh);
+  /* asas: dobrada (lâmina no flanco) e aberta (voo), trocadas por postura */
   var wings={};
   [-1,1].forEach(function(sd){
-    var w=new THREE.Group();w.position.set(sd*0.085,0.075,-0.02);g.add(w);
-    var inner=pigeonPart(w,PG.wing,1.58,0.17,1.28,sd*0.205,0,0.018,M.wing);
-    inner.rotation.y=sd*-0.07;
-    if(!simple){
-      var covert=pigeonPart(w,PG.wing,1.28,0.15,1.02,sd*0.165,0.020,-0.018,M.covert);
-      covert.rotation.y=sd*-0.07;detail.push(covert);
-    }
-    /* ponta articulada com primárias separadas, para o leque em voo */
-    var tip=new THREE.Group();tip.position.set(sd*0.44,-0.012,0.055);w.add(tip);
-    var tipMesh=pigeonPart(tip,PG.tip,1.55,0.11,0.78,sd*0.10,0,0.012,M.tail);
-    tipMesh.rotation.y=sd*0.16;
-    if(!simple)for(var pi=0;pi<3;pi++){
-      var prim=pigeonPart(tip,PG.feather,1.55,0.08,0.34,
-        sd*(0.30+pi*0.015),-0.004,0.005+pi*0.062,M.tailDark);
-      prim.rotation.y=sd*(0.10+pi*0.16);detail.push(prim);
-    }
-    var bars=[];
-    if(species==='bravo'){ /* duas faixas escuras do pombo-bravo */
-      bars.push(pigeonPart(w,PG.bar,1.30,0.20,0.26,sd*0.22,0.024,0.045,M.patch));
-      bars.push(pigeonPart(w,PG.bar,1.22,0.20,0.24,sd*0.24,0.024,0.125,M.patch));
-    }else{                 /* faixa branca da asa do torcaz */
-      var bar=pigeonPart(w,PG.bar,1.38,0.21,0.30,sd*0.235,0.026,-0.048,M.patch);
-      bar.rotation.y=sd*-0.10;bars.push(bar);
-    }
-    bars.forEach(function(b){b.userData.z0=b.position.z;});
-    wings[sd<0?'L':'R']={g:w,inner:inner,tip:tip,bars:bars,sd:sd};
+    var folded=new THREE.Mesh(sd<0?G.foldedL:G.foldedR,pigeonVCmat(true));
+    folded.castShadow=true;g.add(folded);
+    var w=new THREE.Group();w.position.set(sd*0.045,0.082,-0.005);g.add(w);
+    var inner=new THREE.Mesh(sd<0?G.openInL:G.openInR,pigeonVCmat(true));
+    inner.castShadow=true;w.add(inner);
+    var tip=new THREE.Group();tip.position.set(sd*0.345,0,0);w.add(tip);
+    var tipMesh=new THREE.Mesh(sd<0?G.openTipL:G.openTipR,pigeonVCmat(true));
+    tipMesh.castShadow=true;tip.add(tipMesh);
+    wings[sd<0?'L':'R']={g:w,inner:inner,tip:tip,folded:folded,sd:sd,bars:[]};
   });
-  /* duas patas rosa afastadas, coxa emplumada, dedos bem abertos */
+  /* duas patas rosa: coxa emplumada fundida no ventre, dedos com unhas */
   var legs=[];
   [-1,1].forEach(function(sd){
     var leg=new THREE.Group();
-    leg.position.set(sd*0.056,-0.112,sd<0?-0.058:-0.026);g.add(leg);
-    pigeonPart(leg,PG.breast,0.32,0.52,0.46,0,-0.006,0.010,M.belly);
+    leg.position.set(sd*0.052,-0.105,sd<0?-0.045:-0.012);g.add(leg);
+    var thigh=new THREE.Mesh(PS.thigh,featherMat(P.belly));
+    thigh.scale.set(0.72,1,0.95);thigh.position.set(0,-0.040,0.004);
+    thigh.rotation.x=Math.PI-0.18;leg.add(thigh);
     var legMat=PIGEON_MATS.legMat||(PIGEON_MATS.legMat=std(0xc96a5e,0.85));
-    var shin=new THREE.Mesh(PG.leg,legMat);
-    shin.position.y=-0.108;leg.add(shin);
-    [-0.55,0,0.55].forEach(function(a){
-      var toe=pigeonPart(leg,PG.toe,0.30,0.13,1.25,
-        Math.sin(a)*0.038,-0.188,-0.030-Math.cos(a)*0.012,legMat);
-      toe.rotation.y=a;detail.push(toe);
+    var shin=new THREE.Mesh(PS.shin,legMat);
+    shin.position.set(0,-0.118,0.004);leg.add(shin);
+    detail.push(shin);
+    [-0.6,0,0.6].forEach(function(a){
+      var toe=new THREE.Mesh(PS.toe,legMat);
+      toe.scale.set(1,1,0.62);
+      toe.rotation.set(Math.PI/2-0.06,a,0,'YXZ');
+      toe.position.set(Math.sin(a)*0.026,-0.178,-0.020-Math.cos(a)*0.006);
+      leg.add(toe);detail.push(toe);
+      if(!simple){
+        var claw=new THREE.Mesh(PS.claw,std(0x4a3a34,0.7));
+        claw.rotation.set(-Math.PI/2-0.25,a,0,'YXZ');
+        claw.position.set(Math.sin(a)*0.048,-0.182,-0.052-Math.cos(a)*0.010);
+        leg.add(claw);detail.push(claw);
+      }
     });
-    var back=pigeonPart(leg,PG.toe,0.26,0.12,0.85,0,-0.188,0.034,legMat);
-    detail.push(shin,back);
+    var back=new THREE.Mesh(PS.toe,legMat);
+    back.scale.set(0.9,0.75,0.62);
+    back.rotation.set(-Math.PI/2+0.06,0,0);
+    back.position.set(0,-0.178,0.026);leg.add(back);detail.push(back);
     legs.push(leg);
   });
-  bodyMesh.castShadow=true;
-  wings.L.inner.castShadow=wings.R.inner.castShadow=true;
-  detail=detail.concat(wings.L.bars,wings.R.bars);
   var parts={g:g,wingL:wings.L.g,wingR:wings.R.g,tipL:wings.L.tip,tipR:wings.R.tip,
     wings:wings,head:head,tail:tail,legs:legs,detail:detail,pose:'fly',pitch:0};
   setPigeonPose(parts,pose||'fly');
   return parts;
 }
 /* Postura do pombo. Devolve a inclinação do corpo (rotation.x) a aplicar:
-   alert = erguido a vigiar, peito para a frente · feed = a debicar,
-   cauda levantada · rest = pousado calmo · fly = asas abertas, patas
-   recolhidas. Asas dobradas encostadas aos flancos, pontas sobre a
-   cauda, faixa branca visível de lado. */
+   alert = erguido a vigiar · feed = a debicar, cauda levantada ·
+   rest = pousado calmo · fly = asas abertas, patas recolhidas.
+   Pousado mostra a asa dobrada; em voo, a asa aberta articulada. */
 yield 6979; /* arranque faseado: respirar entre construções */
 function setPigeonPose(p,pose){
   p.pose=pose;
   var folded=pose!=='fly';
   [-1,1].forEach(function(sd){
     var W=sd<0?p.wings.L:p.wings.R;
-    if(folded){
-      W.g.position.set(sd*0.078,0.058,-0.032);
-      W.g.rotation.set(0,-sd*1.24,sd*0.10);
-      W.inner.scale.set(1.30,0.17,0.55);
-      W.inner.position.set(sd*0.205,0,0.018);
-      W.tip.position.set(sd*0.38,0.004,0.040);
-      W.tip.rotation.set(0,0,sd*-0.04);
-      W.tip.scale.set(0.74,1,0.58);
-      W.bars.forEach(function(b,bi){b.scale.set(1.30,0.22,0.30);
-        b.position.set(sd*0.31,0.034,-0.02+bi*0.09);});
-    }else{
-      W.g.position.set(sd*0.085,0.075,-0.02);
-      W.g.rotation.set(0,0,0);
-      W.inner.scale.set(1.58,0.17,1.28);
-      W.inner.position.set(sd*0.205,0,0.018);
-      W.tip.position.set(sd*0.44,-0.012,0.055);
-      W.tip.rotation.set(0,0,sd*-0.30);
-      W.tip.scale.set(1,1,1);
-      W.bars.forEach(function(b,bi){b.scale.set(1.38,0.21,0.30);
-        b.position.set(sd*0.235,0.026,b.userData.z0);});
-    }
+    W.folded.visible=folded;
+    W.g.visible=!folded;
+    W.g.position.set(sd*0.045,0.082,-0.005);
+    W.g.rotation.set(0,0,0);
+    W.tip.rotation.set(0,0,folded?0:sd*-0.16);
   });
   p.legs.forEach(function(leg,i){
-    if(folded){leg.rotation.x=i?0.05:-0.07;leg.position.y=-0.112;}
-    else{leg.rotation.x=1.58;leg.position.y=-0.062;} /* patas recolhidas em voo */
+    leg.visible=true;
+    if(folded){leg.rotation.x=i?0.04:-0.06;leg.position.y=-0.105;}
+    else{leg.rotation.x=1.62;leg.position.y=-0.070;} /* patas recolhidas em voo */
   });
   p.tail.scale.set(1,1,1);p.tail.rotation.y=0;
+  p.head.position.set(0,0.066,-0.184);
   if(pose==='feed'){
-    p.head.position.set(0,-0.008,-0.212);p.head.rotation.x=0.98;
-    p.tail.rotation.x=-0.28;p.pitch=-0.16;
+    p.head.rotation.x=0.92;p.tail.rotation.x=-0.24;p.pitch=-0.12;
   }else if(pose==='alert'){
-    p.head.position.set(0,0.088,-0.185);p.head.rotation.x=-0.12;
-    p.tail.rotation.x=0.36;p.pitch=0.27;
+    p.head.rotation.x=-0.12;p.tail.rotation.x=0.16;p.pitch=0.34;
   }else if(pose==='rest'){
-    p.head.position.set(0,0.052,-0.186);p.head.rotation.x=0.14;
-    p.tail.rotation.x=0.22;p.pitch=0.13;
+    p.head.rotation.x=0.04;p.tail.rotation.x=0.12;p.pitch=0.20;
   }else{
-    p.head.position.set(0,0.060,-0.190);p.head.rotation.x=0.02;
-    p.tail.rotation.x=-0.03;p.pitch=0;
+    p.head.rotation.x=0.14;p.tail.rotation.x=-0.02;p.pitch=0;
   }
-  if(folded)p.legs.forEach(function(leg){
-    leg.position.y=pose==='alert'?-0.130:(pose==='rest'?-0.120:-0.112);});
   p.head.rotation.y=0;
   p.headBaseX=p.head.rotation.x;
   return p.pitch;
 }
+var PIGEON_MATS={};
 
 /* textura suave partilhada: clarão mínimo, penas e rasto luminoso do tiro.
    Definida antes da arma — sem isto o clarão era um quadrado opaco. */
@@ -20239,7 +20428,7 @@ function animateDecoy(d,t){
     head.rotation.y=Math.sin(t*0.29+ph)*0.18;
   }
   d.parts.tail.rotation.x+=(Math.sin(t*1.9+ph*2.1)*0.018-
-    (d.parts.tail.rotation.x-(d.pose==='feed'?-0.28:(d.pose==='alert'?0.36:0.22))))*0.08;
+    (d.parts.tail.rotation.x-(d.pose==='feed'?-0.24:(d.pose==='alert'?0.16:0.12))))*0.08;
 }
 yield 7739; /* arranque faseado: respirar entre construções */
 function updateDecoyLife(t){
@@ -25048,7 +25237,7 @@ function poseTestCopy(c,t,dt){
       c.inner.rotation.x=0;
       p.head.rotation.y=Math.sin(ph*1.6)*0.55;
       p.head.rotation.x=-0.12+Math.sin(ph*2.3)*0.05;
-      p.tail.rotation.x=0.36+Math.sin(ph*3.1)*0.03;
+      p.tail.rotation.x=0.16+Math.sin(ph*3.1)*0.03;
     }
     c.root.rotation.x=0;c.inner.rotation.z=p.pitch||0;
   }else if(e.anim==='bird'){
