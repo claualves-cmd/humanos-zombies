@@ -19226,12 +19226,12 @@ document.getElementById('timeSpeedBtn').addEventListener('click',function(){
 yield 6854; /* arranque faseado: respirar entre construções */
 function featherMat(color,rough){return std(color,rough==null?0.95:rough);}
 var PIGEON_PAL={
-  torcaz:{back:0x7e8c9a,flank:0x8d9aa6,covert:0x9aa8b3,breast:0xd29a8c,
-    belly:0xdccbbd,neck:0xc79a92,head:0x93a2ae,green:0x4e8268,
-    patch:0xf6f1e6,wing:0x8493a1,wingDark:0x55606b,primary:0x454f59,
-    tail:0x6d7985,tailBand:0x454f59,bar:0xf2eee2,under:0xb9c0c4},
+  torcaz:{back:0x8493a1,flank:0x95a3ae,covert:0xaebac2,breast:0xd9a08f,
+    belly:0xe2d2c2,neck:0xcf9f93,head:0xa7b4bf,green:0x4e8268,
+    patch:0xf8f3e8,wing:0x8b99a6,wingDark:0x55606b,primary:0x454f59,
+    tail:0x75828e,tailBand:0x454f59,bar:0xf8f4e9,under:0xb9c0c4},
   bravo:{back:0x707d8a,flank:0x7e8a96,covert:0x8a96a2,breast:0xa87a72,
-    belly:0xcabfae,neck:0x8a7a72,head:0x6e7a88,green:0x3d7a68,
+    belly:0xcabfae,neck:0x8a7a72,head:0x7d8a98,green:0x3d7a68,
     patch:0x272e36,wing:0x75828f,wingDark:0x4a545f,primary:0x3a434d,
     tail:0x525c66,tailBand:0x333b44,bar:0x272e36,under:0xa8b0b4}
 };
@@ -19359,14 +19359,14 @@ function pigeonGeos(species,variant){
   var torcaz=species==='torcaz';
   /* --- corpo: gota alongada, peito à frente a fundir no ventre --- */
   var bodySecs=[
-    [-0.002,-0.292,0.018,0.050],[0.008,-0.258,0.076,0.112],
-    [0.026,-0.208,0.106,0.144],[0.040,-0.138,0.119,0.154],
-    [0.046,-0.048,0.122,0.148],[0.048,0.040,0.113,0.132],
+    [-0.004,-0.292,0.020,0.054],[0.004,-0.258,0.084,0.122],
+    [0.020,-0.208,0.116,0.156],[0.034,-0.138,0.130,0.166],
+    [0.042,-0.048,0.131,0.158],[0.046,0.040,0.118,0.138],
     [0.050,0.130,0.098,0.110],[0.052,0.212,0.076,0.086],
     [0.054,0.282,0.048,0.058],[0.056,0.326,0.020,0.030]];
   var body=pigLoft(bodySecs,14,'z',function(c){
     var hex=P.flank;
-    var bf=pigClamp((-c[2]+0.02)/0.24)*pigClamp((0.185-c[1])/0.24);
+    var bf=pigClamp((-c[2]+0.06)/0.26)*pigClamp((0.20-c[1])/0.26);
     hex=pigMix(hex,P.breast,bf);                       /* peito rosado */
     var bt=pigClamp((-c[1]-0.065)/0.07)*pigClamp((c[2]+0.10)/0.24);
     hex=pigMix(hex,P.belly,bt*0.9);                    /* ventre claro */
@@ -19378,21 +19378,23 @@ function pigeonGeos(species,variant){
   });
   /* --- pescoço+cabeça numa só peça (origem na base do pescoço) --- */
   var headSecs=[
-    [-0.095,0.040,0.098,0.108],[-0.030,0.022,0.093,0.101],
-    [0.045,-0.002,0.086,0.094],[0.118,-0.030,0.078,0.087],
-    [0.168,-0.060,0.074,0.091],[0.212,-0.078,0.071,0.094],
-    [0.252,-0.084,0.058,0.080],[0.282,-0.078,0.032,0.050]];
+    [-0.095,0.042,0.104,0.114],[-0.035,0.024,0.100,0.108],
+    [0.020,-0.002,0.094,0.100],[0.075,-0.028,0.086,0.094],
+    [0.120,-0.054,0.080,0.093],[0.162,-0.072,0.076,0.095],
+    [0.200,-0.080,0.063,0.082],[0.230,-0.076,0.034,0.052]];
   var head=pigLoft(headSecs,14,'y',function(c){
     var hex=P.head;
-    if(c[1]<0.185){
+    /* topo da cabeça claro como na referência, nunca calote escura */
+    hex=pigMix(hex,P.covert,pigClamp((c[1]-0.115)/0.08)*0.6);
+    if(c[1]<0.145){
       var front=pigClamp((-c[2]-0.015)/0.06);
-      hex=pigMix(hex,P.neck,front*pigClamp((0.185-c[1])/0.13)); /* garganta rosada */
-      var green=pigClamp((c[1]+0.01)/0.05)*pigClamp((0.155-c[1])/0.05)*
+      hex=pigMix(hex,P.neck,front*pigClamp((0.145-c[1])/0.11)); /* garganta rosada */
+      var green=pigClamp((c[1]+0.01)/0.05)*pigClamp((0.115-c[1])/0.04)*
         pigClamp((0.035-c[2])/0.07)*pigClamp((Math.abs(c[0])-0.012)/0.04);
       hex=pigMix(hex,P.green,green*0.9);               /* brilho verde */
       if(torcaz){
         var patch=pigClamp((Math.abs(c[0])-0.026)/0.02)*
-          pigClamp((c[1]-0.045)/0.035)*pigClamp((0.198-c[1])/0.035)*
+          pigClamp((c[1]-0.030)/0.03)*pigClamp((0.145-c[1])/0.03)*
           pigClamp((c[2]+0.065)/0.05);
         hex=pigMix(hex,P.patch,patch);                 /* mancha branca lateral */
       }
@@ -19400,20 +19402,20 @@ function pigeonGeos(species,variant){
     return hex;
   },function(p,s,a){
     /* testa mais direita e coroa arredondada: achata a frente alta */
-    if(p[1]>0.185&&p[2]<-0.140)p[2]=-0.140-( -0.140-p[2])*0.55;
+    if(p[1]>0.135&&p[2]<-0.140)p[2]=-0.140-( -0.140-p[2])*0.55;
     return p;
   });
   /* --- asa dobrada: lâmina única junto ao flanco, ponta curta --- */
   function foldedGeo(sd){
     var st=[ /* z, topoY, fundoY, xExterior */
-      [-0.162,0.078,-0.028,0.086],[-0.118,0.130,-0.080,0.116],
-      [-0.040,0.144,-0.106,0.126],[0.040,0.134,-0.102,0.118],
-      [0.122,0.108,-0.072,0.100],[0.198,0.074,-0.034,0.072],
-      [0.260,0.042,0.002,0.044],[0.308,0.024,0.016,0.024]];
+      [-0.162,0.082,-0.034,0.092],[-0.118,0.136,-0.088,0.124],
+      [-0.040,0.150,-0.114,0.135],[0.040,0.140,-0.110,0.127],
+      [0.122,0.112,-0.078,0.108],[0.198,0.076,-0.038,0.078],
+      [0.260,0.044,0.000,0.048],[0.308,0.026,0.016,0.026]];
     var rows=st.map(function(s){
       var row=[];
-      for(var t=0;t<=3;t++){
-        var f=t/3;
+      for(var t=0;t<=6;t++){
+        var f=t/6;
         row.push([sd*(s[3]+Math.sin(f*Math.PI)*0.011),
           s[1]+(s[2]-s[1])*f,s[0]]);
       }
@@ -19426,7 +19428,8 @@ function pigeonGeos(species,variant){
       hex=pigMix(hex,P.primary,pigClamp((c[2]-0.15)/0.13)); /* primárias */
       var s=c[2]+0.85*(0.03-c[1]);                            /* faixa diagonal */
       if(torcaz){
-        if(s>0.128&&s<0.188&&c[1]<0.075)hex=P.bar;             /* faixa branca */
+        if(s>0.116&&s<0.194&&c[1]<0.082)hex=P.bar;             /* faixa branca nítida */
+        else if(s>=0.194&&s<0.220&&c[1]<0.082)hex=P.primary;   /* rebordo escuro */
       }else{
         if((s>0.055&&s<0.095)||(s>0.13&&s<0.17))hex=P.bar;   /* duas faixas escuras */
       }
@@ -19443,8 +19446,8 @@ function pigeonGeos(species,variant){
     var sel=st.filter(function(s){return s[0]>=span0-0.001&&s[0]<=span1+0.001;});
     var rows=sel.map(function(s){
       var row=[];
-      for(var t=0;t<=4;t++){
-        var f=t/4;
+      for(var t=0;t<=6;t++){
+        var f=t/6;
         row.push([sd*(s[0]-span0),
           s[3]+Math.sin(f*Math.PI)*0.017*(1-s[0]*0.75),
           s[1]+(s[2]-s[1])*f]);
@@ -19457,7 +19460,7 @@ function pigeonGeos(species,variant){
       var hex=pigMix(P.covert,P.wing,pigClamp((c[2]+0.1)/0.2));
       hex=pigMix(hex,P.primary,pigClamp((span-0.38)/0.26));  /* primárias escuras */
       if(torcaz){
-        if(span>0.24&&span<0.40&&c[2]>-0.01&&c[2]<0.105)hex=P.bar;
+        if(span>0.23&&span<0.41&&c[2]>-0.005&&c[2]<0.11)hex=P.bar;
       }else{
         if(((span>0.20&&span<0.26)||(span>0.32&&span<0.38))&&c[2]>-0.03)hex=P.bar;
       }
@@ -19466,13 +19469,13 @@ function pigeonGeos(species,variant){
   }
   /* --- cauda: leque proporcional, faixa terminal escura --- */
   var tailSt=[ /* z, meiaLargura, y */
-    [0.228,0.046,0.060],[0.305,0.072,0.058],[0.382,0.092,0.054],
-    [0.442,0.102,0.049],[0.486,0.098,0.045]];
+    [0.228,0.052,0.060],[0.305,0.082,0.058],[0.382,0.105,0.054],
+    [0.442,0.118,0.049],[0.486,0.112,0.045]];
   var tailRows=tailSt.map(function(s){
     var row=[];
-    for(var t=0;t<=6;t++){
-      var f=t/6-0.5;
-      row.push([f*2*s[1],s[2]-Math.abs(f)*0.020,s[0]+Math.abs(f)*0.014]);
+    for(var t=0;t<=8;t++){
+      var f=t/8-0.5;
+      row.push([f*2*s[1],s[2]-Math.abs(f)*0.016,s[0]-Math.abs(f)*0.040]);
     }
     return row;
   });
@@ -19526,18 +19529,18 @@ function makePigeonMesh(species,simple,pose){
       (PIGEON_MATS['beak_'+species]=std(species==='torcaz'?0xd98a7a:0x8a6a66,0.8));
     var beak=new THREE.Mesh(PS.beak,beakMat);
     beak.scale.set(0.82,1,0.72);
-    beak.rotation.x=-Math.PI/2-0.22;beak.position.set(0,0.200,-0.166);head.add(beak);
+    beak.rotation.x=-Math.PI/2-0.22;beak.position.set(0,0.152,-0.162);head.add(beak);
     var cere=new THREE.Mesh(PS.cere,std(0xf3ead9,0.9));
-    cere.scale.set(1.0,0.62,1.25);cere.position.set(0,0.220,-0.144);head.add(cere);
+    cere.scale.set(1.0,0.62,1.25);cere.position.set(0,0.172,-0.140);head.add(cere);
     var eyeMat=PIGEON_MATS['eye_'+species]||
       (PIGEON_MATS['eye_'+species]=std(species==='torcaz'?0xd9a83c:0xc65a2e,0.35));
     var pupilMat=PIGEON_MATS.pupilMat||(PIGEON_MATS.pupilMat=std(0x14100c,0.4));
     detail.push(beak,cere);
     [-1,1].forEach(function(sd){
       var eye=new THREE.Mesh(PS.eye,eyeMat);
-      eye.position.set(sd*0.060,0.224,-0.104);head.add(eye);
+      eye.position.set(sd*0.064,0.174,-0.100);head.add(eye);
       var pupil=new THREE.Mesh(PS.pupil,pupilMat);
-      pupil.position.set(sd*0.072,0.226,-0.110);head.add(pupil);
+      pupil.position.set(sd*0.077,0.176,-0.106);head.add(pupil);
       detail.push(eye,pupil);
     });
   }
@@ -19563,29 +19566,31 @@ function makePigeonMesh(species,simple,pose){
   var legs=[];
   [-1,1].forEach(function(sd){
     var leg=new THREE.Group();
-    leg.position.set(sd*0.052,-0.105,sd<0?-0.045:-0.012);g.add(leg);
+    leg.position.set(sd*0.058,-0.105,sd<0?-0.028:0.002);
+    leg.rotation.z=sd*0.06;g.add(leg);
     var thigh=new THREE.Mesh(PS.thigh,featherMat(P.belly));
-    thigh.scale.set(0.72,1,0.95);thigh.position.set(0,-0.040,0.004);
+    thigh.scale.set(0.82,1.05,1.0);thigh.position.set(0,-0.045,0.004);
     thigh.rotation.x=Math.PI-0.18;leg.add(thigh);
     var legMat=PIGEON_MATS.legMat||(PIGEON_MATS.legMat=std(0xc96a5e,0.85));
     var shin=new THREE.Mesh(PS.shin,legMat);
+    shin.scale.set(1.15,1,1.15);
     shin.position.set(0,-0.118,0.004);leg.add(shin);
     detail.push(shin);
-    [-0.6,0,0.6].forEach(function(a){
+    [-0.72,0,0.72].forEach(function(a){
       var toe=new THREE.Mesh(PS.toe,legMat);
-      toe.scale.set(1,1,0.62);
+      toe.scale.set(1.1,1.08,0.62);
       toe.rotation.set(Math.PI/2-0.06,a,0,'YXZ');
-      toe.position.set(Math.sin(a)*0.026,-0.178,-0.020-Math.cos(a)*0.006);
+      toe.position.set(Math.sin(a)*0.030,-0.178,-0.024-Math.cos(a)*0.006);
       leg.add(toe);detail.push(toe);
       if(!simple){
         var claw=new THREE.Mesh(PS.claw,std(0x4a3a34,0.7));
         claw.rotation.set(-Math.PI/2-0.25,a,0,'YXZ');
-        claw.position.set(Math.sin(a)*0.048,-0.182,-0.052-Math.cos(a)*0.010);
+        claw.position.set(Math.sin(a)*0.055,-0.182,-0.058-Math.cos(a)*0.010);
         leg.add(claw);detail.push(claw);
       }
     });
     var back=new THREE.Mesh(PS.toe,legMat);
-    back.scale.set(0.9,0.75,0.62);
+    back.scale.set(0.95,0.85,0.62);
     back.rotation.set(-Math.PI/2+0.06,0,0);
     back.position.set(0,-0.178,0.026);leg.add(back);detail.push(back);
     legs.push(leg);
