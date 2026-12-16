@@ -17033,46 +17033,101 @@ function goatBuildModel(parts){
     if(n.material.length===1)n.material=n.material[0];
   });
   parts.g.add(model);
-  /* --- sinais de cabra presos aos ossos --- */
+  /* --- sinais de cabra presos aos ossos ---
+     Coordenadas medidas na malha (unidades do modelo, origem no osso,
+     x lateral, y cima, z frente): crânio topo y≈0,28, lados x≈±0,53;
+     focinho z≈1,16/y≈-0,65; queixo z≈0,9/y≈-0,95. Cada peça nasce
+     enterrada na cabeça/pescoço — nada a flutuar, em qualquer postura
+     ou variação, porque segue o osso. */
   var hornMat=std(o.horn||0x8a7a5f,0.9),darkMat=std(o.dark||0x4c3a2c,0.98),
       earMat=std(o.ear||0xcbb894,0.98);
+  function coneAlong(parent,base,dir,len,r,mat,flat){
+    var d=dir.clone().normalize();
+    var m=new THREE.Mesh(new THREE.ConeGeometry(r,len,7),mat);
+    if(flat)m.scale.set(1,1,flat);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);
+    m.position.copy(base).addScaledVector(d,len*0.5-0.20);
+    m.castShadow=true;parent.add(m);return m;
+  }
   var head=goatAttach(model,'Head');
   if(head){
     [-1,1].forEach(function(sd){
-      /* corno curvo: sobe e dobra para trás, ponta fina */
+      /* corno curvo: base enterrada no crânio, sobe e dobra para trás */
       var curve=new THREE.CatmullRomCurve3([
-        new THREE.Vector3(sd*0.42,0.85,0.45),
-        new THREE.Vector3(sd*0.52,1.42,0.18),
-        new THREE.Vector3(sd*0.56,1.72,-0.38),
-        new THREE.Vector3(sd*0.52,1.74,-0.95)]);
-      var horn=new THREE.Mesh(new THREE.TubeGeometry(curve,9,0.13,6),hornMat);
+        new THREE.Vector3(sd*0.20,0.10,0.04),
+        new THREE.Vector3(sd*0.25,0.48,-0.14),
+        new THREE.Vector3(sd*0.28,0.74,-0.50),
+        new THREE.Vector3(sd*0.26,0.78,-0.88)]);
+      var horn=new THREE.Mesh(new THREE.TubeGeometry(curve,9,0.115,6),hornMat);
       horn.castShadow=true;head.add(horn);
-      var tip=new THREE.Mesh(new THREE.ConeGeometry(0.075,0.42,6),hornMat);
-      tip.position.set(sd*0.52,1.74,-1.10);tip.rotation.x=-Math.PI/2+0.25;
-      tip.castShadow=true;head.add(tip);
-      /* orelha pontuda de lado, como na referência */
-      var ear=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.15,7),earMat);
-      ear.scale.set(1,1,0.42);
-      ear.position.set(sd*1.15,0.55,0.55);
-      ear.rotation.z=sd*-1.85;ear.rotation.y=sd*0.25;
-      ear.castShadow=true;head.add(ear);
+      coneAlong(head,new THREE.Vector3(sd*0.26,0.78,-0.82),
+        new THREE.Vector3(0,-0.18,-1),0.42,0.07,hornMat);
+      /* orelha de lado, base enterrada no crânio, ponta para fora e
+         ligeiramente para baixo/atrás, como na referência */
+      var earBase=new THREE.Vector3(sd*0.34,0.14,-0.02);
+      var earDir=new THREE.Vector3(sd*0.94,-0.30,-0.16);
+      coneAlong(head,earBase,earDir,0.82,0.23,earMat,0.45);
+      /* interior da orelha, tom rosado baço, encostado à face da frente */
+      var inner=coneAlong(head,earBase.clone().add(new THREE.Vector3(0,0.01,0.07)),
+        earDir,0.46,0.10,std(0xb98a72,0.98),0.30);
+      inner.castShadow=false;
+      /* olho natural dos dois lados: íris âmbar sem branco de boneco,
+         pupila horizontal de cabra, pálpebra a emoldurar */
+      var eye=new THREE.Group();
+      eye.position.set(sd*0.36,-0.04,0.36);
+      eye.rotation.y=-sd*0.30;
+      head.add(eye);
+      var lid=new THREE.Mesh(new THREE.TorusGeometry(0.125,0.030,6,14),darkMat);
+      lid.rotation.y=Math.PI/2;lid.scale.set(1,0.88,1.28);
+      lid.position.x=sd*0.015;eye.add(lid);
+      var iris=new THREE.Mesh(new THREE.SphereGeometry(0.125,10,8),
+        std(0x9a6a24,0.35));
+      iris.scale.set(0.48,0.84,1.18);iris.position.x=sd*0.010;
+      eye.add(iris);
+      var pupil=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.052,0.165),
+        std(0x17100a,0.4));
+      pupil.position.x=sd*0.058;eye.add(pupil);
     });
-    /* barba no queixo */
-    var beard=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.85,7),earMat);
-    beard.position.set(0,-0.55,2.6);beard.rotation.x=Math.PI-0.25;
-    beard.castShadow=true;head.add(beard);
-    if(o.bell){
-      var bell=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,7),
+    /* barba presa no queixo */
+    coneAlong(head,new THREE.Vector3(0.02,-0.84,0.90),
+      new THREE.Vector3(0,-1,0.18),0.52,0.13,earMat);
+  }
+  if(o.bell){
+    /* sino preso ao pescoço: coleira à volta do pescoço e sino
+       pendurado na garganta, ligado por uma presilha curta */
+    var neck=goatAttach(model,'Neck');
+    if(neck){
+      var collar=new THREE.Mesh(new THREE.TorusGeometry(0.43,0.065,7,18),
+        std(0x6d4630,0.95));
+      collar.position.set(0,0.46,0.36);
+      collar.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),
+        new THREE.Vector3(0,0.78,0.62).normalize());
+      collar.castShadow=true;neck.add(collar);
+      /* presilha da coleira até ao sino, pendurado abaixo da garganta */
+      var strapTop=new THREE.Vector3(0,0.19,0.70),
+          strapBot=new THREE.Vector3(0,-0.06,0.90);
+      var strapLen=strapTop.distanceTo(strapBot);
+      var strap=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,strapLen,6),
+        std(0x6d4630,0.95));
+      strap.position.copy(strapTop).add(strapBot).multiplyScalar(0.5);
+      strap.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+        strapBot.clone().sub(strapTop).normalize());
+      neck.add(strap);
+      var bell=new THREE.Mesh(new THREE.SphereGeometry(0.17,9,8),
         std(0xc8a03a,0.45));
-      bell.position.set(0,-1.15,1.1);bell.castShadow=true;head.add(bell);
+      bell.scale.set(1,1.12,1);
+      bell.position.set(0,-0.24,0.94);bell.castShadow=true;neck.add(bell);
+      var bellMouth=new THREE.Mesh(new THREE.TorusGeometry(0.105,0.028,6,12),
+        std(0xa87f28,0.5));
+      bellMouth.rotation.x=Math.PI/2-0.35;
+      bellMouth.position.set(0,-0.39,0.99);neck.add(bellMouth);
     }
   }
   var tail=goatAttach(model,'Back');
   if(tail){
-    /* cauda curta erguida, como a cabra a traz */
-    var tc=new THREE.Mesh(new THREE.ConeGeometry(0.20,1.05,7),darkMat);
-    tc.position.set(0,0.55,-0.9);tc.rotation.x=-0.9;
-    tc.castShadow=true;tail.add(tc);
+    /* cauda curta erguida, base enterrada na garupa */
+    coneAlong(tail,new THREE.Vector3(0,0.30,-0.30),
+      new THREE.Vector3(0,0.78,-0.62),0.68,0.17,darkMat);
   }
   parts.bones={};
   model.traverse(function(n){
