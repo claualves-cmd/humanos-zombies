@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>PATU’S 2 — Montes, montanhas e lagos · 2,5 km</title>
+<title>PATU’S 2 — Montes, lagos e pedras · 2,5 km</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#bcd3e8;
@@ -152,12 +152,12 @@
 </div>
 <div class="hud" id="mapWrap">
   <canvas id="minimap" width="296" height="296"></canvas>
-  <div>2,5 × 2,5 km · lagos a azul · subidas a tracejado · N ↑</div>
+  <div>2,5 × 2,5 km · lagos a azul · pedregulhos a cinzento · subidas a tracejado · N ↑</div>
 </div>
 <div class="hud" id="statusLine">Clica para olhar com o rato · WASD anda · Shift corre · V muda de vista · F voa · Esc liberta</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
-  <span>Vazio — as peças futuras entram aqui para aprovação · arrastar roda · roda do rato aproxima</span></div>
+  <span>Pedras em aprovação: seixo · laje · pedra · musgo · bloco erguido · pedregulho com musgo (régua de 2 m à direita) · arrastar roda · roda do rato aproxima</span></div>
 <div class="hud" id="testBar">
   <button class="btn viewBtn" data-view="perfil" type="button">PERFIL</button>
   <button class="btn viewBtn" data-view="frente" type="button">FRENTE</button>
@@ -174,12 +174,13 @@
     <p class="clube">CLUBE DE CAÇA</p>
     <h1>PATU’S 2</h1>
     <div class="rule"></div>
-    <p class="sub">Montes, montanhas e lagos — 2,5 × 2,5 km</p>
+    <p class="sub">Montes, montanhas, lagos e pedras — 2,5 × 2,5 km</p>
     <p class="how">Planície aberta no centro, montes de planalto verde com escarpas castanhas,<br>
     vales e serras nas bordas. Cinco lagos nas depressões dos vales, margens de areia e erva.<br>
-    Subidas naturais cortam as escarpas — segue-as a pé.<br>
+    Pedras e pedregulhos cinzentos em clusters — escarpas, vales, margens e planície, alguns com musgo.<br>
+    Subidas naturais cortam as escarpas — segue-as a pé; os pedregulhos grandes não se atravessam.<br>
     <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>V</b> muda de vista · <b>F</b> voa.<br>
-    Ainda sem árvores, casas nem animais: primeiro o mundo, peça a peça.</p>
+    Ainda sem árvores, casas nem animais: primeiro o mundo, peça a peça. Vista PEDRAS (tecla V) mostra um cluster.</p>
     <div class="modeRow">
       <button class="modeBtn" id="enterBtn" type="button">ENTRAR NO TERRENO</button>
       <button class="modeBtn alt" id="enterTestBtn" type="button">CAMPO DE TESTES</button>
@@ -628,7 +629,13 @@ var gridGroup=new THREE.Group();gridGroup.visible=false;scene.add(gridGroup);
   scene.add(mesh);
 })();
 
-/* ================= rochas cinzentas (clusters, como na referência) ================= */
+/* ================= pedras e pedregulhos =================
+   Clusters naturais por zona — talude ao pé das escarpas, vales,
+   margens dos lagos, planície, planaltos e serras — como na
+   referência do Cláudio: cinzentos facetados, tamanhos variados,
+   alguns com musgo no topo, luz quente. Seis geometrias instanciadas
+   (6 draw calls para milhares de pedras). Os grandes têm colisão;
+   subidas e fundos de vale (caminhos futuros) ficam livres. */
 function mulberry(seed){
   return function(){
     seed|=0;seed=seed+0x6D2B79F5|0;
@@ -637,85 +644,308 @@ function mulberry(seed){
     return ((t^t>>>14)>>>0)/4294967296;
   };
 }
+var ROCK_COLLIDERS=[],ROCK_GRID={},ROCK_COUNT=0,ROCK_GEOS=[],ROCK_MAT=null;
+function distToPaths(x,z,paths){
+  var best=1e9;
+  for(var v=0;v<paths.length;v++){
+    var pts=paths[v];
+    for(var i=0;i<pts.length-1;i++){
+      var d=segDist(x,z,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);
+      if(d<best)best=d;
+    }
+  }
+  return best;
+}
+/* Colisão só nos pedregulhos grandes: empurra o jogador para fora
+   do círculo da pedra, deslizando ao longo dela. Grelha espacial
+   de 40 m para não varrer todos os colisores a cada frame. */
+function resolveRockCollision(nx,nz,feetY){
+  for(var pass=0;pass<2;pass++){
+    var cx=Math.floor(nx/40),cz=Math.floor(nz/40);
+    for(var gz=cz-1;gz<=cz+1;gz++)for(var gx=cx-1;gx<=cx+1;gx++){
+      var cell=ROCK_GRID[gx+','+gz];
+      if(!cell)continue;
+      for(var i=0;i<cell.length;i++){
+        var c=cell[i];
+        if(feetY>c.top-0.15)continue;      /* por cima da pedra: passa */
+        var dx=nx-c.x,dz=nz-c.z,rr=c.r+0.45;
+        var d2=dx*dx+dz*dz;
+        if(d2>=rr*rr)continue;
+        if(d2<0.0001){nx=c.x+rr;continue;}
+        var d=Math.sqrt(d2);
+        nx=c.x+dx/d*rr;nz=c.z+dz/d*rr;
+      }
+    }
+  }
+  return [nx,nz];
+}
 (function buildRocks(){
   var rand=mulberry(20261216);
-  function rockGeometry(seed,squash){
-    var r=mulberry(seed),geo=new THREE.IcosahedronGeometry(1,0);
+  var spots=[];
+  /* sítios que têm de ficar livres: câmaras das vistas, arranque, centro */
+  var CLEAR=[[-40,430],[-28,668],[-720,-260],[180,700],[430,-210],[925,-1075],[150,366]];
+  function slopeAt(x,z){
+    var h=terrainHeight(x,z),vf=_vf,rf=_rf;
+    var gx=(terrainHeight(x+3,z)-terrainHeight(x-3,z))/6;
+    var gz=(terrainHeight(x,z+3)-terrainHeight(x,z-3))/6;
+    return {h:h,gx:gx,gz:gz,slope:Math.sqrt(gx*gx+gz*gz),vf:vf,rf:rf};
+  }
+  function addRock(x,z,size,zone,mossP,forceMoss){
+    if(Math.abs(x)>1225||Math.abs(z)>1225)return false;
+    if(x*x+z*z<55*55)return false;                    /* centro/testes limpos */
+    /* corredores livres: subidas e fundo dos vales (caminhos futuros) */
+    if(distToPaths(x,z,RAMPS)<7.5+size*1.7)return false;
+    if(distToPaths(x,z,VALLEYS)<6+size*1.3)return false;
+    for(var ci=0;ci<CLEAR.length;ci++){
+      var cdx=x-CLEAR[ci][0],cdz=z-CLEAR[ci][1],cr=15+size;
+      if(cdx*cdx+cdz*cdz<cr*cr)return false;
+    }
+    var li=lakeInfo(x,z);
+    if(li){
+      if(size>=1.6&&li.q<1.14)return false;           /* grandes fora da margem */
+      if(size<1.6&&li.q<0.985)return false;           /* pequenas só na linha de água */
+    }
+    var info=slopeAt(x,z);
+    if(info.slope>1.35)return false;                  /* nada colado a paredes */
+    if(li&&info.h<li.lake.level-0.55)return false;
+    var slab=rand()<(zone==='margem'?0.30:0.16);
+    var upright=!slab&&size>2&&rand()<0.24;
+    var sy=slab?0.42+rand()*0.18:(upright?1.25+rand()*0.3:0.95+rand()*0.3);
+    var squash=slab?0.5:(upright?1.02:0.8);
+    var effH=size*sy*squash*1.55;                     /* altura acima do chão, aprox. */
+    var moss=forceMoss||rand()<clamp(mossP+(info.gz>0.15?0.18:0),0,0.92);
+    var sp={x:x,z:z,h:info.h,size:size,zone:zone,moss:moss,slab:slab,upright:upright,
+      y:info.h+size*0.20-Math.min(info.slope,1)*size*0.22,
+      rot:rand()*Math.PI*2,
+      tx:clamp(info.gz,-0.8,0.8)*0.32+(rand()-0.5)*0.34,
+      tz:-clamp(info.gx,-0.8,0.8)*0.32+(rand()-0.5)*0.34,
+      sx:0.72+rand()*0.42,sy:sy,sz:0.72+rand()*0.42,
+      grey:0.36+rand()*0.20};
+    spots.push(sp);
+    if(size>=1.6&&effH>1.05){
+      var col={x:x,z:z,r:size*0.80*Math.max(sp.sx,sp.sz),
+        top:info.h+effH*0.72};
+      ROCK_COLLIDERS.push(col);
+      var key=Math.floor(x/40)+','+Math.floor(z/40);
+      if(!ROCK_GRID[key])ROCK_GRID[key]=[];
+      ROCK_GRID[key].push(col);
+    }
+    return true;
+  }
+  function addCluster(cx,cz,zone,anchor,mossP,spread,nSat,forceMoss){
+    if(!addRock(cx,cz,anchor,zone,mossP,forceMoss))return false;
+    var n=nSat===undefined?3+Math.floor(rand()*5):nSat;
+    for(var i=0;i<n;i++){
+      var a=rand()*Math.PI*2;
+      var r=anchor*(0.85+rand()*1.5)+rand()*spread;
+      var s=Math.max(0.28,anchor*(0.16+Math.pow(rand(),1.6)*0.55));
+      addRock(cx+Math.cos(a)*r,cz+Math.sin(a)*r,s,zone,mossP,false);
+    }
+    var np=2+Math.floor(rand()*4);                    /* seixos à volta */
+    for(var k=0;k<np;k++){
+      var a2=rand()*Math.PI*2,r2=anchor+rand()*(spread+7);
+      addRock(cx+Math.cos(a2)*r2,cz+Math.sin(a2)*r2,
+        0.25+rand()*0.45,zone,mossP,false);
+    }
+    return true;
+  }
+  function pointOnPath(paths){
+    var pts=paths[Math.floor(rand()*paths.length)];
+    var i=Math.floor(rand()*(pts.length-1)),t=rand();
+    var x=lerp(pts[i][0],pts[i+1][0],t),z=lerp(pts[i][1],pts[i+1][1],t);
+    var dx=pts[i+1][0]-pts[i][0],dz=pts[i+1][1]-pts[i][1];
+    var m=Math.sqrt(dx*dx+dz*dz)||1;
+    return {x:x,z:z,px:-dz/m,pz:dx/m};
+  }
+  function scatter(quota,attempts,tryOne){
+    var done=0;
+    for(var i=0;i<attempts&&done<quota;i++)if(tryOne())done++;
+    return done;
+  }
+  /* --- clusters âncora feitos à mão: vista PEDRAS, margem do lago
+         sudoeste e primeiro plano da abertura --- */
+  addCluster(150,338,'planicie',3.2,0.6,7,7,true);
+  addCluster(-42,628,'margem',2.3,0.6,6,6,true);
+  addCluster(155,685,'planicie',2.9,0.35,7,6,false);
+  addCluster(-215,300,'planicie',2.6,0.4,6,5,false);
+
+  /* --- talude ao pé das escarpas: encosta íngreme, pedras caídas --- */
+  scatter(125,7000,function(){
+    var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
+    var h=terrainHeight(x,z);
+    if(h<14||_vf>0.65)return false;
+    var li=lakeInfo(x,z);if(li&&li.q<1.3)return false;
+    var info=slopeAt(x,z);
+    if(info.slope<0.26||info.slope>1.05)return false;
+    return addCluster(x,z,'escarpa',1.6+Math.pow(rand(),1.7)*3.9,0.26,6);
+  });
+  /* --- vales: nas bermas, nunca no fundo por onde há de passar caminho --- */
+  scatter(70,4000,function(){
+    var p=pointOnPath(VALLEYS),side=rand()<0.5?-1:1;
+    var off=side*(20+rand()*75);
+    var x=p.x+p.px*off,z=p.z+p.pz*off;
+    var h=terrainHeight(x,z);
+    if(_vf<0.14||h>85)return false;
+    var info=slopeAt(x,z);
+    if(info.slope>0.85)return false;
+    return addCluster(x,z,'vale',1.3+Math.pow(rand(),1.8)*2.9,0.58,6);
+  });
+  /* --- margens dos cinco lagos: anel de clusters na linha de água --- */
+  for(var li2=0;li2<LAKES.length;li2++){
+    (function(L){
+      scatter(26,900,function(){
+        var a=rand()*Math.PI*2,q=1.05+rand()*0.26;
+        var sc=lakeScale(L,a)*q;
+        var lx=Math.cos(a)*L.rx*sc,lz=Math.sin(a)*L.rz*sc;
+        var x=L.x+lx*Math.cos(L.rot)-lz*Math.sin(L.rot);
+        var z=L.z+lx*Math.sin(L.rot)+lz*Math.cos(L.rot);
+        return addCluster(x,z,'margem',0.85+Math.pow(rand(),2.1)*2.1,0.55,5);
+      });
+    })(LAKES[li2]);
+  }
+  /* --- planície: poucos, espaçados, alguns marcos com musgo --- */
+  scatter(70,6000,function(){
+    var a=rand()*Math.PI*2,r=95+Math.pow(rand(),0.8)*540;
+    var x=Math.cos(a)*r,z=Math.sin(a)*r;
+    var h=terrainHeight(x,z);
+    if(h>27||_vf>0.4)return false;
+    var li=lakeInfo(x,z);if(li&&li.q<1.35)return false;
+    var info=slopeAt(x,z);
+    if(info.slope>0.24)return false;
+    return addCluster(x,z,'planicie',1.1+Math.pow(rand(),2.0)*2.9,0.34,7);
+  });
+  /* --- planaltos e serras: afloramentos maiores --- */
+  scatter(90,7000,function(){
+    var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
+    var h=terrainHeight(x,z);
+    if(h<32)return false;
+    var info=slopeAt(x,z);
+    if(info.slope>0.78)return false;
+    return addCluster(x,z,'planalto',1.9+Math.pow(rand(),1.6)*4.4,0.2,7);
+  });
+  /* --- encostas em geral, como na referência --- */
+  scatter(70,6000,function(){
+    var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
+    var h=terrainHeight(x,z);
+    if(h<10||_vf>0.6)return false;
+    var li=lakeInfo(x,z);if(li&&li.q<1.3)return false;
+    var info=slopeAt(x,z);
+    if(info.slope<0.11||info.slope>0.58)return false;
+    return addCluster(x,z,'encosta',1.2+Math.pow(rand(),1.9)*3.2,0.3,6);
+  });
+  /* --- marcos grandes isolados (colisão a sério) --- */
+  scatter(26,6000,function(){
+    var x=(rand()*2-1)*1180,z=(rand()*2-1)*1180;
+    var h=terrainHeight(x,z);
+    if(h<17||_vf>0.5)return false;
+    if(distToPaths(x,z,RAMPS)<32)return false;
+    var info=slopeAt(x,z);
+    if(info.slope>0.42)return false;
+    return addCluster(x,z,'planalto',4.6+rand()*2.4,0.32,8,5);
+  });
+  /* --- seixos soltos espalhados + bermas das subidas/vales --- */
+  scatter(1100,8000,function(){
+    var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
+    var info=slopeAt(x,z);
+    if(info.slope>0.9)return false;
+    return addRock(x,z,0.28+Math.pow(rand(),1.5)*0.68,
+      info.h<20?'planicie':'encosta',0.3,false);
+  });
+  scatter(200,1600,function(){
+    var p=pointOnPath(rand()<0.6?RAMPS:VALLEYS);
+    var side=rand()<0.5?-1:1,off=side*(8.5+rand()*8);
+    return addRock(p.x+p.px*off,p.z+p.pz*off,0.3+rand()*0.85,'encosta',0.3,false);
+  });
+
+  /* --- geometrias facetadas: cinzento quente, musgo no topo --- */
+  function rockGeometry(seed,squash,mossAmt,detail){
+    var geo=new THREE.IcosahedronGeometry(1,detail);
     var p=geo.attributes.position,seen={};
+    var shear=(mulberry(seed)()-0.5)*0.22;
     for(var i=0;i<p.count;i++){
       var x=p.getX(i),y=p.getY(i),z=p.getZ(i);
       var key=x.toFixed(3)+','+y.toFixed(3)+','+z.toFixed(3);
-      if(seen[key]===undefined)seen[key]=0.70+r()*0.58;
+      if(seen[key]===undefined){
+        var n=valueNoise(x*1.7+seed*0.01,y*1.7+z*1.3+seed*0.017);
+        seen[key]=0.94+0.24*n+(detail===0?(mulberry(seed+i*7)()-0.5)*0.3:0);
+      }
       var f=seen[key];
-      p.setXYZ(i,x*f*1.18,y*f*squash,z*f*0.92);
+      p.setXYZ(i,(x*f*1.16+y*shear),y*f*squash,z*f*0.94);
     }
+    var col=new Float32Array(p.count*3);
+    for(var j=0;j<p.count;j++){
+      var vx=p.getX(j),vy=p.getY(j),vz=p.getZ(j);
+      var shade=0.84+0.20*(valueNoise(vx*2.1+seed*0.03,vz*2.1+vy)*0.5+0.5);
+      var patch=valueNoise(vx*2.6+seed*0.05,vz*2.6-seed*0.02)*0.5+0.5;
+      var mossF=mossAmt*smoothstep(-squash*0.25,squash*0.75,vy)*(0.5+0.5*patch);
+      col[j*3]  =lerp(shade,0.20*shade,mossF*0.96);
+      col[j*3+1]=lerp(shade*0.985,0.64*shade,mossF*0.96);
+      col[j*3+2]=lerp(shade*0.94,0.22*shade,mossF*0.96);
+    }
+    geo.setAttribute('color',new THREE.BufferAttribute(col,3));
     geo.computeVertexNormals();
     return geo;
   }
-  var spots=[],last=null,tries=0;
-  while(spots.length<860&&tries<42000){
-    tries++;
-    var x,z;
-    if(last&&rand()<0.55){x=last.x+(rand()-0.5)*30;z=last.z+(rand()-0.5)*30;}
-    else{x=(rand()*2-1)*1230;z=(rand()*2-1)*1230;}
-    if(Math.abs(x)>1235||Math.abs(z)>1235)continue;
-    if(x*x+z*z<190*190)continue;               /* planície e campo de testes limpos */
-    var h=terrainHeight(x,z);
-    var li=lakeInfo(x,z);
-    var shore=li&&li.q>1.03&&li.q<1.30;       /* rochas na margem dos lagos */
-    if(li&&li.q<=1.03)continue;                /* nunca dentro de água */
-    if(!shore&&(h<13||_vf>0.5))continue;       /* fora do fundo dos vales */
-    var gx=(terrainHeight(x+3,z)-terrainHeight(x-3,z))/6;
-    var gz=(terrainHeight(x,z+3)-terrainHeight(x,z-3))/6;
-    var slope=Math.sqrt(gx*gx+gz*gz);
-    if(slope>1.5)continue;                     /* nada colado a paredes */
-    var p=0.16+slope*0.6+(h>26&&slope<0.12?0.24:0)+(h>110?0.15:0)
-      +(shore?0.55:0);
-    if(rand()>p)continue;
-    var size=1.1+Math.pow(rand(),2.2)*6.4;
-    last={x:x,z:z,h:h,size:size,rot:rand()*Math.PI*2,
-      tx:(rand()-0.5)*0.55,tz:(rand()-0.5)*0.55,
-      sx:0.8+rand()*0.55,sz:0.8+rand()*0.55,grey:0.42+rand()*0.2};
-    spots.push(last);
+  ROCK_GEOS=[
+    rockGeometry(7101,0.66,0.10,0),   /* 0 seixo/pedra pequena */
+    rockGeometry(9203,0.36,0.38,0),   /* 1 laje baixa */
+    rockGeometry(3307,0.80,0.06,1),   /* 2 pedregulho cinzento */
+    rockGeometry(4511,0.74,1.00,1),   /* 3 pedregulho com musgo */
+    rockGeometry(6023,1.02,0.06,1),   /* 4 bloco erguido */
+    rockGeometry(7817,0.88,1.00,1)    /* 5 bloco grande com musgo */
+  ];
+  ROCK_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,
+    metalness:0,flatShading:true});
+  function variantFor(sp){
+    if(sp.size<0.95)return sp.slab?1:0;
+    if(sp.size<2.6)return sp.moss?3:2;
+    if(sp.upright)return 4;
+    return sp.moss?5:2;
   }
-  /* rochas dedicadas às margens: pousadas na linha de água de cada lago */
-  for(var li2=0;li2<LAKES.length;li2++){
-    var L=LAKES[li2];
-    for(var k=0;k<30;k++){
-      var a=rand()*Math.PI*2,q=1.05+rand()*0.20;
-      var sc=lakeScale(L,a)*q;
-      var lx=Math.cos(a)*L.rx*sc,lz=Math.sin(a)*L.rz*sc;
-      var wx=L.x+lx*Math.cos(L.rot)-lz*Math.sin(L.rot);
-      var wz=L.z+lx*Math.sin(L.rot)+lz*Math.cos(L.rot);
-      var wh=terrainHeight(wx,wz);
-      if(wh<L.level-0.4)continue;
-      spots.push({x:wx,z:wz,h:wh,size:0.7+Math.pow(rand(),1.8)*3.4,
-        rot:rand()*Math.PI*2,tx:(rand()-0.5)*0.5,tz:(rand()-0.5)*0.5,
-        sx:0.8+rand()*0.55,sz:0.8+rand()*0.55,grey:0.40+rand()*0.2});
-    }
-  }
-  var mat=new THREE.MeshStandardMaterial({roughness:1,metalness:0,flatShading:true});
-  var geos=[rockGeometry(7101,0.74),rockGeometry(9203,0.62)];
-  var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
-      v=new THREE.Vector3(),s=new THREE.Vector3(),col=new THREE.Color();
-  for(var g=0;g<2;g++){
-    var mine=spots.filter(function(_,i){return i%2===g;});
-    var inst=new THREE.InstancedMesh(geos[g],mat,mine.length);
+  var m4=new THREE.Matrix4(),quat=new THREE.Quaternion(),eul=new THREE.Euler(),
+      vec=new THREE.Vector3(),scl=new THREE.Vector3(),col=new THREE.Color();
+  var shadowSpots=[];
+  for(var g=0;g<ROCK_GEOS.length;g++){
+    var mine=spots.filter(function(sp){return variantFor(sp)===g;});
+    if(!mine.length)continue;
+    var inst=new THREE.InstancedMesh(ROCK_GEOS[g],ROCK_MAT,mine.length);
     for(var i2=0;i2<mine.length;i2++){
       var sp=mine[i2];
-      e.set(sp.tx,sp.rot,sp.tz);q.setFromEuler(e);
-      v.set(sp.x,sp.h+sp.size*0.16,sp.z);
-      s.set(sp.size*sp.sx,sp.size,sp.size*sp.sz);
-      m4.compose(v,q,s);
+      eul.set(sp.tx,sp.rot,sp.tz);quat.setFromEuler(eul);
+      vec.set(sp.x,sp.y,sp.z);
+      scl.set(sp.size*sp.sx,sp.size*sp.sy,sp.size*sp.sz);
+      m4.compose(vec,quat,scl);
       inst.setMatrixAt(i2,m4);
-      col.setHSL(0.09,0.05,sp.grey);
+      if(sp.moss&&sp.size<0.95)col.setHSL(0.26,0.20,sp.grey);
+      else col.setHSL(0.09,0.05+((i2*37)%10)*0.006,sp.grey);
       inst.setColorAt(i2,col);
+      if(sp.size>=1.3)shadowSpots.push(sp);
     }
     inst.instanceMatrix.needsUpdate=true;
     if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
     inst.frustumCulled=false;
     scene.add(inst);
   }
+  /* sombra de contacto suave (o sol não projeta sombras no terreno):
+     disco escuro deslocado para nascente, como a luz quente pede */
+  var discGeo=new THREE.CircleGeometry(1,14);
+  discGeo.rotateX(-Math.PI/2);
+  var disc=new THREE.InstancedMesh(discGeo,new THREE.MeshBasicMaterial({
+    color:0x1e2b12,transparent:true,opacity:0.30,depthWrite:false}),
+    shadowSpots.length);
+  for(var si=0;si<shadowSpots.length;si++){
+    var ssp=shadowSpots[si];
+    eul.set(0,ssp.rot,0);quat.setFromEuler(eul);
+    vec.set(ssp.x+ssp.size*0.34,ssp.h+0.07+ssp.size*0.012,ssp.z-ssp.size*0.16);
+    scl.set(ssp.size*1.38*ssp.sx,1,ssp.size*1.38*ssp.sz);
+    m4.compose(vec,quat,scl);
+    disc.setMatrixAt(si,m4);
+  }
+  disc.instanceMatrix.needsUpdate=true;
+  disc.frustumCulled=false;
+  disc.renderOrder=1;
+  scene.add(disc);
+  ROCK_COUNT=spots.length;
 })();
 
 /* ================= água dos lagos =================
@@ -817,6 +1047,16 @@ var testGroup=new THREE.Group();testGroup.visible=false;scene.add(testGroup);
       new THREE.MeshStandardMaterial({color:i%2?0xf2f2ea:0x1c1c1c,roughness:0.8}));
     band.position.set(17,CENTER_H+0.25+i*0.5,0);
     testGroup.add(band);
+  }
+  /* espécimes das pedras em aprovação, da esquerda para a direita */
+  var specMat=ROCK_MAT.clone();specMat.color=new THREE.Color(0x8f897d);
+  var specX=[-12,-8,-3.5,1,5.5,10],specS=[0.55,1.5,2.0,2.6,2.4,3.0];
+  for(var si2=0;si2<6;si2++){
+    var spec=new THREE.Mesh(ROCK_GEOS[si2],specMat);
+    spec.position.set(specX[si2],CENTER_H+specS[si2]*0.10,-2);
+    spec.scale.set(specS[si2],specS[si2]*(si2===1?0.55:0.95),specS[si2]);
+    spec.rotation.y=si2*1.13;
+    testGroup.add(spec);
   }
   var ring=new THREE.Mesh(new THREE.RingGeometry(23.7,24,64),
     new THREE.MeshBasicMaterial({color:0xb97f24,side:THREE.DoubleSide}));
@@ -931,6 +1171,14 @@ function drawMinimap(){
     mm.fill();mm.stroke();
     mm.restore();
   }
+  /* pedregulhos grandes a cinzento */
+  mm.fillStyle='rgba(205,200,188,.9)';
+  for(var rb=0;rb<ROCK_COLLIDERS.length;rb++){
+    if(ROCK_COLLIDERS[rb].r<2.6)continue;
+    mm.beginPath();
+    mm.arc((ROCK_COLLIDERS[rb].x+HALF)*S,(ROCK_COLLIDERS[rb].z+HALF)*S,2.2,0,Math.PI*2);
+    mm.fill();
+  }
   mm.strokeStyle='#ffd968';mm.lineWidth=3;mm.strokeRect(1.5,1.5,W2-3,W2-3);
   /* centro / campo de testes */
   mm.fillStyle='#ffe9a8';
@@ -1015,6 +1263,7 @@ function exitTest(){
 var VISTAS=[
   {name:'PLANÍCIE',x:-40,z:430,tx:0,tz:-600,pitch:0.01},
   {name:'LAGO',x:-28,z:668,tx:-320,tz:535,pitch:-0.05},
+  {name:'PEDRAS',x:150,z:366,tx:150,tz:330,pitch:-0.05},
   {name:'MONTE',x:-720,z:-260,tx:60,tz:140,pitch:-0.05},
   {name:'VALE',x:180,z:700,tx:30,tz:-250,pitch:0.03},
   {name:'SUBIDA',x:430,z:-210,tx:680,tz:-420,pitch:0.10},
@@ -1040,7 +1289,7 @@ function setTestView(v){
   if(v==='perfil'){orbit.az=Math.PI/2;orbit.el=0.06;orbit.r=30;}
   else if(v==='frente'){orbit.az=0;orbit.el=0.10;orbit.r=30;}
   else if(v==='cima'){orbit.az=0.7;orbit.el=1.45;orbit.r=52;}
-  else{orbit.az=0.7;orbit.el=0.42;orbit.r=34;}
+  else{orbit.az=0.7;orbit.el=0.42;orbit.r=40;}
   document.querySelectorAll('.viewBtn').forEach(function(b){
     b.classList.toggle('on',b.getAttribute('data-view')===v);
   });
@@ -1065,8 +1314,8 @@ document.getElementById('enterBtn').addEventListener('click',function(){enterTer
 document.getElementById('enterTestBtn').addEventListener('click',enterTest);
 document.getElementById('testBtn').addEventListener('click',enterTest);
 document.getElementById('testExitBtn').addEventListener('click',function(){exitTest();});
-document.getElementById('shotBtn').addEventListener('click',function(){photograph('patus2-lagos.png');});
-document.getElementById('testShotBtn').addEventListener('click',function(){photograph('patus2-campo-testes.png');});
+document.getElementById('shotBtn').addEventListener('click',function(){photograph('patus2-pedras.png');});
+document.getElementById('testShotBtn').addEventListener('click',function(){photograph('patus2-pedras-testes.png');});
 flyBtn.addEventListener('click',toggleFly);
 var gridBtn=document.getElementById('gridBtn');
 gridBtn.addEventListener('click',function(){
@@ -1234,6 +1483,8 @@ function step(now){
       var vz=uz*speed;
       var nx=clamp(player.x+vx*dt,-HALF+8,HALF-8);
       var nz=clamp(player.z+vz*dt,-HALF+8,HALF-8);
+      var resolved=resolveRockCollision(nx,nz,player.y-1.7);
+      nx=resolved[0];nz=resolved[1];
       player.dist+=Math.sqrt((nx-player.x)*(nx-player.x)+(nz-player.z)*(nz-player.z));
       player.x=nx;player.z=nz;
     }
@@ -1262,7 +1513,7 @@ function step(now){
   fpsAcc+=dt;fpsN++;fpsT+=dt;
   if(fpsT>0.8){
     var fps=Math.round(fpsN/fpsAcc);
-    perfEl.textContent=fps+' fps · '+Math.round(renderer.info.render.triangles/1000)+'k triângulos · LOD por blocos de 250 m';
+    perfEl.textContent=fps+' fps · '+Math.round(renderer.info.render.triangles/1000)+'k triângulos · '+ROCK_COUNT+' pedras instanciadas · LOD 250 m';
     fpsAcc=0;fpsN=0;fpsT=0;
   }
 }
