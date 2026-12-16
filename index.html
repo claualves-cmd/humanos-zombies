@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>PATU’S 2 — Montes e montanhas · 2,5 km</title>
+<title>PATU’S 2 — Montes, montanhas e lagos · 2,5 km</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#bcd3e8;
@@ -152,7 +152,7 @@
 </div>
 <div class="hud" id="mapWrap">
   <canvas id="minimap" width="296" height="296"></canvas>
-  <div>2,5 × 2,5 km · relevo · subidas a tracejado · N ↑</div>
+  <div>2,5 × 2,5 km · lagos a azul · subidas a tracejado · N ↑</div>
 </div>
 <div class="hud" id="statusLine">Clica para olhar com o rato · WASD anda · Shift corre · V muda de vista · F voa · Esc liberta</div>
 
@@ -174,9 +174,10 @@
     <p class="clube">CLUBE DE CAÇA</p>
     <h1>PATU’S 2</h1>
     <div class="rule"></div>
-    <p class="sub">Montes e montanhas — 2,5 × 2,5 km</p>
+    <p class="sub">Montes, montanhas e lagos — 2,5 × 2,5 km</p>
     <p class="how">Planície aberta no centro, montes de planalto verde com escarpas castanhas,<br>
-    vales e serras nas bordas. Subidas naturais cortam as escarpas — segue-as a pé.<br>
+    vales e serras nas bordas. Cinco lagos nas depressões dos vales, margens de areia e erva.<br>
+    Subidas naturais cortam as escarpas — segue-as a pé.<br>
     <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>V</b> muda de vista · <b>F</b> voa.<br>
     Ainda sem árvores, casas nem animais: primeiro o mundo, peça a peça.</p>
     <div class="modeRow">
@@ -298,11 +299,61 @@ function rawHeight(x,z){
   return h;
 }
 var CENTER_H=rawHeight(0,0);
+/* Cinco lagos nas depressões naturais dos vales e das baixas entre
+   montes — nenhum em planalto, escarpa ou subida, nenhum a tapar a
+   planície central da herdade. [x, z, raioX, raioZ, rotação, nível, fundo] */
+var LAKES=[
+  {name:'Lago do Vale Noroeste',x:-500,z:-500,rx:115,rz:72,rot:0.67,level:18.4,depth:3.4,seed:11.3},
+  {name:'Lago Norte',x:185,z:-525,rx:78,rz:50,rot:-0.20,level:5.6,depth:2.6,seed:27.9},
+  {name:'Lago do Vale Este',x:860,z:495,rx:68,rz:48,rot:0.32,level:48.0,depth:3.0,seed:43.1,blend:1.9},
+  {name:'Lago do Vale Sul',x:232,z:862,rx:92,rz:60,rot:0.12,level:37.2,depth:3.2,seed:58.6,blend:1.75},
+  {name:'Lago Sudoeste',x:-150,z:600,rx:95,rz:62,rot:0.30,level:5.9,depth:2.8,seed:71.4}
+];
+/* Margem irregular: o raio varia com o ângulo, sem elipse perfeita. */
+function lakeScale(lake,a){
+  var ca=Math.cos(a),sa=Math.sin(a);
+  return 1+0.085*valueNoise(ca*1.6+lake.seed,sa*1.6+lake.seed*0.7)
+          +0.045*valueNoise(ca*3.4+lake.seed*2.1,sa*3.4+lake.seed);
+}
+/* q<1 dentro de água, q≈1 na margem, q>1.5 já é terreno normal. */
+function lakeInfo(x,z){
+  var best=null;
+  for(var i=0;i<LAKES.length;i++){
+    var L=LAKES[i],dx=x-L.x,dz=z-L.z;
+    var reach=Math.max(L.rx,L.rz)*2.05;
+    if(dx*dx+dz*dz>reach*reach)continue;
+    var c=Math.cos(L.rot),s=Math.sin(L.rot);
+    var lx=dx*c+dz*s,lz=-dx*s+dz*c;
+    var q0=Math.sqrt((lx/L.rx)*(lx/L.rx)+(lz/L.rz)*(lz/L.rz));
+    var q=q0/lakeScale(L,Math.atan2(lz/L.rz,lx/L.rx));
+    if(!best||q<best.q)best={q:q,lake:L};
+  }
+  return best;
+}
 function terrainHeight(x,z){
   var h=rawHeight(x,z);
   var d=Math.sqrt(x*x+z*z);
   /* clareira plana no centro: é onde vive o campo de testes */
-  return lerp(CENTER_H,h,smoothstep(30,110,d));
+  h=lerp(CENTER_H,h,smoothstep(30,110,d));
+  /* bacias dos lagos: fundo raso em tigela, margem suave e larga
+     que se funde no terreno — a jusante forma uma soleira relvada
+     acessível, nunca uma parede nem um dique direito. */
+  for(var i=0;i<LAKES.length;i++){
+    var L=LAKES[i],dx=x-L.x,dz=z-L.z;
+    var reach=Math.max(L.rx,L.rz)*2.05;
+    if(dx*dx+dz*dz>reach*reach)continue;
+    var c=Math.cos(L.rot),s=Math.sin(L.rot);
+    var lx=dx*c+dz*s,lz=-dx*s+dz*c;
+    var q0=Math.sqrt((lx/L.rx)*(lx/L.rx)+(lz/L.rz)*(lz/L.rz));
+    var q=q0/lakeScale(L,Math.atan2(lz/L.rz,lx/L.rx));
+    var blendEnd=L.blend||1.55;
+    if(q>=blendEnd)continue;
+    var bed=L.level-L.depth*(1-smoothstep(0.45,1.0,q))
+            +1.15*smoothstep(1.0,blendEnd,q);
+    var w=1-smoothstep(0.85,blendEnd,q);
+    h=lerp(h,bed,w);
+  }
+  return h;
 }
 
 /* ================= cena, céu e luz ================= */
@@ -360,6 +411,8 @@ var cTopA=new THREE.Color(0x7fae3f), cTopB=new THREE.Color(0xb9c94e),
     cVale=new THREE.Color(0x93b84a), cCliff=new THREE.Color(0x74482a),
     cCliffDark=new THREE.Color(0x5d3a22), cRamp=new THREE.Color(0xa8895a),
     cRock=new THREE.Color(0x7c766c), cPale=new THREE.Color(0xa8a06a),
+    cSand=new THREE.Color(0xcbb27c), cBedDeep=new THREE.Color(0x5f7340),
+    cShoreGrass=new THREE.Color(0x6f9e3e),
     tmpC=new THREE.Color(), tmpC2=new THREE.Color();
 function vertexColor(x,z,h,slope,vf,rf,out){
   var patch=valueNoise(x/340+91.4,z/340+37.9)*0.5+0.5;
@@ -382,6 +435,21 @@ function vertexColor(x,z,h,slope,vf,rf,out){
     var strata=0.94+0.06*Math.sin(h*0.85+patch*2.0);
     tmpC.lerp(tmpC2,cliff);
     tmpC.multiplyScalar(lerp(1,strata,cliff));
+  }
+  /* margens dos lagos: erva fresca à volta, areia em manchas na
+     linha de água e fundo arenoso que escurece com a profundidade */
+  var li=lakeInfo(x,z);
+  if(li&&li.q<1.5){
+    var depth=li.lake.level-h;
+    tmpC.lerp(cShoreGrass,0.38*(1-smoothstep(1.08,1.5,li.q)));
+    if(depth>-0.05){
+      tmpC2.copy(cSand).lerp(cBedDeep,smoothstep(0.2,2.3,depth));
+      tmpC.lerp(tmpC2,0.94*(1-smoothstep(1.02,1.22,li.q)));
+    }else if(h<li.lake.level+1.15){
+      var sandAmt=(1-smoothstep(1.0,1.32,li.q))
+        *smoothstep(0.32,0.78,patch2)*(1-smoothstep(0.55,1.15,h-li.lake.level));
+      tmpC.lerp(cSand,sandAmt*0.85);
+    }
   }
   var patch3=valueNoise(x/38+63.5,z/38+28.9)*0.5+0.5;
   var shade=0.86+patch2*0.12+grain*0.08+patch3*0.10;
@@ -593,18 +661,38 @@ function mulberry(seed){
     if(Math.abs(x)>1235||Math.abs(z)>1235)continue;
     if(x*x+z*z<190*190)continue;               /* planície e campo de testes limpos */
     var h=terrainHeight(x,z);
-    if(h<13||_vf>0.5)continue;                 /* fora do fundo dos vales */
+    var li=lakeInfo(x,z);
+    var shore=li&&li.q>1.03&&li.q<1.30;       /* rochas na margem dos lagos */
+    if(li&&li.q<=1.03)continue;                /* nunca dentro de água */
+    if(!shore&&(h<13||_vf>0.5))continue;       /* fora do fundo dos vales */
     var gx=(terrainHeight(x+3,z)-terrainHeight(x-3,z))/6;
     var gz=(terrainHeight(x,z+3)-terrainHeight(x,z-3))/6;
     var slope=Math.sqrt(gx*gx+gz*gz);
     if(slope>1.5)continue;                     /* nada colado a paredes */
-    var p=0.16+slope*0.6+(h>26&&slope<0.12?0.24:0)+(h>110?0.15:0);
+    var p=0.16+slope*0.6+(h>26&&slope<0.12?0.24:0)+(h>110?0.15:0)
+      +(shore?0.55:0);
     if(rand()>p)continue;
     var size=1.1+Math.pow(rand(),2.2)*6.4;
     last={x:x,z:z,h:h,size:size,rot:rand()*Math.PI*2,
       tx:(rand()-0.5)*0.55,tz:(rand()-0.5)*0.55,
       sx:0.8+rand()*0.55,sz:0.8+rand()*0.55,grey:0.42+rand()*0.2};
     spots.push(last);
+  }
+  /* rochas dedicadas às margens: pousadas na linha de água de cada lago */
+  for(var li2=0;li2<LAKES.length;li2++){
+    var L=LAKES[li2];
+    for(var k=0;k<30;k++){
+      var a=rand()*Math.PI*2,q=1.05+rand()*0.20;
+      var sc=lakeScale(L,a)*q;
+      var lx=Math.cos(a)*L.rx*sc,lz=Math.sin(a)*L.rz*sc;
+      var wx=L.x+lx*Math.cos(L.rot)-lz*Math.sin(L.rot);
+      var wz=L.z+lx*Math.sin(L.rot)+lz*Math.cos(L.rot);
+      var wh=terrainHeight(wx,wz);
+      if(wh<L.level-0.4)continue;
+      spots.push({x:wx,z:wz,h:wh,size:0.7+Math.pow(rand(),1.8)*3.4,
+        rot:rand()*Math.PI*2,tx:(rand()-0.5)*0.5,tz:(rand()-0.5)*0.5,
+        sx:0.8+rand()*0.55,sz:0.8+rand()*0.55,grey:0.40+rand()*0.2});
+    }
   }
   var mat=new THREE.MeshStandardMaterial({roughness:1,metalness:0,flatShading:true});
   var geos=[rockGeometry(7101,0.74),rockGeometry(9203,0.62)];
@@ -627,6 +715,88 @@ function mulberry(seed){
     if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
     inst.frustumCulled=false;
     scene.add(inst);
+  }
+})();
+
+/* ================= água dos lagos =================
+   Azul-esverdeada como na referência do pôr-do-sol: fundo raso
+   visível nas margens, centro mais fundo e escuro, ondulação
+   suave e reflexo quente do sol a cintilar. */
+var waterUniforms={value:0};
+(function buildWater(){
+  var SEG=128;
+  for(var li=0;li<LAKES.length;li++){
+    var L=LAKES[li];
+    var pos=[],aq=[],idx=[];
+    var rings=[0,0.45,0.75,0.92,1.015];
+    for(var r=0;r<rings.length;r++){
+      if(rings[r]===0){pos.push(0,0,0);aq.push(0);continue;}
+      for(var i=0;i<=SEG;i++){
+        var a=i/SEG*Math.PI*2,sc=lakeScale(L,a)*rings[r];
+        pos.push(Math.cos(a)*L.rx*sc,0,Math.sin(a)*L.rz*sc);
+        aq.push(rings[r]);
+      }
+    }
+    var ringStart=[0,1,1+(SEG+1),1+2*(SEG+1),1+3*(SEG+1)];
+    for(var i2=0;i2<SEG;i2++)idx.push(0,ringStart[1]+i2+1,ringStart[1]+i2);
+    for(var r2=1;r2<rings.length-1;r2++){
+      for(var i3=0;i3<SEG;i3++){
+        var a0=ringStart[r2]+i3,a1=a0+1,b0=ringStart[r2+1]+i3,b1=b0+1;
+        idx.push(a0,b1,b0,a0,a1,b1);
+      }
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
+    geo.setAttribute('aQ',new THREE.BufferAttribute(new Float32Array(aq),1));
+    geo.setIndex(idx);
+    var mat=new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,fog:false,
+      uniforms:{
+        uTime:waterUniforms,
+        uSunDir:{value:sunDir},
+        uDeep:{value:new THREE.Color(0x115454)},
+        uShallow:{value:new THREE.Color(0x45917c)},
+        uSky:{value:new THREE.Color(0x9fc3d8)},
+        uSunWarm:{value:new THREE.Color(0xffc98a)}
+      },
+      vertexShader:[
+        'attribute float aQ;varying float vQ;varying vec3 vWorld;',
+        'void main(){vQ=aQ;',
+        ' vec4 wp=modelMatrix*vec4(position,1.0);vWorld=wp.xyz;',
+        ' gl_Position=projectionMatrix*viewMatrix*wp;}'
+      ].join('\n'),
+      fragmentShader:[
+        'uniform float uTime;uniform vec3 uSunDir;',
+        'uniform vec3 uDeep;uniform vec3 uShallow;uniform vec3 uSky;uniform vec3 uSunWarm;',
+        'varying float vQ;varying vec3 vWorld;',
+        'void main(){',
+        ' vec2 p=vWorld.xz;',
+        ' float t=uTime;',
+        ' vec3 n=normalize(vec3(',
+        '   sin(p.x*0.55+t*1.15)*0.045+sin(p.x*0.13-p.y*0.21+t*0.62)*0.06,',
+        '   1.0,',
+        '   cos(p.y*0.48-t*0.95)*0.045+cos(p.y*0.11+p.x*0.17-t*0.55)*0.06));',
+        ' vec3 viewDir=normalize(cameraPosition-vWorld);',
+        ' float fres=pow(1.0-max(dot(viewDir,n),0.0),3.0);',
+        ' float deepF=1.0-smoothstep(0.40,0.97,vQ);',
+        ' vec3 col=mix(uShallow,uDeep,deepF);',
+        ' col=mix(col,uSky,0.16+0.58*fres);',
+        ' vec3 hv=normalize(viewDir+uSunDir);',
+        ' float spec=pow(max(dot(n,hv),0.0),240.0);',
+        ' float glow=pow(max(dot(n,hv),0.0),22.0);',
+        ' col+=uSunWarm*(spec*1.7+glow*0.28);',
+        ' float foam=smoothstep(0.965,1.0,vQ)*0.14;',
+        ' col=mix(col,vec3(0.95,0.97,0.94),foam);',
+        ' float alpha=mix(0.52,0.93,deepF)+fres*0.05;',
+        ' gl_FragColor=vec4(col,clamp(alpha,0.0,0.97));}'
+      ].join('\n')
+    });
+    var mesh=new THREE.Mesh(geo,mat);
+    mesh.position.set(L.x,L.level,L.z);
+    mesh.rotation.y=-L.rot;
+    mesh.renderOrder=2;
+    mesh.frustumCulled=false;
+    scene.add(mesh);
   }
 })();
 
@@ -658,7 +828,12 @@ var testGroup=new THREE.Group();testGroup.visible=false;scene.add(testGroup);
 var player={x:-40,z:430,y:0,yaw:0,pitch:0.01,fly:false,dist:0};
 var started=false,testOpen=false,keys={};
 var savedPose=null;
-function eyeHeight(){return terrainHeight(player.x,player.z)+1.7;}
+function eyeHeight(){
+  var eye=terrainHeight(player.x,player.z)+1.7;
+  var li=lakeInfo(player.x,player.z);
+  if(li&&li.q<1.0)eye=Math.max(eye,li.lake.level+0.62); /* a nadar à superfície */
+  return eye;
+}
 player.y=eyeHeight();
 
 var compassStrip=document.getElementById('compassStrip');
@@ -744,6 +919,18 @@ function drawMinimap(){
     mm.stroke();
   }
   mm.setLineDash([]);
+  /* lagos a azul-esverdeado, na forma e rotação reais */
+  for(var li=0;li<LAKES.length;li++){
+    var L=LAKES[li];
+    mm.save();
+    mm.translate((L.x+HALF)*S,(L.z+HALF)*S);
+    mm.rotate(L.rot);
+    mm.fillStyle='#1e7a78';
+    mm.strokeStyle='rgba(230,245,240,.85)';mm.lineWidth=1.5;
+    mm.beginPath();mm.ellipse(0,0,L.rx*S,L.rz*S,0,0,Math.PI*2);
+    mm.fill();mm.stroke();
+    mm.restore();
+  }
   mm.strokeStyle='#ffd968';mm.lineWidth=3;mm.strokeRect(1.5,1.5,W2-3,W2-3);
   /* centro / campo de testes */
   mm.fillStyle='#ffe9a8';
@@ -758,6 +945,9 @@ function drawMinimap(){
 }
 function zoneName(x,z,h){
   terrainHeight(x,z); /* atualiza _vf/_rf */
+  var li=lakeInfo(x,z);
+  if(li&&li.q<1.0)return li.lake.name;
+  if(li&&li.q<1.22)return 'Margem do '+li.lake.name.toLowerCase();
   var edge=HALF-Math.max(Math.abs(x),Math.abs(z));
   if(h>195)return 'Pico alto';
   if(_rf>0.5){
@@ -824,6 +1014,7 @@ function exitTest(){
 /* Vistas para julgar o relevo: planície, planalto, vale, subida e serra */
 var VISTAS=[
   {name:'PLANÍCIE',x:-40,z:430,tx:0,tz:-600,pitch:0.01},
+  {name:'LAGO',x:-28,z:668,tx:-320,tz:535,pitch:-0.05},
   {name:'MONTE',x:-720,z:-260,tx:60,tz:140,pitch:-0.05},
   {name:'VALE',x:180,z:700,tx:30,tz:-250,pitch:0.03},
   {name:'SUBIDA',x:430,z:-210,tx:680,tz:-420,pitch:0.10},
@@ -874,7 +1065,7 @@ document.getElementById('enterBtn').addEventListener('click',function(){enterTer
 document.getElementById('enterTestBtn').addEventListener('click',enterTest);
 document.getElementById('testBtn').addEventListener('click',enterTest);
 document.getElementById('testExitBtn').addEventListener('click',function(){exitTest();});
-document.getElementById('shotBtn').addEventListener('click',function(){photograph('patus2-montes.png');});
+document.getElementById('shotBtn').addEventListener('click',function(){photograph('patus2-lagos.png');});
 document.getElementById('testShotBtn').addEventListener('click',function(){photograph('patus2-campo-testes.png');});
 flyBtn.addEventListener('click',toggleFly);
 var gridBtn=document.getElementById('gridBtn');
@@ -1064,6 +1255,7 @@ function step(now){
     updateHUD();
   }
 
+  waterUniforms.value=now/1000;
   sky.position.copy(camera.position);
   renderer.render(scene,camera);
 
