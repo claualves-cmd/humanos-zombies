@@ -115,6 +115,10 @@
       #b8a67e);
     box-shadow:0 0 0 1.4px rgba(12,16,12,.78),
       0 1px 4px rgba(0,0,0,.45)}
+  #beadDot.hot{background:radial-gradient(circle at 38% 32%,#ffd9d2,#ff2a1e 58%,#c40f06);
+    box-shadow:0 0 0 1.4px rgba(60,4,2,.85),0 0 7px rgba(255,42,30,.85)}
+  #scopeCross.hot{background:radial-gradient(circle at 50% 50%,
+      #ff2a1e 0 2.6px,rgba(255,42,30,.35) 3.4px,transparent 4.6px)}
   #beadTick{position:absolute;left:50%;top:calc(50% + 7px);
     width:1.6px;height:13px;transform:translateX(-50%);
     background:linear-gradient(180deg,rgba(14,18,14,.55),
@@ -272,7 +276,7 @@
 <div class="hud" id="statusLine">1/2/3 armas · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra · WASD anda · Shift corre · Ctrl abaixa · V vista · F voa</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
-  <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho PSX (amostra grátis) aprovado e já no mapa repintado de coelho-bravo, corvo PSX em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · 3 armas a nordeste (também no mapa: teclas 1/2/3), botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span></span></div>
+  <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho PSX (amostra grátis) aprovado e já no mapa repintado de coelho-bravo, corvo PSX em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · 3 armas a nordeste (também no mapa: teclas 1/2/3), botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · NPC homem e mulher Quaternius CC0 a este, junto às armas, à escala real, ainda fora do mapa: botão NPC ▶ vê um de cada vez e cicla parado de arma baixa / andar / apontar / disparar · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span><span id="npcStatus"></span></span></div>
 <div class="hud" id="testBar">
   <button class="btn" id="specPrevBtn" type="button">◀ ÁRVORE</button>
   <button class="btn" id="specNextBtn" type="button">ÁRVORE ▶</button>
@@ -286,6 +290,7 @@
   <button class="btn" id="psxBtn" type="button">PSX ▶</button>
   <button class="btn" id="raBtn" type="button">RÃ ▶</button>
   <button class="btn" id="armaBtn" type="button">ARMA ▶</button>
+  <button class="btn" id="npcBtn" type="button">NPC ▶</button>
   <button class="btn" id="fpBtn" type="button">1ª PESSOA</button>
   <button class="btn" id="aimBtn" type="button">APONTAR</button>
   <button class="btn" id="reloadBtn" type="button">RECARREGAR</button>
@@ -411,7 +416,7 @@
     11 a 16 m de alto: aprovados todos, estão agora <b>espalhados<br>
     aleatoriamente pelos grandes espaços vazios do mapa</b>,<br>
     marcados a cinzento no mini-mapa; aqui ficam como referência.<br>
-    Botões <b>CASA ▶</b>, <b>ABRIGO ▶</b>, <b>TORRE ▶</b>, <b>CERCA ▶</b>, <b>TENDA ▶</b>, <b>ROCHEDO ▶</b>, <b>ANIMAL ▶</b>, <b>PSX ▶</b>, <b>RÃ ▶</b> e <b>ARMA ▶</b> vêem um espécime de cada vez.<br>
+    Botões <b>CASA ▶</b>, <b>ABRIGO ▶</b>, <b>TORRE ▶</b>, <b>CERCA ▶</b>, <b>TENDA ▶</b>, <b>ROCHEDO ▶</b>, <b>ANIMAL ▶</b>, <b>PSX ▶</b>, <b>RÃ ▶</b>, <b>ARMA ▶</b> e <b>NPC ▶</b> vêem um espécime de cada vez.<br>
     Os <b>animais já estão no mapa</b> (pisco ~14 cm e<br>
     tordo ~23 cm a tamanho real; <b>torcaz e pato-real ampliados</b><br>
     para se lerem à distância — pato ~1,45 m, corpulento, de<br>
@@ -527,17 +532,24 @@
     de cabeça levantada antes da fuga, sentinelas, e quem<br>
     corre exposto levanta tudo de longe — <b>parado, abaixado<br>
     com Ctrl e encostado à cobertura</b> deixa aproximar.<br>
-    Sem nuvem à boca da arma: o tiro <b>lê-se junto ao animal</b>,<br>
-    num rasto ligeiro do leque onde passou — à frente, atrás,<br>
-    acima ou abaixo: <b>branco quando falha</b>, <b>vermelho a<br>
-    piscar depressa quando acerta</b>, mais penas/pelo e o<br>
-    estremecimento. Os chumbos levam um instante a chegar:<br>
+    O <b>pontinho fica vermelho vivo</b> quando disparar já é<br>
+    tiro bom: alvo válido, cartucho certo e alcance útil —<br>
+    ave alta/longe <b>não acende</b>, para não gastares o tiro.<br>
+    É só ajuda: o tiro sai sempre, mesmo com a mira branca<br>
+    (no tordo rápido, nem esperes por ela). Sem nuvem à boca<br>
+    da arma: o tiro <b>lê-se junto ao animal</b>, numa nuvem<br>
+    grande do leque onde passou, com o <b>centro marcado</b> —<br>
+    à frente, atrás, acima ou abaixo: <b>branca com contorno<br>
+    quando falha</b>, <b>vermelha a piscar quando acerta</b>,<br>
+    mais penas a sair e o estremecimento. Os chumbos levam<br>
+    um instante a chegar:<br>
     <b>um toque de desconto à frente</b> da ave que cruza; em<br>
     cima dela também acerta, desconto a mais passa à frente.<br>
     Ferido a sério fica <b>mais lento e mais baixo</b> e o dano<br>
-    <b>acumula</b>: o segundo tiro razoável derruba. No tordo,<br>
-    bom tiro a <b>25–32 m derruba quase sempre</b> — ferido é<br>
-    exceção; a 40 m já é mão e sorte, alto/longe não chega.<br>
+    <b>acumula</b>: o segundo tiro razoável derruba. No pato<br>
+    com aço e no tordo, bom tiro a <b>25–32 m derruba quase<br>
+    sempre</b> — ferido é exceção; a 40 m ainda dá, alto/<br>
+    longe não chega e a mira nem acende.<br>
     O tiro assusta a caça à volta, por<br>
     distância: torcazes levantam em cadeia, patos mudam de<br>
     lago, tordos e coelhos somem no mato e nas covas e os<br>
@@ -579,6 +591,20 @@
     chumbo</b> — e junto aos lagos nem se dispara a patos:<br>
     só nas passagens entre lagos. A bala é um projétil só: <b>alcance e precisão</b>,<br>
     sem leque — ou acerta no sítio certo, ou não acerta.<br>
+    A este do Campo de Testes, a seguir às armas, os <b>2 NPCs</b><br>
+    em aprovação: <b>homem</b> (1,81 m) e <b>mulher</b> (1,79 m) de<br>
+    <b>camuflado discreto, botas e espingarda de caça</b>, sem<br>
+    mochila nem acessórios, à <b>escala humana real</b> com régua<br>
+    de 2 m ao lado e placa com o nome. Botão <b>NPC ▶</b> vê um<br>
+    de cada vez e cicla as posturas: <b>parado de arma baixa,<br>
+    andar, apontar e disparar</b>. Ainda <b>fora do mapa e sem<br>
+    caçar</b> — são só espécimes para julgares cabelo, proporção,<br>
+    camuflado, botas e espingarda. Limite honesto: ao apontar,<br>
+    a espingarda ainda vai <b>só na mão direita</b>; a esquerda<br>
+    não apoia o fuste nem a coronha encosta ao ombro. Essa<br>
+    pose a duas mãos corrige-se antes de caçarem a sério.<br>
+    NPCs “Ultimate Modular Men/Women” by Quaternius, CC0 1.0;<br>
+    camuflado e espingarda preparados para o jogo.<br>
     Modelos “Pigeon” (recolorido para torcaz), “Mallard Duck”,<br>
     “Robin” e “House Sparrow” (repintado para tordo) by vinish.dev<br>
     (https://vinish.dev/free-3d-models/), CC BY 4.0.<br>
@@ -7197,6 +7223,161 @@ var WEAPON_SPECS=[
 ];
 var WEAPON_UPDATE=null; /* ciclo dos espécimes + 1ª pessoa */
 var FP_API=null;        /* botões ARMA/1ª PESSOA/APONTAR/RECARREGAR */
+
+/* NPCs Quaternius em aprovação (2026-12-18, pedido do Cláudio:
+   "esta fixe / Põe os NPCs no Campo de Testes"). Homem e mulher
+   Ultimate Modular Men/Women by Quaternius, CC0 1.0, vestidos só
+   de camuflado discreto e botas, com espingarda de caça modelada
+   para o jogo, sem mochila nem acessórios. Só espécimes nomeados
+   no Campo de Testes, a este a seguir às armas, à escala humana
+   real (homem 1,81 m, mulher 1,79 m) com régua de 2 m e placa:
+   ainda fora do mapa e sem caçar. Botão NPC ▶ vê um de cada vez
+   e cicla parado de arma baixa (Idle_Gun), andar (Walk), apontar
+   (Idle_Gun_Pointing) e disparar (Gun_Shoot); o outro fica parado
+   de arma baixa. Limite honesto dos clips: ao apontar/disparar a
+   espingarda vai só na mão direita, sem apoio da esquerda no
+   fuste nem coronha ao ombro — pose a duas mãos por corrigir
+   antes de caçarem a sério. Os GLB vão embutidos em
+   assets/npc-data.js (gzip+base64, como os animais), carregados
+   só ao entrar no Campo de Testes para não pesar o arranque,
+   com estado visível no título e erro à vista se algo falhar;
+   assets/npc-quaternius-*.glb ficam como fonte e reserva. */
+var NPC_SPECS=[
+  {id:'npc-homem',name:'NPC Homem',
+   sub:'Quaternius CC0 · camuflado · 1,81 m',
+   kind:'npc',file:'assets/npc-quaternius-homem.glb',
+   x:59,z:3.5,rot:-1.57,w:1.2,h:1.81,d:1.2,focusR:5.2},
+  {id:'npc-mulher',name:'NPC Mulher',
+   sub:'Quaternius CC0 · camuflada · 1,79 m',
+   kind:'npc',file:'assets/npc-quaternius-mulher.glb',
+   x:59,z:12,rot:-1.57,w:1.2,h:1.79,d:1.2,focusR:5.2}
+];
+var NPC_POSTURES=[
+  {clip:'Idle_Gun',label:'PARADO'},
+  {clip:'Walk',label:'ANDAR'},
+  {clip:'Idle_Gun_Pointing',label:'APONTAR'},
+  {clip:'Gun_Shoot',label:'DISPARAR'}
+];
+var NPC_ENTRIES={}; /* id -> {spec,mixer,actions,current} */
+var NPC_STATE={started:false,who:0,posture:0};
+var npcsRequested=false,npcsLoaded=0;
+function npcStatus(msg){
+  var el=document.getElementById('npcStatus');
+  if(el)el.textContent=msg;
+}
+function npcApplyPosture(entry,clipName){
+  if(!entry||entry.current===clipName)return;
+  var next=entry.actions[clipName];
+  if(!next)return;
+  var cur=entry.actions[entry.current];
+  next.reset().play();
+  if(cur)cur.crossFadeTo(next,0.35,false);
+  entry.current=clipName;
+}
+function npcRefreshPostures(){
+  NPC_SPECS.forEach(function(spec,i){
+    var entry=NPC_ENTRIES[spec.id];
+    if(!entry)return;
+    var clip=(NPC_STATE.started&&i===NPC_STATE.who)
+      ?NPC_POSTURES[NPC_STATE.posture].clip:'Idle_Gun';
+    npcApplyPosture(entry,clip);
+  });
+}
+var NPC_API={
+  /* cada toque: postura seguinte do mesmo NPC; depois das 4,
+     passa ao outro e recomeça no parado de arma baixa */
+  advance:function(){
+    if(!NPC_STATE.started){NPC_STATE.started=true;
+      NPC_STATE.who=0;NPC_STATE.posture=0;}
+    else{
+      NPC_STATE.posture++;
+      if(NPC_STATE.posture>=NPC_POSTURES.length){
+        NPC_STATE.posture=0;
+        NPC_STATE.who=(NPC_STATE.who+1)%NPC_SPECS.length;
+      }
+    }
+    npcRefreshPostures();
+    return {who:NPC_STATE.who,
+      label:'NPC ▶ '+(NPC_STATE.who?'MULHER':'HOMEM')+' '+
+        NPC_POSTURES[NPC_STATE.posture].label};
+  }
+};
+var NPC_UPDATE=function(dt){
+  for(var id in NPC_ENTRIES)NPC_ENTRIES[id].mixer.update(dt);
+};
+function loadNpcSpecimens(){
+  if(npcsRequested)return;npcsRequested=true;
+  npcStatus(' · NPCs a carregar…');
+  var loader=new THREE.GLTFLoader();
+  function place(spec,gltf){
+    var model=gltf.scene;
+    model.position.set(spec.x,CENTER_H+0.06,spec.z);
+    model.rotation.y=spec.rot; /* frente (+Z do modelo) p/ o centro */
+    model.traverse(function(o){if(o.isMesh)o.frustumCulled=false;});
+    testGroup.add(model);
+    var mixer=new THREE.AnimationMixer(model);
+    var actions={};
+    NPC_POSTURES.forEach(function(post){
+      var clip=THREE.AnimationClip.findByName(gltf.animations,post.clip);
+      if(clip)actions[post.clip]=mixer.clipAction(clip);
+    });
+    var entry={spec:spec,mixer:mixer,actions:actions,current:null};
+    NPC_ENTRIES[spec.id]=entry;
+    if(actions.Idle_Gun){actions.Idle_Gun.play();entry.current='Idle_Gun';}
+    npcRefreshPostures();
+    npcsLoaded++;
+    npcStatus(npcsLoaded>=NPC_SPECS.length
+      ?' · NPCs prontos ✓ (NPC ▶)'
+      :' · NPCs a carregar… '+npcsLoaded+'/'+NPC_SPECS.length);
+  }
+  function fail(spec,err){
+    if(window.console)console.warn('npc',spec.id,err);
+    npcStatus(' · erro a carregar '+spec.name);
+    errBox.style.display='block';
+    errBox.textContent='Erro a carregar o '+spec.name+
+      ': '+((err&&err.message)||err||'desconhecido');
+  }
+  function loadOne(i){
+    if(i>=NPC_SPECS.length)return;
+    var spec=NPC_SPECS[i];
+    var next=function(){setTimeout(function(){loadOne(i+1);},60);};
+    var fellBack=false;
+    function fallback(){
+      if(fellBack)return;fellBack=true;
+      try{
+        loader.load(spec.file,
+          function(gltf){place(spec,gltf);next();},
+          undefined,
+          function(err){fail(spec,err);next();});
+      }catch(e){fail(spec,e);next();}
+    }
+    var data=window.NPC_GLB_GZ&&window.NPC_GLB_GZ[spec.id];
+    if(data)delete window.NPC_GLB_GZ[spec.id];
+    if(data&&window.DecompressionStream&&window.Blob&&Blob.prototype.stream){
+      try{
+        var bin=atob(data),bytes=new Uint8Array(bin.length);
+        for(var k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+        var stream=new Blob([bytes]).stream()
+          .pipeThrough(new DecompressionStream('gzip'));
+        new Response(stream).arrayBuffer().then(function(buf){
+          try{
+            loader.parse(buf,'',
+              function(gltf){place(spec,gltf);next();},
+              function(err){fallback();});
+          }catch(e){fallback();}
+        }).catch(function(){fallback();});
+      }catch(e){fallback();}
+    }else fallback();
+  }
+  if(window.NPC_GLB_GZ)loadOne(0);
+  else{
+    var s=document.createElement('script');
+    s.src='assets/npc-data.js';
+    s.onload=function(){loadOne(0);};
+    s.onerror=function(){loadOne(0);}; /* sem dados: tenta o .glb */
+    document.head.appendChild(s);
+  }
+}
 await yieldFrame('campo de testes');
 (function buildTestField(){
   var pad=new THREE.Mesh(new THREE.CircleGeometry(80,80),
@@ -8676,6 +8857,39 @@ await yieldFrame('campo de testes');
         CENTER_H+(spec.ground?spec.h+0.85:3.15),spec.z);
       testGroup.add(label);
       ANIMAL_LOAD.push({spec:spec,perchY:perchY});
+    });
+  })();
+
+  /* ----- NPCs Quaternius, só espécimes -----
+     Homem e mulher a este, a seguir às armas, frentes para o
+     centro, à escala humana real com anel, sombra, régua de 2 m
+     e placa nomeada. Aqui só o lugar; os modelos GLB carregam
+     tardiamente ao entrar no Campo (loadNpcSpecimens). */
+  (function buildNpcSpecimens(){
+    NPC_SPECS.forEach(function(spec){
+      var disc=new THREE.Mesh(new THREE.CircleGeometry(1,28),shadowMat);
+      disc.rotation.x=-Math.PI/2;
+      disc.scale.set(1.05,1.05,1);
+      disc.position.set(spec.x+0.35,CENTER_H+0.09,spec.z-0.2);
+      disc.renderOrder=1;
+      testGroup.add(disc);
+      var nring=new THREE.Mesh(new THREE.RingGeometry(0.965,1.0,48),ringMat);
+      nring.rotation.x=-Math.PI/2;
+      nring.scale.set(1.35,1.35,1);
+      nring.position.set(spec.x,CENTER_H+0.10,spec.z);
+      testGroup.add(nring);
+      /* régua de 2 m ao lado (norte), para ler a altura real */
+      for(var bi=0;bi<4;bi++){
+        var band=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.5,0.09),
+          new THREE.MeshStandardMaterial(
+            {color:bi%2?0xf2f2ea:0x1c1c1c,roughness:0.8}));
+        band.position.set(spec.x+0.15,
+          CENTER_H+0.25+bi*0.5,spec.z-1.05);
+        testGroup.add(band);
+      }
+      var label=labelSprite(spec.name,spec.sub,0.40);
+      label.position.set(spec.x,CENTER_H+spec.h+0.62,spec.z);
+      testGroup.add(label);
     });
   })();
 
@@ -13256,6 +13470,16 @@ await yieldFrame('animais no mapa');
         noiseBurst(t0+off,0.05,i%2?0.13:0.18,3600,1100);
       });
     },
+    hit:function(dist){
+      ensureAudio();
+      if(!AC||!soundOn)return;
+      /* baque seco e curto quando os bagos chegam ao animal:
+         confirma o acerto sem virar efeito de arcade */
+      var t0=AC.currentTime+0.001+
+        Math.min(0.16,(dist||30)/340);
+      noiseBurst(t0,0.09,0.13,1500,320);
+      thump(t0,0.07,95);
+    },
     collect:function(){
       ensureAudio();
       if(!AC||!soundOn)return;
@@ -15282,6 +15506,7 @@ function enterTest(){
   savedPose={x:player.x,z:player.z,y:player.y,yaw:player.yaw,pitch:player.pitch,fly:player.fly};
   testOpen=true;testGroup.visible=true;
   loadAnimalSpecimens();
+  loadNpcSpecimens();
   document.body.classList.add('testOpen');
   setSpecFocus(-1);
   setTestView('tres');
@@ -15414,7 +15639,7 @@ HOUSE_MODELS.forEach(function(m){
     az:(m.kind==='casa'?m.rot+Math.PI:m.rot)+0.55});
 });
 /* abrigos e cercas: frente para o centro, câmara a três quartos */
-SHELTER_SPECS.concat(TORRE_SPECS,FENCE_SPECS,ROCHEDO_SPECS,ANIMAL_SPECS,[FROG_SPEC],WEAPON_SPECS).forEach(function(m){
+SHELTER_SPECS.concat(TORRE_SPECS,FENCE_SPECS,ROCHEDO_SPECS,ANIMAL_SPECS,[FROG_SPEC],WEAPON_SPECS,NPC_SPECS).forEach(function(m){
   SPEC_POS.push({x:m.x,z:m.z,ty:Math.max(0.85,m.h*0.42),r:m.focusR,
     kind:m.kind,psx:!!m.psx,az:m.rot+0.55});
 });
@@ -15501,6 +15726,16 @@ document.getElementById('armaBtn').addEventListener('click',function(){
     if(SPEC_POS[i].kind==='arma')order.push(i);
   var at=order.indexOf(specFocus);
   if(at>=0&&FP_API)FP_API.setWeapon(at);
+});
+document.getElementById('npcBtn').addEventListener('click',function(){
+  /* um NPC de cada vez; cada toque cicla a postura e, depois
+     de disparar, passa ao outro (ver NPC_API.advance) */
+  var step=NPC_API.advance();
+  var order=[];
+  for(var i=6;i<SPEC_POS.length;i++)
+    if(SPEC_POS[i].kind==='npc')order.push(i);
+  if(order[step.who]!==undefined)setSpecFocus(order[step.who]);
+  this.textContent=step.label;
 });
 document.getElementById('fpBtn').addEventListener('click',function(){
   if(FP_API)this.classList.toggle('on',FP_API.toggle());
@@ -15740,7 +15975,17 @@ window.HUNT_SENS=1;
   var SPECIES={
     torcaz:{name:'Torcaz',plural:'torcazes',hp:6.2,r:0.25,off:0.19,
       feather:[0x8b9bb4,0xb28b8e,0xf2f0e8]},
-    pato:{name:'Pato-real',plural:'patos-reais',hp:13,r:0.31,
+    /* pato recalibra 2026-12-18 ("levam muitos tiros"): limiar
+       13 -> 6,0 e aço perde força depressa depois dos 42 m.
+       Simulação mira humana imperfeita (erro ~0,32 m a 32 m +
+       desconto residual), aço 4/5, semiautomática, derrubado/
+       ferido: antes 25 m 98/3, 32 m 89/11, 40 m 57/42, 50 m
+       1/96; depois 25 m 100/0, 32 m 98/2, 40 m 91/9 e 50 m
+       1/97 (fere sem cair: fora de alcance, mira branca),
+       60 m fora. Bagos de aço para derrubar:
+       4 a 25 m, 5 a 32 m, 6 a 40 m, 18 a 50 m. Velocidade
+       do pato intacta; outros animais sem mexer. */
+    pato:{name:'Pato-real',plural:'patos-reais',hp:6.0,r:0.31,
       off:0.34,feather:[0x7d5a36,0xb4babe,0x14703c]},
     tordo:{name:'Tordo',plural:'tordos',hp:0.65,r:0.20,off:0.10,
       feather:[0x7d5a36,0xf0e0bc,0x6b4c2c]},
@@ -15857,7 +16102,7 @@ window.HUNT_SENS=1;
   }
   var softDot=softDotTexture();
   var pMesh=new THREE.Points(pGeo,new THREE.PointsMaterial({
-    size:0.13,vertexColors:true,transparent:true,opacity:0.95,
+    size:0.16,vertexColors:true,transparent:true,opacity:0.95,
     map:softDot,alphaTest:0.02,
     depthWrite:false,sizeAttenuation:true}));
   pMesh.frustumCulled=false;pMesh.renderOrder=4;
@@ -15970,65 +16215,112 @@ window.HUNT_SENS=1;
   var patterns=[];
   (function buildPatterns(){
     for(var pi2=0;pi2<3;pi2++){
-      var N=30;
-      var geo=new THREE.BufferGeometry();
-      geo.setAttribute('position',
-        new THREE.BufferAttribute(new Float32Array(N*3),3));
-      var pts=new THREE.Points(geo,new THREE.PointsMaterial({
-        size:0.20,color:0xffffff,transparent:true,opacity:0,
+      var N=44;
+      var grp=new THREE.Group();
+      function cloudLayer(color,order){
+        var geo=new THREE.BufferGeometry();
+        geo.setAttribute('position',
+          new THREE.BufferAttribute(new Float32Array(N*3),3));
+        var pts=new THREE.Points(geo,new THREE.PointsMaterial({
+          size:0.3,color:color,transparent:true,opacity:0,
+          map:softDot,alphaTest:0.02,depthWrite:false,
+          depthTest:false,sizeAttenuation:true}));
+        pts.frustumCulled=false;pts.renderOrder=order;
+        grp.add(pts);return pts;
+      }
+      /* halo escuro por baixo = contorno: a nuvem branca
+         lê-se contra céu claro, água e mato */
+      var halo=cloudLayer(0x141a14,8);
+      var main=cloudLayer(0xffffff,9);
+      /* centro do leque: cruz + ponto exatamente onde o
+         centro passou — frente/atrás/acima/abaixo sem dúvida */
+      var crossGeo=new THREE.BufferGeometry();
+      crossGeo.setAttribute('position',
+        new THREE.BufferAttribute(new Float32Array(12),3));
+      var cross=new THREE.LineSegments(crossGeo,
+        new THREE.LineBasicMaterial({color:0x141a14,
+          transparent:true,opacity:0,depthWrite:false,
+          depthTest:false}));
+      cross.frustumCulled=false;cross.renderOrder=11;
+      grp.add(cross);
+      var dotGeo=new THREE.BufferGeometry();
+      dotGeo.setAttribute('position',
+        new THREE.BufferAttribute(new Float32Array(3),3));
+      var dot=new THREE.Points(dotGeo,new THREE.PointsMaterial({
+        size:0.2,color:0x141a14,transparent:true,opacity:0,
         map:softDot,alphaTest:0.02,depthWrite:false,
-        sizeAttenuation:true}));
-      pts.visible=false;pts.frustumCulled=false;
-      pts.renderOrder=6;
-      scene.add(pts);
-      patterns.push({pts:pts,n:N,showAt:0,hideAt:0});
+        depthTest:false,sizeAttenuation:true}));
+      dot.frustumCulled=false;dot.renderOrder=12;
+      grp.add(dot);
+      grp.visible=false;
+      scene.add(grp);
+      patterns.push({grp:grp,halo:halo,main:main,cross:cross,
+        dot:dot,n:N,showAt:0,hideAt:0,hit:false});
     }
   })();
   var patternCursor=0;
-  /* nuvem do leque onde passou (pedido do Cláudio):
-     BRANCA translúcida quando falha — lê-se frente/atrás/
-     acima/abaixo — e VERMELHA a piscar depressa quando
-     acerta, breve para não tapar o segundo tiro */
+  /* nuvem do leque onde passou (Cláudio: "não percebo onde o
+     tiro passou, não sei se acertei"): GRANDE, escalada com a
+     distância para se ler igual a 20 ou a 45 m, ~0,85 s no
+     ecrã, por cima de tudo (depthTest desligado) sem tapar o
+     segundo tiro. Falha = branca com contorno escuro e cruz
+     escura no centro; acerto = vermelha forte a piscar 3
+     vezes com cruz/ponto brancos. */
   function showPattern(origin,dir,dist,radius,hit){
     var pat=patterns[patternCursor];
     patternCursor=(patternCursor+1)%patterns.length;
     var center=origin.clone().addScaledVector(dir,dist);
-    var pos=pat.pts.geometry.attributes.position;
+    var pos=pat.main.geometry.attributes.position;
+    var hpos=pat.halo.geometry.attributes.position;
     for(var i=0;i<pat.n;i++){
-      /* distribuição gaussiana como o leque a sério:
-         centro denso, bordos ralos */
       var gx=gauss()*radius*0.55,gy=gauss()*radius*0.55;
-      pos.setXYZ(i,gx,gy,0);
+      pos.setXYZ(i,gx,gy,0);hpos.setXYZ(i,gx,gy,-0.02);
     }
-    pos.needsUpdate=true;
-    pat.pts.position.copy(center);
-    pat.pts.lookAt(origin);
+    pos.needsUpdate=true;hpos.needsUpdate=true;
+    var cs=Math.max(0.20,radius*0.40);
+    var cp=pat.cross.geometry.attributes.position;
+    cp.setXYZ(0,-cs,0,0.02);cp.setXYZ(1,cs,0,0.02);
+    cp.setXYZ(2,0,-cs,0.02);cp.setXYZ(3,0,cs,0.02);
+    cp.needsUpdate=true;
+    pat.grp.position.copy(center);
+    pat.grp.lookAt(origin);
     pat.hit=!!hit;window.__lastPattern={hit:!!hit,
-      color:hit?'vermelho':'branco',dist:dist};
-    pat.pts.material.color.setHex(hit?0xff2a1e:0xffffff);
-    pat.pts.material.size=hit?0.23:0.19;
-    /* chega com os bagos; acerto pisca ~0,3 s, falha
-       lê-se ~0,55 s a desvanecer */
+      color:hit?'vermelho':'branco',dist:dist,
+      dur:0.85,centerMarked:true};
+    var ptSize=Math.max(0.30,Math.min(0.85,dist*0.011))*
+      (hit?1.18:1.0);
+    pat.main.material.color.setHex(hit?0xff2015:0xffffff);
+    pat.main.material.size=ptSize;
+    pat.halo.material.size=ptSize*1.55;
+    pat.cross.material.color.setHex(hit?0xffffff:0x141a14);
+    pat.dot.material.color.setHex(hit?0xffffff:0x141a14);
+    pat.dot.material.size=ptSize*0.85;
     pat.showAt=nowS+dist/PELLET_SPEED;
-    pat.hideAt=pat.showAt+(hit?0.30:0.55);
-    pat.pts.visible=false;
+    pat.hideAt=pat.showAt+0.85;
+    pat.grp.visible=false;
   }
   function updatePatterns(){
     patterns.forEach(function(pat){
       if(nowS>=pat.showAt&&nowS<pat.hideAt){
-        pat.pts.visible=true;
+        pat.grp.visible=true;
         var age=nowS-pat.showAt;
+        var fade=Math.min(1,age/0.06,(pat.hideAt-nowS)/0.22);
+        var op;
         if(pat.hit){
-          /* um piscar rápido: dois pulsos curtos */
-          var pulse=Math.max(0,Math.sin(age/0.30*Math.PI*2));
-          pat.pts.material.opacity=0.85*pulse;
-        }else{
-          var k=(pat.hideAt-nowS)/0.55;
-          pat.pts.material.opacity=0.55*Math.min(1,k*1.8);
-        }
+          /* 3 piscadelas fortes, nunca some de todo */
+          op=0.98*(0.38+0.62*Math.abs(
+            Math.sin(age/0.85*Math.PI*3)));
+        }else op=0.92;
+        pat.main.material.opacity=op*fade;
+        pat.halo.material.opacity=0.55*fade;
+        pat.cross.material.opacity=0.95*fade;
+        pat.dot.material.opacity=0.95*fade;
       }else{
-        pat.pts.visible=false;
-        pat.pts.material.opacity=0;
+        pat.grp.visible=false;
+        pat.main.material.opacity=0;
+        pat.halo.material.opacity=0;
+        pat.cross.material.opacity=0;
+        pat.dot.material.opacity=0;
       }
     });
   }
@@ -16196,8 +16488,8 @@ window.HUNT_SENS=1;
   function woundReaction(t,dmg,dist,opts){
     var a=t.a,sp=t.sp,S=SPECIES[sp];
     var hp=a.huntHp,frac=hp/S.hp;
-    puff(t.cx,t.cy,t.cz,sp==='tordo'?9:15,S.feather,
-      t.kind==='bird'?1.15:0.85,1.15,t.kind==='bird'?1.5:2.6);
+    puff(t.cx,t.cy,t.cz,sp==='tordo'?16:28,S.feather,
+      t.kind==='bird'?1.5:1.0,1.5,t.kind==='bird'?1.4:2.6);
     /* estremecimento do acerto, lê-se no animal */
     a.bank=(a.bank||0)+rr(-0.42,0.42);
     if(t.kind==='bird')a.heading+=rr(-0.14,0.14);
@@ -16274,6 +16566,11 @@ window.HUNT_SENS=1;
     }
     ensureHp(a,sp);
     var hpBefore=a.huntHp;
+    /* acerto lê-se no animal: penas a sair, estremecimento
+       claro e baque curto quando os bagos chegam */
+    a.huntShakeUntil=nowS+0.55;
+    if(window.__huntAudio&&window.__huntAudio.hit)
+      window.__huntAudio.hit(dist);
     /* chumbo miúdo não derruba javali/veado: fere e assusta */
     if(opts.shotgun&&(sp==='javali'||sp==='veado'))
       dmg=Math.min(dmg,S.hp*0.34);
@@ -16289,8 +16586,8 @@ window.HUNT_SENS=1;
     }
     if(opts.estragado){noCredit=true;reason='estragado';}
     if(a.huntHp<=0){
-      puff(t.cx,t.cy,t.cz,16,S.feather,1.2,1.2,
-        t.kind==='bird'?1.5:2.6);
+      puff(t.cx,t.cy,t.cz,32,S.feather,1.6,1.6,
+        t.kind==='bird'?1.4:2.6);
       if(t.kind==='bird')killBird(a,sp,
         {noCredit:noCredit,reason:reason});
       else killTer(a,sp,{noCredit:noCredit,reason:reason});
@@ -16306,8 +16603,8 @@ window.HUNT_SENS=1;
        e contam no acumulado, mas não é "ferido" — ferido a
        sério é tiro marginal, não o resultado normal */
     if(dmg<S.hp*0.10&&hpBefore>S.hp*0.55){
-      puff(t.cx,t.cy,t.cz,5,S.feather,0.9,0.9,
-        t.kind==='bird'?1.5:2.6);
+      puff(t.cx,t.cy,t.cz,11,S.feather,1.15,1.1,
+        t.kind==='bird'?1.4:2.6);
       if(wounded.indexOf(a)<0)wounded.push(a);
       a.huntWoundT=6;
       return 'graze';
@@ -16331,6 +16628,13 @@ window.HUNT_SENS=1;
       .addScaledVector(tmpU,sway.y/0.95)
       .normalize();
     return tmpD;
+  }
+  function pelletEnergy(cart,dist){
+    var e=cart.e0*Math.exp(-dist/cart.decay);
+    if(cart.steel&&dist>42)e*=Math.exp(-(dist-42)/8);
+    else if(dist>48)e*=Math.exp(-(dist-48)/13);
+    if(dist>85)e=0;
+    return e;
   }
   function safetyBlock(origin,dir){
     for(var i=0;i<STRUCTURES.length;i++){
@@ -16369,6 +16673,100 @@ window.HUNT_SENS=1;
     if(window.HUNT_TER_API)
       window.HUNT_TER_API.scareShot(player.x,player.z,power);
   }
+
+  /* ---------- mira vermelha = tiro bom, já ----------
+     Pedido do Cláudio: pontinho vermelho vivo quando disparar
+     naquele instante é tiro bom — alvo caçável válido, cartucho
+     adequado, alcance útil real da arma/cartucho (ave alta/
+     longe NÃO acende, para não gastar o tiro) e centro do leque
+     onde o animal estará quando os bagos chegarem (desconto
+     incluído, tolerância pequena). Branco nos restantes casos:
+     protegido, pato junto ao lago, cartucho errado, obstáculo
+     de terreno/estrutura à frente, fora de alcance. É só ajuda
+     visual: nunca bloqueia nem atrasa o disparo — no tordo
+     rápido o tiro cego/instintivo continua sempre possível. */
+  var beadDotEl=document.getElementById('beadDot');
+  var scopeCrossEl=document.getElementById('scopeCross');
+  var aimHotState={hot:false,sp:null,dist:0,expDmg:0};
+  var CART_OK={torcaz:['67','aco'],pato:['aco'],
+    tordo:['910'],coelho:['78','67'],raposa:['67','aco'],
+    javali:[],veado:[],pisco:[]};
+  var RANGE_OK={torcaz:50,pato:46,tordo:42,coelho:44,
+    raposa:44};
+  function setAimHot(hot,sp,dist,expDmg){
+    aimHotState={hot:!!hot,sp:sp||null,
+      dist:dist||0,expDmg:expDmg||0};
+    if(beadDotEl)beadDotEl.classList.toggle('hot',!!hot);
+    if(scopeCrossEl)scopeCrossEl.classList.toggle('hot',!!hot);
+  }
+  var aimHotNext=0;
+  function updateAimHot(){
+    if(nowS<aimHotNext)return;
+    aimHotNext=nowS+0.04;
+    if(!active()||player.fly||FP_API.aimK()<0.55||
+       FP_API.reloading()||ammo[cur]<=0){
+      if(aimHotState.hot)setAimHot(false);
+      return;
+    }
+    var dir=aimBasis().clone();
+    var origin=camera.position.clone();
+    if(safetyBlock(origin,dir)){setAimHot(false);return;}
+    var cart=CARTS[loadedCart];
+    if(cur!==2&&wetlandBlock(origin,dir,cart)){
+      setAimHot(false);return;
+    }
+    var targets=collectTargets(origin,dir,cur===2?300:110);
+    var best=null;
+    for(var i=0;i<targets.length;i++){
+      var t=targets[i],a=t.a,sp=t.sp;
+      if(sp==='pisco')continue;
+      if(t.kind==='ter'&&a.sex==='C')continue;
+      if(sp==='pato'&&duckProtectedHunt(a)&&
+         a.huntState!=='glide'&&a.huntState!=='down')continue;
+      /* onde estará quando o tiro chegar: é aí que o centro
+         do leque tem de estar, não no corpo de agora */
+      var tof=t.dist/(cur===2?800:PELLET_SPEED);
+      var px=t.cx+t.vx*tof,py=t.cy+t.vy*tof,pz=t.cz+t.vz*tof;
+      var dx=px-origin.x,dy=py-origin.y,dz=pz-origin.z;
+      var along=dx*dir.x+dy*dir.y+dz*dir.z;
+      if(along<5)continue;
+      var qx=dx-dir.x*along,qy=dy-dir.y*along,
+          qz=dz-dir.z*along;
+      var perp=Math.sqrt(qx*qx+qy*qy+qz*qz);
+      var hpLeft=a.huntHp!==undefined?a.huntHp:SPECIES[sp].hp;
+      var expDmg=0,good=false;
+      if(cur===2){
+        if(sp!=='javali'&&sp!=='veado'&&sp!=='raposa'&&
+           sp!=='coelho')continue;
+        if(along>280)continue;
+        var drop=4.9*Math.pow(along/800,2);
+        var perpDrop=Math.sqrt(qx*qx+(qy+drop)*(qy+drop)+qz*qz);
+        good=perpDrop<t.r*0.72;
+        expDmg=good?78:0;
+      }else{
+        if(CART_OK[sp].indexOf(cart.id)<0)continue;
+        if(along>(RANGE_OK[sp]||44))continue;
+        /* tolerância pequena ligada ao desconto: centro do
+           leque perto do centro útil previsto */
+        if(perp>Math.max(0.34,t.r*0.92))continue;
+        var sigma=WEAPONS[cur].sigma*cart.spread*along;
+        var p0=1-Math.exp(-(t.r*t.r)/(2*sigma*sigma));
+        var pHit=p0*Math.exp(-(perp*perp)/
+          (2*(sigma*sigma+t.r*t.r/4)));
+        expDmg=cart.pellets*pHit*pelletEnergy(cart,along);
+        /* vermelho só com margem sobre o limiar que falta:
+           tiro bom a sério, não raspão com sorte */
+        good=expDmg>=hpLeft*1.15;
+      }
+      if(!good)continue;
+      if(terrainBlocks(origin,dir,along))continue;
+      if(!best||along<best.dist)
+        best={sp:sp,dist:along,expDmg:expDmg};
+    }
+    if(best)setAimHot(true,best.sp,best.dist,best.expDmg);
+    else setAimHot(false);
+  }
+
   function fire(){
     if(!active())return;
     if(player.fly){hint('A voar não se caça — F para pousar.');
@@ -16501,9 +16899,7 @@ window.HUNT_SENS=1;
           /* energia pela distância inclinada: ave alta/
              longe recebe bagos fracos — raspa, não derruba;
              além de 85 m o leque só se lê, não mata */
-          var e=cart.e0*Math.exp(-bestHit/cart.decay);
-          if(bestHit>48)e*=Math.exp(-(bestHit-48)/13);
-          if(bestHit>85)e=0;
+          var e=pelletEnergy(cart,bestHit);
           bestT.dmg+=e;
           bestT.hitDist=bestHit;
         }
@@ -16899,7 +17295,8 @@ window.HUNT_SENS=1;
         carts:CARTS.map(function(c){return {id:c.id,
           pellets:c.pellets,e0:c.e0,decay:c.decay,
           spread:c.spread};}),species:sp,
-        lastPattern:window.__lastPattern||null};},
+        lastPattern:window.__lastPattern||null,
+        aimHot:aimHotState};},
     reload:startReload,fire:fire,collect:collect,
     aim:function(v){aimHeld=!!v;},
     nearest:function(sp){
@@ -17011,6 +17408,13 @@ window.HUNT_SENS=1;
     }
     wasReloading=reloading;
     updatePatterns();
+    updateAimHot();
+    /* estremecimento do acerto, por cima do voo normal */
+    WORLD_ANIMALS.forEach(function(b){
+      if(b.huntShakeUntil&&nowS<b.huntShakeUntil)
+        b.bank+=(Math.sin(nowS*52+b.phase*7)*0.38)*
+          ((b.huntShakeUntil-nowS)/0.55);
+    });
     updateParticles(dt);
     updateWounded(dt);
     /* velocidade medida de cada animal (suavizada): é ela
@@ -17137,6 +17541,7 @@ function step(now){
     }
     if(FROG_UPDATE)FROG_UPDATE(dt,now/1000);
     if(WEAPON_UPDATE)WEAPON_UPDATE(dt,now/1000);
+    NPC_UPDATE(dt);
     if(testFlame&&testFireLight){
       var ft=now/1000,bs=testFlame.userData.baseScale;
       testFlame.scale.set(bs[0]*(1+Math.sin(ft*11)*0.06),
