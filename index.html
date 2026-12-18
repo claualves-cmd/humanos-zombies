@@ -85,6 +85,28 @@
   body.testOpen.specFocus #testTitle{display:none}
   body.testOpen #compassWrap,body.testOpen #infoBox,body.testOpen #mapWrap,
   body.testOpen #topBtns{display:none}
+  /* mira telescópica em primeira pessoa: círculo de visão com
+     retículo fino, o resto escurecido; mexe com a respiração */
+  #scopeOverlay{position:fixed;inset:0;z-index:5;display:none;
+    pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,
+      transparent 0 31vmin,rgba(4,10,7,.55) 33vmin,
+      rgba(2,6,4,.96) 42vmin)}
+  #scopeCross{position:absolute;left:50%;top:50%;width:62vmin;
+    height:62vmin;transform:translate(-50%,-50%)}
+  #scopeCross:before,#scopeCross:after{content:"";position:absolute;
+    background:rgba(10,14,10,.85)}
+  #scopeCross:before{left:50%;top:6%;width:1.6px;height:88%;
+    transform:translateX(-50%)}
+  #scopeCross:after{top:50%;left:6%;height:1.6px;width:88%;
+    transform:translateY(-50%)}
+  #fpLabel{left:50%;transform:translateX(-50%);
+    bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:none;background:rgba(6,34,22,.88);
+    border:1px solid rgba(216,178,90,.65);border-radius:999px;
+    padding:6px 16px;font-family:system-ui,sans-serif;font-size:12.5px;
+    font-weight:700;color:#f3e9cf;white-space:nowrap;z-index:6}
+  body.fpMode #fpLabel{display:block}
   #testTitle strong{display:block;font-size:14px;letter-spacing:.22em;color:#e8c877}
   #testTitle span{font-family:system-ui,sans-serif;font-size:11.5px;font-weight:600;color:#f3e9cf}
 
@@ -176,7 +198,7 @@
 <div class="hud" id="statusLine">Clica para olhar com o rato · WASD anda · Shift corre · V muda de vista · F voa · Esc liberta</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
-  <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho e corvo PSX (amostra grátis) em aprovação nas pontas da fila, botão PSX ▶ · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span></span></div>
+  <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho e corvo PSX (amostra grátis) em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · 3 armas em aprovação a nordeste, botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span></span></div>
 <div class="hud" id="testBar">
   <button class="btn" id="specPrevBtn" type="button">◀ ÁRVORE</button>
   <button class="btn" id="specNextBtn" type="button">ÁRVORE ▶</button>
@@ -188,6 +210,11 @@
   <button class="btn" id="rochedoBtn" type="button">ROCHEDO ▶</button>
   <button class="btn" id="animalBtn" type="button">ANIMAL ▶</button>
   <button class="btn" id="psxBtn" type="button">PSX ▶</button>
+  <button class="btn" id="raBtn" type="button">RÃ ▶</button>
+  <button class="btn" id="armaBtn" type="button">ARMA ▶</button>
+  <button class="btn" id="fpBtn" type="button">1ª PESSOA</button>
+  <button class="btn" id="aimBtn" type="button">APONTAR</button>
+  <button class="btn" id="reloadBtn" type="button">RECARREGAR</button>
   <button class="btn viewBtn" data-view="perfil" type="button">PERFIL</button>
   <button class="btn viewBtn" data-view="frente" type="button">FRENTE</button>
   <button class="btn viewBtn" data-view="tres" type="button">3/4</button>
@@ -196,6 +223,11 @@
   <button class="btn on" id="testExitBtn" type="button">SAIR ✕</button>
 </div>
 
+<div id="scopeOverlay" aria-hidden="true">
+  <div id="scopeCross"></div>
+</div>
+<div class="hud" id="fpLabel"></div>
+
 <div id="joyBase"><div id="joyKnob"></div></div>
 
 <div id="start">
@@ -203,7 +235,7 @@
     <p class="clube">MONTE BRANCO</p>
     <h1>PATU’S 2</h1>
     <div class="rule"></div>
-    <p class="sub">Floresta fechada ao pôr-do-sol, lagos de água azul nos vales, cercas meio abandonadas, acampamento no planalto nordeste e animais a viver no mapa, patos e torcazes com som posicional</p>
+    <p class="sub">Floresta fechada ao pôr-do-sol, lagos de água azul nos vales, cercas meio abandonadas, acampamento no planalto nordeste e animais a viver no mapa, com sons reais limpos e ondas de direção no mini-mapa</p>
     <p class="how"><b>Floresta fechada nas manchas</b> das encostas, vales e planaltos —<br>
     copas juntas e sobrepostas, troncos próximos e sombra de floresta —<br>
     com <b>clareiras e prados livres</b> entre elas e <b>aleias dos dois lados</b><br>
@@ -280,7 +312,7 @@
     11 a 16 m de alto: aprovados todos, estão agora <b>espalhados<br>
     aleatoriamente pelos grandes espaços vazios do mapa</b>,<br>
     marcados a cinzento no mini-mapa; aqui ficam como referência.<br>
-    Botões <b>CASA ▶</b>, <b>ABRIGO ▶</b>, <b>TORRE ▶</b>, <b>CERCA ▶</b>, <b>TENDA ▶</b>, <b>ROCHEDO ▶</b>, <b>ANIMAL ▶</b> e <b>PSX ▶</b> vêem um espécime de cada vez.<br>
+    Botões <b>CASA ▶</b>, <b>ABRIGO ▶</b>, <b>TORRE ▶</b>, <b>CERCA ▶</b>, <b>TENDA ▶</b>, <b>ROCHEDO ▶</b>, <b>ANIMAL ▶</b>, <b>PSX ▶</b>, <b>RÃ ▶</b> e <b>ARMA ▶</b> vêem um espécime de cada vez.<br>
     Os <b>animais já estão no mapa</b> (pisco ~14 cm e<br>
     tordo ~23 cm a tamanho real; <b>torcaz e pato-real ampliados</b><br>
     para se lerem à distância — pato ~1,2 m e corpulento) e em<br>
@@ -341,6 +373,56 @@
     rigados, a repetir as posturas e o movimento naturais,<br>
     textura aos quadradinhos como no pack. Botão <b>PSX ▶</b><br>
     vê um de cada vez; nada foi comprado.<br>
+    A sudeste do Campo de Testes, <b>em aprovação e ainda fora<br>
+    do mapa</b>, um <b>charco com 6 rãs-verdes</b> — a rã dos nossos<br>
+    lagos e charcos — ampliadas <b>×10</b> (real ~8 cm) para se<br>
+    lerem de perto, com régua de 2 m ao lado: fêmea maior e<br>
+    olivácea, <b>machos verdes a coaxar</b> com os <b>sacos vocais</b><br>
+    a encher de cada lado da garganta (coaxo sintetizado<br>
+    provisório), juvenis mais pequenos, <b>olhos salientes</b> de<br>
+    pupila horizontal, <b>tímpano</b> redondo atrás do olho,<br>
+    <b>pregas dorsolaterais</b> bronzeadas, manchas no dorso e<br>
+    <b>patas traseiras compridas dobradas</b> ao lado do corpo,<br>
+    pés palmados. Vivem na <b>margem de lama</b>, entre juncos,<br>
+    tábuas, pedras e <b>nenúfares</b>: respiram, piscam, saltitam<br>
+    de sítio em sítio e, se a <b>câmara se aproximar</b> com a roda<br>
+    do rato — ou <b>RÃ ▶ outra vez</b> — <b>saltam para a água</b><br>
+    com salpicos e ficam só com os <b>olhos e a cabeça de fora</b>,<br>
+    a nadar devagar; afastando a câmara, voltam à margem.<br>
+    Se aprovares, vão para as <b>margens dos lagos</b>, a cantar<br>
+    mais ao fim do dia — <b>não são para caçar</b>, é vida no lago.<br>
+    A nordeste do Campo de Testes, <b>em aprovação e ainda fora<br>
+    do mapa</b>, as <b>3 armas</b> em suportes de madeira, ampliadas<br>
+    ×2,3, de <b>nogueira e aço azulado</b>, cada uma a repetir o<br>
+    seu ciclo: <b>sobreposta calibre 12</b> de 2 tiros, canos um<br>
+    sobre o outro, báscula prateada gravada, abre e ejeta;<br>
+    <b>semiautomática calibre 12</b> de 3 tiros, depósito tubular<br>
+    e ferrolho a correr; <b>carabina de repetição</b> com <b>mira<br>
+    telescópica</b>, ferrolho de bola a levantar, recuar e fechar<br>
+    devagar. Botão <b>ARMA ▶</b> vê uma de cada vez; <b>1ª PESSOA</b><br>
+    põe-na nas <b>mãos, com antebraços</b>, em <b>repouso</b> baixa à<br>
+    direita sem tapar a vista, <b>APONTAR</b> encosta e centra a<br>
+    fita/mira com a <b>respiração a mexer</b> — na carabina vês<br>
+    pelo <b>círculo da mira</b> — e <b>RECARREGAR</b> faz a abertura,<br>
+    a ejeção e o fecho de cada tipo. Ainda <b>não há caça nem<br>
+    tiro no mapa</b> e o som de disparo fica para audição<br>
+    separada com gravação licenciada.<br>
+    Na mesa ao lado de cada arma, os <b>cartuchos etiquetados</b>:<br>
+    <b>chumbo 9/10</b> para tordo, <b>7/8</b> para coelho e perdiz,<br>
+    <b>6/7</b> para torcaz, <b>aço 4/5</b> para pato nos lagos e<br>
+    <b>bala de carabina</b> para javali, raposa e veado — sem<br>
+    zagalotes. A lógica é simples: <b>chumbo mais fino</b> são<br>
+    muitos bagos pequenos — <b>leque denso e cheio de perto</b>,<br>
+    mas cada bago perde força depressa e o <b>alcance útil é<br>
+    curto</b>; <b>chumbo mais grosso</b> são menos bagos, mais<br>
+    pesados — <b>leque mais ralo</b>, com buracos onde a ave<br>
+    passa, mas <b>chega mais longe</b> com energia. Cartucho<br>
+    errado paga-se: fino demais a um torcaz longe <b>ferra sem<br>
+    derrubar</b>; grosso demais a um tordo perto <b>estraga a ave<br>
+    e falha pelo leque ralo</b>. Nos lagos, <b>aço em vez de<br>
+    chumbo</b> para não deixar chumbo na água onde os patos<br>
+    comem. A bala é um projétil só: <b>alcance e precisão</b>,<br>
+    sem leque — ou acerta no sítio certo, ou não acerta.<br>
     Modelos “Pigeon” (recolorido para torcaz), “Mallard Duck”,<br>
     “Robin” e “House Sparrow” (repintado para tordo) by vinish.dev<br>
     (https://vinish.dev/free-3d-models/), CC BY 4.0.<br>
@@ -350,7 +432,26 @@
     (https://kobo-assets.itch.io/japanese-low-poly-animals) —<br>
     uso comercial livre, sem crédito obrigatório.<br>
     PSX Animals Free by heyheythere -
-    https://heyheythere.itch.io/psx-animals - CC BY 4.0</p>
+    https://heyheythere.itch.io/psx-animals - CC BY 4.0<br>
+    <b>Sons reais no mapa</b>, com o fundo por baixo de cada animal<br>
+    limpo e o ambiente em camada separada: <b>torcaz</b> a arrulhar<br>
+    (duas gravações em variantes), <b>pata</b> a grasnar nos lagos,<br>
+    <b>tordo</b> e <b>pisco</b> no mato e nas oliveiras, <b>asas reais</b><br>
+    a levantar, ambiente de campo discreto e charco com rãs<br>
+    junto aos lagos, baixo, como ao fim do dia. Cada som tem<br>
+    <b>distância máxima</b> e ouve-se posicional — volume, lado e<br>
+    brilho conforme a distância. Quando um animal canta ou<br>
+    chama dentro do alcance, surgem <b>ondas no mini-mapa</b> à<br>
+    volta do teu ícone, no <b>setor largo de onde veio o som</b>,<br>
+    com margem de erro: percebes a banda, nunca a posição.<br>
+    Os animais continuam <b>sem pontos no mini-mapa</b>.<br>
+    Botão <b>SOM ♪</b> liga e desliga tudo.<br>
+    Sons: torcaz — Oona Räisänen, Wikimedia Commons, domínio<br>
+    público; Vera Korogodina, iNaturalist, CC0. Pato-real —<br>
+    (c) Pavel Borodin, iNaturalist, CC BY. Tordo «tchick» —<br>
+    Sonothèque ADVL / Corentin Rivière, Xeno-canto XC732177,<br>
+    CC0. Pisco, asas, ambiente<br>
+    de campo e charco — Joseph Sardin, BigSoundBank, CC0.</p>
     <div class="modeRow">
       <button class="modeBtn" id="enterBtn" type="button" disabled>A CONSTRUIR O TERRENO…</button>
       <button class="modeBtn alt" id="enterTestBtn" type="button" disabled>CAMPO DE TESTES</button>
@@ -6754,7 +6855,7 @@ function loadAnimalSpecimens(){
     }
     animalsLoaded++;
     animalStatus(animalsLoaded>=ANIMAL_LOAD.length
-      ?' · espécimes prontos ✓ · aves e terrestres no mapa (ANIMAL ▶) · PSX em aprovação (PSX ▶)'
+      ?' · espécimes prontos ✓ · aves e terrestres no mapa (ANIMAL ▶) · PSX em aprovação (PSX ▶) · rãs no charco (RÃ ▶)'
       :' · animais a carregar… '+animalsLoaded+'/'+ANIMAL_LOAD.length);
   }
   function fail(entry,err){
@@ -6827,6 +6928,61 @@ var FENCE_SPECS=[
   {id:'cerca-velha',name:'Cerca velha',sub:'inclinada · travessa partida',
    kind:'cerca',x:22,z:50.5,rot:-0.41,w:5.6,h:1.3,d:0.7,focusR:13}
 ];
+/* Rãs-verdes em aprovação (2026-12-18, pedido do Cláudio:
+   "traz rãs para o Campo de Testes", a partir do som do
+   lago). A rã-verde ibérica (Pelophylax perezi) é a rã dos
+   lagos e charcos de cá: dorso verde a oliváceo com manchas
+   escuras, pregas dorsolaterais bronzeadas, tímpano redondo
+   bem visível atrás do olho saliente de pupila horizontal,
+   patas traseiras compridas dobradas ao lado do corpo com
+   pés palmados; o macho coaxa com dois sacos vocais
+   acinzentados de cada lado da garganta. Só espécimes num
+   charco a sudeste do Campo de Testes, ampliadas x10 (real
+   ~8 cm) como as aves, ainda fora do mapa: se forem
+   aprovadas vão para as margens dos lagos, a cantar mais ao
+   fim do dia e a saltar para a água quando alguém se
+   aproxima — não são para caçar. */
+var FROG_SPEC={id:'ra-verde',name:'Rã-verde',
+  sub:'charco · ×10 · real ~8 cm · em aprovação',
+  kind:'ra',x:38,z:16,rot:0.35,w:16.6,h:1.0,d:16.6,focusR:11.5};
+var FROG_UPDATE=null;  /* animação das rãs, chamada no ciclo */
+var FROG_SCATTER=null; /* botão RÃ ▶ outra vez: saltam p/ a água */
+/* As 3 armas em aprovação (2026-12-18, pedido do Cláudio:
+   "traz as 3 armas para o Campo de Testes"). Procurados
+   modelos existentes com licença livre verificada antes de
+   modelar: Mega Weapon Pack do 3DAssets.dev, CC0 1.0, com
+   sobreposta, semiautomática e carabina de ferrolho com mira
+   — inspecionados e rejeitados pelo aspeto (semiautomática
+   preta tática com punho de pistola e calha, carabina militar
+   de tábua com carregador de caixa, sobreposta de caixa
+   quadrada), exatamente o registo genérico que ele chumbou
+   na arma anterior. Modeladas aqui em versão de caça,
+   nogueira e aço azulado, formas arredondadas e proporções
+   reais, no estilo limpo do mundo. Só espécimes nomeados no
+   Campo de Testes, em suportes a nordeste, ampliados x2,3
+   para se lerem de perfil e três quartos, com cartuchos
+   etiquetados ao lado e ciclo de abertura/recarga/ferrolho.
+   Botão 1ª PESSOA mostra cada uma nas mãos, em repouso e
+   apontada (APONTAR), com recarga (RECARREGAR) e respiração
+   a mexer a mira — sem tapar a vista. Ainda não há caça nem
+   tiro no mapa; som de disparo fica para audição separada
+   com gravação licenciada, sem sintetizado a fingir real. */
+var WEAPON_SPECS=[
+  {id:'sobreposta',name:'Sobreposta calibre 12',
+   sub:'2 tiros · salto, coelho, perdiz e tordo · em aprovação',
+   kind:'arma',arma:'sobreposta',x:59,z:-23,rot:0.60,
+   w:2.6,h:1.6,d:2.6,focusR:7.6},
+  {id:'semiauto',name:'Semiautomática calibre 12',
+   sub:'3 tiros · torcaz e pato à passagem/espera · em aprovação',
+   kind:'arma',arma:'semiauto',x:59,z:-14.5,rot:0.60,
+   w:2.6,h:1.6,d:2.6,focusR:7.6},
+  {id:'carabina',name:'Carabina de repetição',
+   sub:'mira telescópica · javali, raposa e veado · em aprovação',
+   kind:'arma',arma:'carabina',x:59,z:-6,rot:0.60,
+   w:2.6,h:1.7,d:2.6,focusR:7.6}
+];
+var WEAPON_UPDATE=null; /* ciclo dos espécimes + 1ª pessoa */
+var FP_API=null;        /* botões ARMA/1ª PESSOA/APONTAR/RECARREGAR */
 await yieldFrame('campo de testes');
 (function buildTestField(){
   var pad=new THREE.Mesh(new THREE.CircleGeometry(80,80),
@@ -8309,6 +8465,1193 @@ await yieldFrame('campo de testes');
     });
   })();
 
+  /* ----- rãs-verdes no charco, só espécimes -----
+     Charco de margem de lama com juncos, tábuas, pedras e
+     nenúfares a sudeste do campo. Seis rãs ampliadas x10
+     (fêmea maior olivácea, dois machos verdes, três
+     juvenis) construídas arredondadas, sem arestas vivas:
+     corpo e cabeça fundidos, olhos salientes dourados de
+     pupila horizontal, tímpano redondo atrás do olho,
+     pregas dorsolaterais bronzeadas, manchas no dorso,
+     patas da frente finas com dedos e patas traseiras
+     compridas dobradas ao lado do corpo, pés palmados.
+     Comportamento de rã a sério: respiram e piscam na
+     margem, os machos coaxam com os sacos vocais a encher
+     (coaxo sintetizado provisório, botão SOM), saltitam de
+     sítio em sítio e, quando a câmara se aproxima a sério
+     (roda do rato) ou o botão RÃ ▶ é premido outra vez,
+     saltam para a água com salpicos e ondas, ficam só com
+     olhos e cabeça de fora a nadar devagar e voltam à
+     margem quando a câmara se afasta. Ainda fora do mapa. */
+  (function buildFrogSpecimens(){
+    var cx=FROG_SPEC.x,cz=FROG_SPEC.z;
+    var mudY=CENTER_H+0.145,waterY=CENTER_H+0.21;
+    var frand=mulberry(20261218);
+    function fmat(hex,rough){
+      return new THREE.MeshStandardMaterial({color:hex,
+        roughness:rough===undefined?0.6:rough});
+    }
+    function jitterDisc(r,mat,y,seed,irr,order){
+      var geo=new THREE.CircleGeometry(r,48);
+      var pos=geo.attributes.position;
+      for(var i=1;i<pos.count;i++){
+        var x=pos.getX(i),yy=pos.getY(i);
+        var a=Math.atan2(yy,x);
+        var k=1+irr*Math.sin(a*3+seed)+irr*0.6*Math.sin(a*7+seed*2.1);
+        pos.setXY(i,x*k,yy*k);
+      }
+      geo.computeVertexNormals();
+      var m=new THREE.Mesh(geo,mat);
+      m.rotation.x=-Math.PI/2;m.position.set(cx,y,cz);
+      m.renderOrder=order||2;testGroup.add(m);return m;
+    }
+    /* margem de lama molhada, fundo e água do charco */
+    jitterDisc(7.45,fmat(0x6d5a3d,0.95),mudY-0.012,1.7,0.045);
+    jitterDisc(6.95,fmat(0x7d6a45,0.92),mudY,4.2,0.04);
+    jitterDisc(4.4,fmat(0x256b84,0.5),waterY-0.025,2.9,0.05);
+    var water=jitterDisc(6.28,new THREE.MeshStandardMaterial({
+      color:0x2f7d9b,roughness:0.14,metalness:0.05,
+      transparent:true,opacity:0.90}),waterY,0.6,0.032,3);
+    water.renderOrder=3;
+    var fring=new THREE.Mesh(new THREE.RingGeometry(0.985,1.0,72),ringMat);
+    fring.rotation.x=-Math.PI/2;fring.scale.set(8.35,8.35,1);
+    fring.position.set(cx,CENTER_H+0.13,cz);
+    testGroup.add(fring);
+    var flabel=labelSprite(FROG_SPEC.name,FROG_SPEC.sub,0.52);
+    flabel.position.set(cx-0.6,CENTER_H+3.15,cz-7.7);
+    testGroup.add(flabel);
+    /* régua de 2 m ao lado do charco, como nos terrestres */
+    for(var bi=0;bi<4;bi++){
+      var band=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.5,0.09),
+        new THREE.MeshStandardMaterial(
+          {color:bi%2?0xf2f2ea:0x1c1c1c,roughness:0.8}));
+      band.position.set(cx+7.9,CENTER_H+0.25+bi*0.5,cz-3.3);
+      testGroup.add(band);
+    }
+    /* pedras na margem, meio dentro de água */
+    var rockMat=fmat(0x8a7f70,0.95),rockMat2=fmat(0x776c5e,0.95);
+    for(var ri=0;ri<8;ri++){
+      var ra=ri/8*Math.PI*2+frand()*0.5;
+      var rr2=6.35+frand()*0.85;
+      var rock=new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.34+frand()*0.34,0),
+        ri%2?rockMat:rockMat2);
+      rock.position.set(cx+Math.cos(ra)*rr2,
+        mudY+0.05+frand()*0.10,cz+Math.sin(ra)*rr2);
+      rock.scale.y=0.55+frand()*0.25;
+      rock.rotation.set(frand()*3,frand()*3,frand()*3);
+      testGroup.add(rock);
+    }
+    /* juncos e tábuas em tufos na linha de água (atrás e dos
+       lados, sem tapar a vista da câmara a sudeste) */
+    var reedMat=fmat(0x4e7d3a,0.85),reedMat2=fmat(0x63914a,0.85);
+    var cattailMat=fmat(0x6b4a2e,0.9);
+    [-2.75,-2.15,-1.55,-0.95,-0.30,2.45,3.05].forEach(function(ta,ti){
+      var tx=cx+Math.cos(ta)*6.75,tz=cz+Math.sin(ta)*6.75;
+      var n=7+Math.floor(frand()*4);
+      for(var i=0;i<n;i++){
+        var h=1.15+frand()*0.85;
+        var stem=new THREE.Mesh(
+          new THREE.CylinderGeometry(0.016,0.030,h,5),
+          i%2?reedMat:reedMat2);
+        stem.position.set(tx+(frand()-0.5)*0.65,mudY+h/2,
+          tz+(frand()-0.5)*0.65);
+        stem.rotation.set((frand()-0.5)*0.22,0,(frand()-0.5)*0.22);
+        testGroup.add(stem);
+        if(i===0&&ti%2===0){
+          var head=new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.055,0.30,3,7),cattailMat);
+          head.position.set(stem.position.x,mudY+h-0.12,stem.position.z);
+          head.rotation.copy(stem.rotation);
+          testGroup.add(head);
+        }
+      }
+    });
+    /* nenúfares e uma flor */
+    var padMats=[fmat(0x3f7d3c,0.55),fmat(0x4c8f45,0.55),
+      fmat(0x35703a,0.55)];
+    var padSpots=[[-2.6,-1.8,0.95],[1.9,-2.7,0.75],[3.1,0.6,0.85],
+      [-3.4,1.2,0.70],[0.4,3.3,0.80],[-1.2,0.4,0.55],[2.6,2.9,0.60]];
+    padSpots.forEach(function(p,pi){
+      var pad=new THREE.Mesh(
+        new THREE.CircleGeometry(p[2],22,0.45,5.45),padMats[pi%3]);
+      pad.rotation.x=-Math.PI/2;pad.rotation.z=frand()*6.28;
+      pad.position.set(cx+p[0],waterY+0.022,cz+p[1]);
+      pad.renderOrder=4;testGroup.add(pad);
+      if(pi===0){
+        var flower=new THREE.Group();
+        flower.position.set(cx+p[0]+0.25,waterY+0.10,cz+p[1]+0.15);
+        var petalMat=fmat(0xf6f1e2,0.5);
+        for(var fi=0;fi<7;fi++){
+          var petal=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),
+            petalMat);
+          var fa=fi/7*Math.PI*2;
+          petal.scale.set(0.075,0.045,0.16);
+          petal.position.set(Math.cos(fa)*0.13,0.02,Math.sin(fa)*0.13);
+          petal.rotation.y=-fa+Math.PI/2;petal.rotation.x=-0.35;
+          flower.add(petal);
+        }
+        var centre=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8),
+          fmat(0xf2c14e,0.5));
+        centre.position.y=0.05;flower.add(centre);
+        testGroup.add(flower);
+      }
+    });
+    /* tufos de erva na margem */
+    var grassMat=fmat(0x5c8a42,0.9);
+    for(var gi=0;gi<26;gi++){
+      var ga=frand()*Math.PI*2,gr=6.9+frand()*0.9;
+      var tuft=new THREE.Mesh(new THREE.ConeGeometry(
+        0.16+frand()*0.13,0.42+frand()*0.35,6),grassMat);
+      tuft.position.set(cx+Math.cos(ga)*gr,mudY+0.18,
+        cz+Math.sin(ga)*gr);
+      tuft.rotation.z=(frand()-0.5)*0.35;
+      testGroup.add(tuft);
+    }
+
+    /* ---------- a rã ---------- */
+    var unitSphere=new THREE.SphereGeometry(1,20,14);
+    var paleMat=fmat(0xe8e4c8,0.62),sacMat=fmat(0xcfc9ae,0.55);
+    var irisMat=fmat(0xc9973a,0.35),pupilMat=fmat(0x141210,0.3);
+    var glintMat=new THREE.MeshBasicMaterial({color:0xffffff});
+    function makeFrog(def){
+      var s=def.s,seed=def.seed;
+      var rnd=mulberry(seed);
+      var skin=fmat(def.body,0.42),dark=fmat(def.dark,0.5);
+      var foldM=fmat(def.fold,0.5);
+      var g=new THREE.Group();
+      var bodyG=new THREE.Group();g.add(bodyG);
+      function ball(mat,x,y,z,sx,sy,sz,parent){
+        var m=new THREE.Mesh(unitSphere,mat);
+        m.position.set(x,y,z);m.scale.set(sx,sy,sz);
+        (parent||bodyG).add(m);return m;
+      }
+      /* corpo e cabeça fundidos, focinho arredondado */
+      ball(skin,0,0.26,-0.05,0.40,0.27,0.52);
+      ball(skin,0,0.30,0.38,0.35,0.24,0.34);
+      ball(skin,0,0.25,0.62,0.26,0.17,0.22);
+      ball(paleMat,0,0.15,0.16,0.32,0.18,0.48);   /* barriga */
+      ball(paleMat,0,0.17,0.52,0.24,0.13,0.24);   /* garganta */
+      /* pregas dorsolaterais bronzeadas */
+      [-1,1].forEach(function(side){
+        var f=ball(foldM,side*0.27,0.43,-0.02,0.055,0.050,0.46);
+        f.rotation.x=0.06;
+      });
+      if(def.stripe)ball(fmat(0xb9c98a,0.5),0,0.52,-0.04,0.035,0.020,0.44);
+      /* manchas escuras no dorso e na cabeça */
+      for(var i=0;i<16;i++){
+        var mx=(rnd()-0.5)*0.58,mz=-0.46+rnd()*0.85;
+        var q=1-Math.pow(mx/0.40,2)-Math.pow((mz+0.05)/0.52,2);
+        if(q<=0.05)continue;
+        var my=0.26+0.27*Math.sqrt(q)-0.012;
+        ball(dark,mx,my,mz,0.045+rnd()*0.055,0.018,0.06+rnd()*0.07);
+      }
+      /* olhos salientes, íris dourada, pupila horizontal */
+      var eyes=[];
+      [-1,1].forEach(function(side){
+        ball(skin,side*0.18,0.49,0.40,0.125,0.115,0.125);
+        var iris=ball(irisMat,side*0.195,0.525,0.435,0.095,0.095,0.095);
+        var pupil=ball(pupilMat,side*0.195,0.54,0.51,0.072,0.030,0.032);
+        ball(glintMat,side*0.16,0.575,0.50,0.022,0.022,0.022);
+        eyes.push({iris:iris,pupil:pupil});
+        /* tímpano redondo atrás e abaixo do olho */
+        var tym=new THREE.Mesh(new THREE.CircleGeometry(0.105,20),
+          fmat(def.dark,0.55));
+        tym.position.set(side*0.338,0.35,0.27);
+        tym.rotation.y=side*Math.PI/2;tym.rotation.x=0.1;
+        bodyG.add(tym);
+        var tymRing=new THREE.Mesh(
+          new THREE.TorusGeometry(0.105,0.014,6,22),foldM);
+        tymRing.position.copy(tym.position);
+        tymRing.rotation.y=side*Math.PI/2;
+        bodyG.add(tymRing);
+      });
+      /* boca e narinas */
+      for(var mi=-2;mi<=2;mi++){
+        var mx2=mi*0.10;
+        ball(dark,mx2,0.235,0.735-Math.abs(mi)*0.045,
+          0.052,0.011,0.020);
+      }
+      [-1,1].forEach(function(side){
+        ball(dark,side*0.07,0.365,0.74,0.018,0.014,0.018);
+      });
+      /* sacos vocais do macho, enchem ao coaxar */
+      var sacs=[];
+      if(def.male)[-1,1].forEach(function(side){
+        var sac=ball(sacMat,side*0.27,0.20,0.47,0.02,0.02,0.02);
+        sacs.push(sac);
+      });
+      /* patas da frente finas, dedos abertos no chão */
+      [-1,1].forEach(function(side){
+        var upper=new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.062,0.20,3,8),skin);
+        upper.position.set(side*0.31,0.20,0.36);
+        upper.rotation.x=0.30;upper.rotation.z=side*0.18;
+        g.add(upper);
+        var fore=new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.047,0.18,3,8),skin);
+        fore.position.set(side*0.345,0.10,0.45);
+        fore.rotation.x=-0.25;
+        g.add(fore);
+        ball(skin,side*0.35,0.035,0.54,0.10,0.030,0.13,g);
+        for(var ti=0;ti<4;ti++){
+          var toe=new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.017,0.10,2,6),skin);
+          var spread=(ti-1.5)*0.38;
+          toe.position.set(side*0.35+Math.sin(spread)*0.10,0.030,
+            0.64+Math.cos(spread)*0.05);
+          toe.rotation.x=Math.PI/2;toe.rotation.z=spread;
+          g.add(toe);
+        }
+      });
+      /* patas traseiras compridas dobradas: coxa grossa ao
+         lado do corpo, canela dobrada para trás, pé comprido
+         palmado para a frente. Grupo com pivô na anca para
+         esticar no salto. */
+      var hinds=[];
+      [-1,1].forEach(function(side){
+        var hip=new THREE.Group();
+        hip.position.set(side*0.32,0.24,-0.40);
+        g.add(hip);
+        ball(skin,side*0.11,-0.02,0.34,0.165,0.175,0.43,hip);
+        ball(dark,side*0.16,0.10,0.30,0.09,0.05,0.16,hip);
+        ball(dark,side*0.17,0.08,0.58,0.07,0.04,0.11,hip);
+        var shin=new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.062,0.52,3,8),skin);
+        shin.position.set(side*0.17,-0.11,0.38);
+        shin.rotation.x=Math.PI/2-0.08;
+        hip.add(shin);
+        ball(skin,side*0.15,-0.195,0.72,0.095,0.030,0.30,hip);
+        /* membrana e dedos compridos do pé palmado */
+        var web=new THREE.Mesh(
+          new THREE.CircleGeometry(0.24,14,-0.7,1.4),
+          fmat(def.dark,0.55));
+        web.rotation.x=-Math.PI/2;web.rotation.z=Math.PI/2;
+        web.position.set(side*0.15,-0.205,0.98);
+        hip.add(web);
+        for(var ti=0;ti<5;ti++){
+          var spread=(ti-2)*0.30;
+          var toe=new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.016,0.20,2,6),skin);
+          toe.position.set(side*0.15+Math.sin(spread)*0.16,-0.20,
+            1.02+Math.cos(spread)*0.08);
+          toe.rotation.x=Math.PI/2;toe.rotation.z=spread;
+          hip.add(toe);
+        }
+        hinds.push(hip);
+      });
+      g.scale.set(s,s,s);
+      testGroup.add(g);
+      /* sombra de contacto que a segue */
+      var blob=new THREE.Mesh(new THREE.CircleGeometry(0.62,20),
+        shadowMat.clone());
+      blob.rotation.x=-Math.PI/2;blob.renderOrder=2;
+      blob.scale.set(s,s*1.25,1);
+      testGroup.add(blob);
+      return {g:g,bodyG:bodyG,hinds:hinds,sacs:sacs,eyes:eyes,
+        blob:blob,s:s,male:!!def.male};
+    }
+
+    var FROG_DEFS=[
+      {a:-1.95,s:0.60,male:false,body:0x6f8f3a,dark:0x44551f,
+       fold:0xa8894a,stripe:true,seed:11},
+      {a:-1.35,s:0.52,male:true,body:0x4f9e3f,dark:0x2e5c26,
+       fold:0xb08d4f,stripe:false,seed:23},
+      {a:-0.75,s:0.50,male:true,body:0x5da244,dark:0x355e28,
+       fold:0xa8894a,stripe:true,seed:37},
+      {a:-0.15,s:0.44,male:false,body:0x7a9440,dark:0x4a5a24,
+       fold:0x9c7f45,stripe:false,seed:41},
+      {a:0.85,s:0.34,male:false,body:0x63b04a,dark:0x38662c,
+       fold:0xb08d4f,stripe:true,seed:53},
+      {a:1.75,s:0.28,male:false,body:0x74a83e,dark:0x425c22,
+       fold:0xa8894a,stripe:false,seed:67}
+    ];
+    var frogs=FROG_DEFS.map(function(def,i){
+      var f=makeFrog(def);
+      f.a=def.a;f.r=6.55;f.homeA=def.a;f.homeR=6.55;
+      f.state='margin';f.t=0;f.dur=1;f.delay=-1;
+      f.fromA=def.a;f.fromR=6.55;f.toA=def.a;f.toR=6.55;
+      f.arc=0;f.phase=frand()*6.28;
+      f.hopT=6+frand()*14+i*2.5;
+      f.croakT=def.male?(2.5+i*3.2):1e9;f.croakPhase=-1;
+      f.blinkT=2+frand()*5;f.swimT=0;f.calmT=0;f.rippleT=frand()*3;
+      f.heading=Math.atan2(-Math.cos(def.a),-Math.sin(def.a));
+      return f;
+    });
+
+    /* ondas e salpicos */
+    var ripples=[];
+    for(var rpi=0;rpi<26;rpi++){
+      var rm=new THREE.Mesh(new THREE.RingGeometry(0.90,1.0,36),
+        new THREE.MeshBasicMaterial({color:0xdff2f5,transparent:true,
+          opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+      rm.rotation.x=-Math.PI/2;rm.position.y=waterY+0.03;
+      rm.renderOrder=5;rm.visible=false;testGroup.add(rm);
+      ripples.push({m:rm,age:0,life:1,maxR:1,on:false});
+    }
+    function spawnRipple(x,z,maxR,life){
+      for(var i=0;i<ripples.length;i++){
+        var r=ripples[i];if(r.on)continue;
+        r.on=true;r.age=0;r.life=life;r.maxR=maxR;
+        r.m.position.x=x;r.m.position.z=z;r.m.visible=true;
+        return;
+      }
+    }
+    var drops=[];
+    var dropMat=new THREE.MeshBasicMaterial({color:0xcfeaf2,
+      transparent:true,opacity:0.9});
+    for(var dpi=0;dpi<70;dpi++){
+      var dm=new THREE.Mesh(unitSphere,dropMat);
+      dm.scale.set(0.035,0.05,0.035);dm.visible=false;
+      testGroup.add(dm);
+      drops.push({m:dm,vx:0,vy:0,vz:0,age:0,on:false});
+    }
+    function splash(x,z,big){
+      spawnRipple(x,z,big?1.9:1.2,big?1.6:1.1);
+      spawnRipple(x,z,big?1.1:0.7,big?1.1:0.8);
+      var n=big?16:9,spawned=0;
+      for(var i=0;i<drops.length&&spawned<n;i++){
+        var d=drops[i];if(d.on)continue;
+        d.on=true;d.age=0;spawned++;
+        var a=frand()*6.28,sp=0.4+frand()*(big?1.3:0.8);
+        d.m.position.set(x,waterY+0.05,z);
+        d.vx=Math.cos(a)*sp;d.vz=Math.sin(a)*sp;
+        d.vy=1.6+frand()*(big?2.0:1.2);
+        d.m.visible=true;
+      }
+      if(window.__frogVoice)window.__frogVoice.splash(x,z,big);
+    }
+
+    function frogXZ(f){
+      return {x:cx+Math.cos(f.a)*f.r,z:cz+Math.sin(f.a)*f.r};
+    }
+    function startJump(f,toA,toR,dur,arc,next){
+      f.fromA=f.a;f.fromR=f.r;f.toA=toA;f.toR=toR;
+      f.dur=dur;f.arc=arc;f.t=0;f.state=next;f.croakPhase=-1;
+    }
+    function scatter(){
+      var sorted=frogs.filter(function(f){
+        return f.state==='margin'||f.state==='hop';
+      }).sort(function(p,q){
+        var pp=frogXZ(p),qq=frogXZ(q);
+        return Math.hypot(pp.x-camera.position.x,pp.z-camera.position.z)-
+               Math.hypot(qq.x-camera.position.x,qq.z-camera.position.z);
+      });
+      sorted.forEach(function(f,i){
+        f.delay=0.05+i*(0.16+frand()*0.22);
+      });
+    }
+    FROG_SCATTER=scatter;
+    function angLerp(a,b,k){
+      var d=(b-a)%(Math.PI*2);
+      if(d>Math.PI)d-=Math.PI*2;
+      if(d<-Math.PI)d+=Math.PI*2;
+      return a+d*k;
+    }
+    var calmGlobal=0,lastScatter=-99;
+    FROG_UPDATE=function(dt,t){
+      var camDistC=Math.hypot(camera.position.x-cx,
+        camera.position.z-cz);
+      /* aproximação a sério: câmara focada no charco e
+         aproximada com a roda do rato para lá do enquadramento
+         inicial (orbit.r < 9,2), ou mesmo em cima do charco */
+      var close=(typeof orbit!=='undefined'&&orbit.r<9.2&&
+        camDistC<17)||camDistC<6.5;
+      if(close&&t-lastScatter>2.5){lastScatter=t;scatter();}
+      var calm=(typeof orbit==='undefined'||orbit.r>12.5)&&
+        camDistC>15;
+      calmGlobal=calm?calmGlobal+dt:0;
+
+      frogs.forEach(function(f){
+        /* piscar e respirar */
+        f.blinkT-=dt;
+        var blink=f.blinkT<0.12&&f.blinkT>0?0.15:1;
+        if(f.blinkT<=0)f.blinkT=2.5+frand()*5;
+        f.eyes.forEach(function(e){
+          e.iris.scale.y=0.095*blink;e.pupil.scale.y=0.030*blink;
+        });
+        var breath=1+Math.sin(t*2.3+f.phase)*0.028;
+        f.bodyG.scale.set(1,breath,1);
+
+        if(f.delay>=0){
+          f.delay-=dt;
+          if(f.delay<0&&(f.state==='margin'||f.state==='hop')){
+            startJump(f,f.a+(frand()-0.5)*0.35,
+              2.3+frand()*1.6,0.78,1.05+f.s*0.5,'jumpIn');
+          }
+        }
+        var y=mudY,pitch=0,legX=0;
+        if(f.state==='margin'){
+          f.hopT-=dt;
+          if(f.hopT<=0){
+            f.hopT=9+frand()*16;
+            var na=f.a+(frand()<0.5?-1:1)*(0.16+frand()*0.22);
+            startJump(f,na,6.30+frand()*0.5,0.55,0.38,'hop');
+          }
+          /* coaxo dos machos, sacos vocais a encher */
+          if(f.male){
+            if(f.croakPhase>=0){
+              f.croakPhase+=dt;
+              var cp=f.croakPhase/1.15;
+              if(cp>=1){f.croakPhase=-1;f.croakT=6+frand()*9;}
+              else{
+                var env=Math.sin(cp*Math.PI);
+                var pulse=0.55+0.45*Math.sin(cp*Math.PI*7);
+                var sc=0.02+env*pulse*0.15;
+                f.sacs.forEach(function(sac){
+                  sac.scale.set(sc,sc*0.88,sc*1.12);
+                });
+              }
+            }else{
+              f.croakT-=dt;
+              f.sacs.forEach(function(sac){
+                sac.scale.set(0.02,0.02,0.02);
+              });
+              if(f.croakT<=0){
+                f.croakPhase=0;
+                var p=frogXZ(f);
+                if(window.__frogVoice)
+                  window.__frogVoice.croak(p.x,p.z);
+                /* o outro macho responde, como no charco */
+                frogs.forEach(function(o){
+                  if(o!==f&&o.male&&o.state==='margin'&&
+                     o.croakPhase<0&&frand()<0.65)
+                    o.croakT=Math.min(o.croakT,0.7+frand()*0.9);
+                });
+              }
+            }
+          }
+          var faceC=Math.atan2(-Math.cos(f.a),-Math.sin(f.a));
+          f.heading=angLerp(f.heading,faceC,Math.min(1,dt*3));
+        }else if(f.state==='hop'||f.state==='jumpIn'||
+                 f.state==='jumpOut'){
+          f.t+=dt;
+          var k=Math.min(1,f.t/f.dur);
+          var ease=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+          f.a=f.fromA+(f.toA-f.fromA)*ease;
+          f.r=f.fromR+(f.toR-f.fromR)*ease;
+          var baseFrom=f.state==='jumpOut'?waterY-0.38*f.s:mudY;
+          var baseTo=f.state==='jumpIn'?waterY-0.38*f.s:mudY;
+          y=baseFrom+(baseTo-baseFrom)*ease+
+            Math.sin(k*Math.PI)*f.arc;
+          pitch=Math.sin(k*Math.PI*2-0.6)*-0.42;
+          legX=-Math.sin(Math.min(1,k*1.15)*Math.PI)*1.85;
+          var dirA=Math.atan2(
+            Math.sin(f.toA)*f.toR-Math.sin(f.fromA)*f.fromR,
+            Math.cos(f.toA)*f.toR-Math.cos(f.fromA)*f.fromR);
+          var moveHeading=Math.atan2(Math.cos(dirA),Math.sin(dirA));
+          f.heading=angLerp(f.heading,moveHeading,
+            Math.min(1,dt*10));
+          if(k>=1){
+            var p2=frogXZ(f);
+            if(f.state==='jumpIn'){
+              f.state='swim';f.swimT=0;f.calmT=0;
+              splash(p2.x,p2.z,true);
+            }else if(f.state==='jumpOut'){
+              f.state='margin';f.hopT=8+frand()*12;
+              if(f.male)f.croakT=2+frand()*4;
+            }else{
+              f.state='margin';f.homeA=f.a;f.homeR=f.r;
+            }
+            y=f.state==='swim'?waterY-0.38*f.s:mudY;
+            pitch=0;legX=f.state==='swim'?-0.7:0;
+          }
+        }else if(f.state==='swim'){
+          f.swimT+=dt;
+          f.a+=Math.sin(t*0.23+f.phase)*dt*0.05;
+          f.r+=Math.sin(t*0.31+f.phase*2)*dt*0.10;
+          f.r=Math.max(1.6,Math.min(4.6,f.r));
+          y=waterY-0.38*f.s+Math.sin(t*1.7+f.phase)*0.018;
+          pitch=-0.07;legX=-0.7;
+          var faceOut=Math.atan2(Math.cos(f.a),Math.sin(f.a));
+          f.heading=angLerp(f.heading,faceOut+Math.PI,
+            Math.min(1,dt*1.5));
+          f.rippleT-=dt;
+          if(f.rippleT<=0){
+            f.rippleT=2.2+frand()*2.6;
+            var p3=frogXZ(f);
+            spawnRipple(p3.x,p3.z,0.85,1.5);
+          }
+          if((calmGlobal>3.2&&f.swimT>4)||f.swimT>34){
+            var p4=frogXZ(f);
+            splash(p4.x,p4.z,false);
+            startJump(f,f.homeA,f.homeR,0.72,0.85,'jumpOut');
+          }
+        }
+        var pos=frogXZ(f);
+        f.g.position.set(pos.x,y,pos.z);
+        f.g.rotation.y=f.heading;
+        f.g.rotation.x=pitch;
+        f.hinds.forEach(function(hip){hip.rotation.x=legX;});
+        /* sombra no chão/água por baixo dela */
+        var groundY=f.r<6.28?waterY+0.015:mudY+0.012;
+        f.blob.position.set(pos.x,groundY,pos.z);
+        var hgt=Math.max(0,y-groundY);
+        var bsc=f.s*(1-Math.min(0.45,hgt*0.28));
+        f.blob.scale.set(bsc,bsc*1.25,1);
+        f.blob.material.opacity=0.30-Math.min(0.17,hgt*0.13);
+      });
+
+      ripples.forEach(function(r){
+        if(!r.on)return;
+        r.age+=dt;
+        var k=r.age/r.life;
+        if(k>=1){r.on=false;r.m.visible=false;return;}
+        var rad=0.25+r.maxR*(1-Math.pow(1-k,2));
+        r.m.scale.set(rad,rad,1);
+        r.m.material.opacity=0.55*(1-k);
+      });
+      drops.forEach(function(d){
+        if(!d.on)return;
+        d.age+=dt;
+        d.vy-=7.5*dt;
+        d.m.position.x+=d.vx*dt;
+        d.m.position.y+=d.vy*dt;
+        d.m.position.z+=d.vz*dt;
+        if(d.m.position.y<waterY||d.age>0.9){
+          d.on=false;d.m.visible=false;
+        }
+      });
+    };
+  })();
+
+  /* ----- as 3 armas, só espécimes -----
+     Sobreposta e semiautomática calibre 12 e carabina de
+     repetição com mira, em suportes a nordeste do campo,
+     ampliadas x2,3, cartuchos etiquetados na mesa ao lado e
+     ciclo de abertura/recarga/ferrolho a repetir. Botões
+     ARMA ▶ / 1ª PESSOA / APONTAR / RECARREGAR mostram cada
+     uma nas mãos, em repouso e apontada, sem tapar a vista.
+     Fora do mapa, sem caça nem tiro nesta fase. */
+  (function buildWeaponSpecimens(){
+    function canvasTex(draw){
+      var tc=document.createElement('canvas');
+      tc.width=256;tc.height=256;
+      draw(tc.getContext('2d'));
+      var tex=new THREE.CanvasTexture(tc);
+      tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+      if('colorSpace' in tex)tex.colorSpace=THREE.SRGBColorSpace;
+      return tex;
+    }
+    function woodTex(base,streak,light){
+      return canvasTex(function(g){
+        g.fillStyle=base;g.fillRect(0,0,256,256);
+        for(var i=0;i<90;i++){
+          g.strokeStyle=i%3?streak:light;
+          g.globalAlpha=0.16+Math.random()*0.30;
+          g.lineWidth=0.8+Math.random()*2.6;
+          var y=Math.random()*256;
+          g.beginPath();g.moveTo(0,y);
+          for(var x=0;x<=256;x+=32)
+            g.lineTo(x,y+Math.sin(x*0.05+i)*3+(Math.random()-0.5)*3);
+          g.stroke();
+        }
+        g.globalAlpha=1;
+      });
+    }
+    var checkerTex=canvasTex(function(g){
+      g.fillStyle='#5d3d22';g.fillRect(0,0,256,256);
+      g.strokeStyle='rgba(30,18,8,.85)';g.lineWidth=3;
+      for(var i=-256;i<512;i+=18){
+        g.beginPath();g.moveTo(i,0);g.lineTo(i+256,256);g.stroke();
+        g.beginPath();g.moveTo(i+256,0);g.lineTo(i,256);g.stroke();
+      }
+    });
+    checkerTex.repeat.set(2,2);
+    var engraveTex=canvasTex(function(g){
+      g.fillStyle='#b9bcc0';g.fillRect(0,0,256,256);
+      g.strokeStyle='rgba(70,74,80,.75)';g.lineWidth=2;
+      for(var i=0;i<26;i++){
+        g.beginPath();
+        g.arc(Math.random()*256,Math.random()*256,
+          12+Math.random()*42,Math.random()*3,Math.random()*3+2.4);
+        g.stroke();
+      }
+      g.strokeStyle='rgba(216,178,90,.9)';g.lineWidth=3;
+      g.strokeRect(10,10,236,236);
+    });
+    function wmat(hex,rough,metal,map){
+      return new THREE.MeshStandardMaterial({color:hex,
+        roughness:rough,metalness:metal||0,map:map||null});
+    }
+    var walnut=wmat(0xffffff,0.52,0,woodTex('#7c4f2a','#4e2f16','#a9743f'));
+    var walnutDark=wmat(0xffffff,0.55,0,woodTex('#65401f','#3f2610','#8f6138'));
+    var walnutLight=wmat(0xffffff,0.50,0,woodTex('#8a5c30','#5d3a1a','#bd8a4e'));
+    var checker=wmat(0xffffff,0.72,0,checkerTex);
+    var blued=wmat(0x2e3438,0.36,0.78);
+    var bluedSoft=wmat(0x3a4147,0.44,0.70);
+    var steel=wmat(0x9aa0a6,0.30,0.85);
+    var silver=wmat(0xffffff,0.34,0.72,engraveTex);
+    var rubber=wmat(0x1e1c1a,0.92,0);
+    var brass=wmat(0xc9a24a,0.32,0.85);
+    var copper=wmat(0xb06a3a,0.34,0.85);
+    var ivory=wmat(0xf3ead2,0.45,0);
+    var glassMat=new THREE.MeshStandardMaterial({color:0x1d3d55,
+      roughness:0.08,metalness:0.35,emissive:0x0d2438,
+      emissiveIntensity:0.7});
+    var unitSphereW=new THREE.SphereGeometry(1,18,12);
+    function ballW(mat,x,y,z,sx,sy,sz,parent){
+      var m=new THREE.Mesh(unitSphereW,mat);
+      m.position.set(x,y,z);m.scale.set(sx,sy,sz);
+      parent.add(m);return m;
+    }
+    function boxW(mat,x,y,z,sx,sy,sz,parent,rx,ry,rz){
+      var m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
+      m.position.set(x,y,z);
+      m.rotation.set(rx||0,ry||0,rz||0);
+      parent.add(m);return m;
+    }
+    /* cilindro ao longo de z (cano), y ou x */
+    function cylW(mat,r1,r2,len,x,y,z,parent,axis){
+      var m=new THREE.Mesh(
+        new THREE.CylinderGeometry(r1,r2,len,20),mat);
+      m.position.set(x,y,z);
+      if(axis==='x')m.rotation.z=Math.PI/2;
+      else if(axis!=='y')m.rotation.x=Math.PI/2;
+      parent.add(m);return m;
+    }
+    function tubeW(mat,p1,p2,r,parent){
+      var curve=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(p1[0],p1[1],p1[2]),
+        new THREE.Vector3(p2[0],p2[1],p2[2])]);
+      var m=new THREE.Mesh(new THREE.TubeGeometry(curve,6,r,8),mat);
+      parent.add(m);return m;
+    }
+    /* perfil lateral (x=comprimento p/ a boca, y=altura)
+       extrudido com bisel: forma arredondada, sem arestas vivas.
+       No grupo da arma fica z=comprimento, x=espessura. */
+    function profileW(shape,depth,mat,parent){
+      var geo=new THREE.ExtrudeGeometry(shape,{
+        depth:depth,bevelEnabled:true,bevelThickness:0.006,
+        bevelSize:0.006,bevelSegments:2,steps:1});
+      geo.translate(0,0,-depth/2);
+      var m=new THREE.Mesh(geo,mat);
+      m.rotation.y=-Math.PI/2;
+      parent.add(m);return m;
+    }
+    function stockShape(kind){
+      var s=new THREE.Shape();
+      var gripY=kind==='sobreposta'?-0.112:-0.148;
+      s.moveTo(-0.41,0.02);
+      s.quadraticCurveTo(-0.30,0.040,-0.17,0.042);
+      s.quadraticCurveTo(-0.09,0.040,-0.055,0.018);
+      s.lineTo(0.07,0.026);
+      s.lineTo(0.07,-0.045);
+      s.quadraticCurveTo(0.0,-0.062,-0.045,-0.075);
+      if(kind==='sobreposta')
+        s.quadraticCurveTo(-0.085,-0.102,-0.13,gripY);
+      else s.quadraticCurveTo(-0.052,-0.12,-0.085,gripY);
+      s.quadraticCurveTo(-0.13,gripY-0.012,-0.165,gripY+0.012);
+      s.quadraticCurveTo(-0.28,-0.112,-0.40,-0.125);
+      s.quadraticCurveTo(-0.425,-0.05,-0.41,0.02);
+      return s;
+    }
+    function forendShape(len,topY,botY){
+      var s=new THREE.Shape();
+      s.moveTo(0.04,topY);
+      s.lineTo(len,topY-0.004);
+      s.quadraticCurveTo(len+0.035,(topY+botY)/2,len,botY+0.012);
+      s.quadraticCurveTo(0.12,botY-0.006,0.04,botY+0.01);
+      s.closePath();
+      return s;
+    }
+    function receiverShape(x0,x1,y0,y1){
+      var s=new THREE.Shape(),r=0.016;
+      s.moveTo(x0+r,y0);
+      s.lineTo(x1-r,y0);s.quadraticCurveTo(x1,y0,x1,y0+r);
+      s.lineTo(x1,y1-r);s.quadraticCurveTo(x1,y1,x1-r,y1);
+      s.lineTo(x0+r,y1);s.quadraticCurveTo(x0,y1,x0,y1-r);
+      s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0);
+      return s;
+    }
+    function makeShell(hullHex,brassH){
+      var g=new THREE.Group();
+      var hull=wmat(hullHex,0.5,0.05);
+      cylW(brass,0.0118,0.0118,brassH,0,0,brassH/2,g);
+      cylW(brass,0.0132,0.0132,0.004,0,0,0.002,g);
+      cylW(hull,0.0112,0.0112,0.052,0,0,brassH+0.026,g);
+      cylW(wmat(0x2e2a26,0.7,0),0.0104,0.0104,0.004,
+        0,0,brassH+0.054,g);
+      return g;
+    }
+    function makeCartridge(){
+      var g=new THREE.Group();
+      cylW(brass,0.0098,0.0112,0.050,0,0,0.025,g);
+      cylW(brass,0.0132,0.0132,0.004,0,0,0.002,g);
+      cylW(brass,0.0062,0.0098,0.012,0,0,0.056,g);
+      cylW(copper,0.0018,0.0060,0.030,0,0,0.077,g);
+      ballW(copper,0,0,0.090,0.0022,0.0022,0.005,g);
+      return g;
+    }
+    function triggerGroup(g,mat){
+      var curve=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0,-0.048,0.035),
+        new THREE.Vector3(0,-0.088,0.018),
+        new THREE.Vector3(0,-0.092,-0.018),
+        new THREE.Vector3(0,-0.055,-0.045)]);
+      g.add(new THREE.Mesh(
+        new THREE.TubeGeometry(curve,14,0.0042,8),mat));
+      var trig=new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.0035,0.020,2,6),mat);
+      trig.position.set(0,-0.068,-0.006);trig.rotation.x=0.35;
+      g.add(trig);
+    }
+    function checkerPanels(g,z,y,w,h,tilt){
+      [-1,1].forEach(function(side){
+        var p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),checker);
+        p.position.set(side*0.0245,y,z);
+        p.rotation.y=side*Math.PI/2;
+        p.rotation.x=tilt||0;
+        g.add(p);
+      });
+    }
+
+    /* ---------- construir uma arma (metros, boca +z) ---------- */
+    function buildWeapon(kind){
+      var g=new THREE.Group();
+      var parts={};
+      var wood=kind==='sobreposta'?walnutLight:
+        (kind==='semiauto'?walnut:walnutDark);
+      profileW(stockShape(kind),0.034,wood,g);
+      ballW(rubber,0,-0.052,-0.420,0.027,0.082,0.013,g);
+      ballW(wood,0.024,-0.008,-0.27,0.012,0.046,0.115,g);
+      checkerPanels(g,-0.115,-0.098,0.085,0.065,-0.45);
+      triggerGroup(g,blued);
+      /* fita metálica da culatra ao punho + segurança */
+      boxW(blued,0,0.038,-0.055,0.016,0.006,0.10,g,0.10,0,0);
+      boxW(steel,0,0.045,-0.075,0.012,0.008,0.026,g,0.10,0,0);
+      /* argolas da bandoleira */
+      [[0,-0.135,-0.30],[0,-0.062,0.30]].forEach(function(p){
+        var ring=new THREE.Mesh(
+          new THREE.TorusGeometry(0.014,0.0032,6,16),steel);
+        ring.position.set(p[0],p[1],p[2]);
+        g.add(ring);
+      });
+
+      if(kind==='sobreposta'){
+        profileW(receiverShape(-0.035,0.095,-0.052,0.048),
+          0.040,silver,g);
+        var lever=new THREE.Group();
+        lever.position.set(0,0.052,-0.018);g.add(lever);
+        boxW(blued,0,0.004,-0.016,0.014,0.007,0.040,lever);
+        ballW(blued,0,0.006,-0.038,0.011,0.006,0.012,lever);
+        parts.lever=lever;
+        var bp=new THREE.Group();
+        bp.position.set(0,-0.015,0.02);g.add(bp);
+        parts.barrelPivot=bp;
+        [0.0165,-0.0165].forEach(function(by){
+          cylW(blued,0.0135,0.0165,0.70,0,by,0.35,bp);
+          cylW(bluedSoft,0.019,0.019,0.10,0,by,0.05,bp);
+          cylW(rubber,0.0105,0.0105,0.004,0,by,0.702,bp);
+        });
+        boxW(bluedSoft,0,0.039,0.37,0.013,0.006,0.66,bp);
+        for(var vi=0;vi<7;vi++)
+          boxW(bluedSoft,0,0.033,0.10+vi*0.09,0.010,0.008,0.012,bp);
+        ballW(ivory,0,0.047,0.695,0.0045,0.0045,0.0045,bp);
+        ballW(steel,0,0.045,0.38,0.0032,0.0032,0.0032,bp);
+        profileW(forendShape(0.30,-0.028,-0.082),0.040,wood,bp);
+        checkerPanels(bp,0.19,-0.058,0.16,0.040,0);
+        parts.ejectShells=[];parts.loadShells=[];
+        [0.0165,-0.0165].forEach(function(by,i){
+          var es=makeShell(i?0xa83226:0x2e6b34,0.016);
+          es.position.set(0,by,-0.012);es.visible=false;bp.add(es);
+          parts.ejectShells.push({m:es,y:by});
+          var ls=makeShell(i?0xa83226:0x2e6b34,0.016);
+          ls.position.set(0,by,-0.012);ls.visible=false;bp.add(ls);
+          parts.loadShells.push({m:ls,y:by});
+        });
+        parts.foreGrip=new THREE.Vector3(0,-0.075,0.21);
+      }else if(kind==='semiauto'){
+        profileW(receiverShape(-0.055,0.115,-0.055,0.052),
+          0.042,bluedSoft,g);
+        boxW(rubber,-0.0245,0.018,0.030,0.004,0.032,0.095,g);
+        var charge=new THREE.Group();g.add(charge);
+        parts.charge=charge;
+        boxW(steel,-0.025,0.018,0.030,0.006,0.028,0.085,charge);
+        tubeW(blued,[-0.028,0.012,0.055],[-0.052,0.006,0.062],
+          0.006,charge);
+        ballW(blued,-0.056,0.005,0.064,0.011,0.011,0.014,charge);
+        cylW(blued,0.0125,0.0148,0.64,0,0.022,0.42,g);
+        boxW(bluedSoft,0,0.042,0.43,0.012,0.005,0.58,g);
+        for(var vj=0;vj<6;vj++)
+          boxW(bluedSoft,0,0.037,0.18+vj*0.09,0.009,0.007,0.011,g);
+        ballW(ivory,0,0.050,0.725,0.0045,0.0045,0.0045,g);
+        cylW(bluedSoft,0.013,0.013,0.50,0,-0.020,0.36,g);
+        cylW(steel,0.015,0.015,0.022,0,-0.020,0.615,g);
+        profileW(forendShape(0.34,0.002,-0.052),0.046,wood,g);
+        checkerPanels(g,0.22,-0.028,0.18,0.042,0);
+        var es2=makeShell(0x24507e,0.020);
+        es2.visible=false;g.add(es2);parts.ejectShell=es2;
+        var ls2=makeShell(0x24507e,0.020);
+        ls2.visible=false;g.add(ls2);parts.loadShell=ls2;
+        parts.foreGrip=new THREE.Vector3(0,-0.052,0.24);
+      }else{ /* carabina */
+        profileW(receiverShape(-0.065,0.10,-0.050,0.048),
+          0.040,blued,g);
+        profileW(forendShape(0.36,0.004,-0.050),0.042,wood,g);
+        checkerPanels(g,0.22,-0.026,0.17,0.040,0);
+        cylW(blued,0.011,0.0155,0.56,0,0.018,0.38,g);
+        cylW(steel,0.012,0.012,0.010,0,0.018,0.662,g);
+        boxW(blued,0,-0.058,0.0,0.034,0.014,0.11,g);
+        /* mira telescópica */
+        var scope=new THREE.Group();g.add(scope);
+        cylW(blued,0.016,0.016,0.30,0,0.115,0.02,scope);
+        cylW(blued,0.026,0.017,0.075,0,0.115,0.185,scope);
+        cylW(blued,0.021,0.016,0.065,0,0.115,-0.145,scope);
+        var lensF=new THREE.Mesh(new THREE.CircleGeometry(0.023,24),
+          glassMat);
+        lensF.position.set(0,0.115,0.224);scope.add(lensF);
+        var lensR=new THREE.Mesh(new THREE.CircleGeometry(0.018,24),
+          glassMat);
+        lensR.position.set(0,0.115,-0.179);
+        lensR.rotation.y=Math.PI;scope.add(lensR);
+        cylW(bluedSoft,0.018,0.018,0.030,0,0.145,0.03,scope,'y');
+        cylW(bluedSoft,0.016,0.016,0.026,-0.028,0.115,0.03,scope,'x');
+        [-0.065,0.095].forEach(function(rz){
+          var ring=new THREE.Mesh(
+            new THREE.TorusGeometry(0.019,0.005,8,22),bluedSoft);
+          ring.position.set(0,0.115,rz);scope.add(ring);
+          boxW(bluedSoft,0,0.075,rz,0.020,0.055,0.018,scope);
+        });
+        /* ferrolho: corpo, braço e bola */
+        var bolt=new THREE.Group();
+        bolt.position.set(0,0.020,-0.02);g.add(bolt);
+        parts.bolt=bolt;parts.boltBaseZ=-0.02;
+        cylW(steel,0.013,0.013,0.115,0,0,0.01,bolt);
+        tubeW(steel,[-0.008,0,-0.028],[-0.048,-0.030,-0.040],
+          0.006,bolt);
+        ballW(steel,-0.056,-0.040,-0.044,0.0135,0.0135,0.0135,bolt);
+        var ec=makeCartridge();ec.visible=false;g.add(ec);
+        parts.ejectCase=ec;
+        var fc=makeCartridge();fc.visible=false;g.add(fc);
+        parts.freshCart=fc;
+        parts.foreGrip=new THREE.Vector3(0,-0.050,0.24);
+      }
+      return {g:g,kind:kind,parts:parts};
+    }
+
+    /* mecanismo: m=0 fechada/pronta, 0..1 ciclo de recarga */
+    function segW(a,b,x){
+      var k=clamp((x-a)/(b-a),0,1);
+      return k*k*(3-2*k);
+    }
+    function applyMechanism(w,m){
+      var p=w.parts;
+      if(w.kind==='sobreposta'){
+        var open=segW(0.08,0.32,m)*(1-segW(0.78,0.97,m));
+        p.barrelPivot.rotation.x=open*0.58;
+        p.lever.rotation.y=segW(0,0.12,m)*0.55*
+          (1-segW(0.85,1,m));
+        var ek=segW(0.34,0.52,m);
+        p.ejectShells.forEach(function(s,i){
+          s.m.visible=ek>0&&ek<1;
+          s.m.position.set((i?0.02:-0.02)*ek,
+            s.y+0.07*ek-0.13*ek*ek,-0.012-0.15*ek);
+          s.m.rotation.x=-1.3*ek;
+        });
+        var lk=segW(0.55,0.78,m);
+        p.loadShells.forEach(function(s){
+          s.m.visible=lk>0&&m<0.97;
+          s.m.position.set(0,s.y-0.10*(1-lk),
+            -0.012-0.11*(1-lk));
+          s.m.rotation.x=0;
+        });
+      }else if(w.kind==='semiauto'){
+        var back=segW(0.05,0.22,m)*(1-segW(0.72,0.92,m));
+        p.charge.position.z=-0.075*back;
+        var ek2=segW(0.20,0.45,m);
+        p.ejectShell.visible=ek2>0&&ek2<1;
+        p.ejectShell.position.set(-0.03-0.16*ek2,
+          0.018+0.10*ek2-0.16*ek2*ek2,0.03-0.05*ek2);
+        p.ejectShell.rotation.set(-0.6*ek2,0,1.2*ek2);
+        var lk2=segW(0.45,0.70,m);
+        p.loadShell.visible=lk2>0&&m<0.97;
+        p.loadShell.position.set(0,-0.16+0.105*lk2,0.02);
+        p.loadShell.rotation.x=-Math.PI/2+0.25*(1-lk2);
+      }else{
+        var lift=segW(0.04,0.18,m)*(1-segW(0.82,0.97,m));
+        var pull=segW(0.18,0.38,m)*(1-segW(0.58,0.80,m));
+        p.bolt.rotation.z=-1.05*lift;
+        p.bolt.position.z=p.boltBaseZ-0.095*pull;
+        var ek3=segW(0.36,0.58,m);
+        p.ejectCase.visible=ek3>0&&ek3<1;
+        p.ejectCase.position.set(-0.02-0.15*ek3,
+          0.03+0.11*ek3-0.17*ek3*ek3,-0.05-0.04*ek3);
+        p.ejectCase.rotation.set(-0.8*ek3,0,1.4*ek3);
+        p.freshCart.visible=pull>0.45&&m<0.82;
+        p.freshCart.position.set(0,0.012,-0.055+0.05*segW(0.58,0.80,m));
+        p.freshCart.rotation.x=0;
+      }
+    }
+
+    /* ---------- espécimes nos suportes + cartuchos ---------- */
+    var standWood=wmat(0x6b4a2e,0.85,0);
+    var standDark=wmat(0x4e3820,0.9,0);
+    var felt=wmat(0x2e4a34,0.95,0);
+    var AMMO={
+      sobreposta:[
+        {name:'Chumbo 9/10',sub:'tordo · leque denso, perto',
+         hull:0x2e6b34,brass:0.014,n:3},
+        {name:'Chumbo 7/8',sub:'coelho e perdiz · equilíbrio',
+         hull:0xa83226,brass:0.016,n:3}],
+      semiauto:[
+        {name:'Chumbo 6/7',sub:'torcaz · mais alcance',
+         hull:0x24507e,brass:0.020,n:3},
+        {name:'Aço 4/5',sub:'pato nos lagos · sem chumbo na água',
+         hull:0x2b2b2e,brass:0.024,n:3}],
+      carabina:[
+        {name:'Bala de carabina',sub:'javali, raposa e veado',
+         hull:0,n:4}]
+    };
+    var specimens=[];
+    WEAPON_SPECS.forEach(function(spec,wi){
+      var root=new THREE.Group();
+      root.position.set(spec.x,CENTER_H,spec.z);
+      testGroup.add(root);
+      var blob=new THREE.Mesh(new THREE.CircleGeometry(1,28),
+        shadowMat);
+      blob.rotation.x=-Math.PI/2;blob.scale.set(2.5,2.2,1);
+      blob.position.set(0.7,0.09,0);blob.renderOrder=1;
+      root.add(blob);
+      var ring=new THREE.Mesh(new THREE.RingGeometry(0.965,1.0,56),
+        ringMat);
+      ring.rotation.x=-Math.PI/2;ring.scale.set(2.9,2.3,1);
+      ring.position.set(0.7,0.10,0);
+      root.add(ring);
+      /* suporte de madeira */
+      boxW(standDark,0,0.05,0,0.95,0.10,3.1,root);
+      [[-0.95,0.98],[0.62,0.88]].forEach(function(sup){
+        [-1,1].forEach(function(side){
+          var leg=boxW(standWood,side*0.30,sup[1]/2,sup[0],
+            0.09,sup[1],0.09,root);
+          leg.rotation.z=side*0.30;
+        });
+        boxW(standWood,0,sup[1]-0.28,sup[0],0.78,0.07,0.07,root);
+        boxW(felt,0,sup[1],sup[0],0.30,0.06,0.20,root);
+      });
+      var w=buildWeapon(spec.arma);
+      w.g.scale.set(2.3,2.3,2.3);
+      w.g.rotation.y=Math.PI; /* boca para norte, perfil p/ nascente */
+      w.g.position.set(0,1.18,0);
+      root.add(w.g);
+      specimens.push({w:w,offset:wi*0.37});
+      var label=labelSprite(spec.name,spec.sub,0.46);
+      label.position.set(0.4,2.55,0);
+      root.add(label);
+      /* mesa de cartuchos a nascente, do lado da câmara */
+      var table=new THREE.Group();
+      table.position.set(1.95,0,0);root.add(table);
+      boxW(standWood,0,0.78,0,1.15,0.07,2.3,table);
+      [[-0.48,-1.02],[0.48,-1.02],[-0.48,1.02],[0.48,1.02]]
+        .forEach(function(p){
+          boxW(standDark,p[0],0.38,p[1],0.08,0.76,0.08,table);
+        });
+      AMMO[spec.arma].forEach(function(ammo,ai){
+        var az=AMMO[spec.arma].length>1?(ai?0.58:-0.58):0;
+        for(var si=0;si<ammo.n;si++){
+          var sh=ammo.hull?makeShell(ammo.hull,ammo.brass)
+            :makeCartridge();
+          sh.scale.set(2.3,2.3,2.3);
+          sh.rotation.x=-Math.PI/2;
+          sh.position.set((si-(ammo.n-1)/2)*0.30,0.82,az);
+          table.add(sh);
+        }
+        var alabel=labelSprite(ammo.name,ammo.sub,0.30);
+        alabel.position.set(0,1.62,az);
+        table.add(alabel);
+      });
+    });
+
+    /* ---------- primeira pessoa: mãos e antebraços ---------- */
+    var skin=wmat(0xc98e6a,0.65,0);
+    var sleeve=wmat(0x4a5d3a,0.9,0);
+    var cuff=wmat(0x39492c,0.9,0);
+    function fingerArc(r,tube,arc){
+      return new THREE.Mesh(
+        new THREE.TorusGeometry(r,tube,8,18,arc),skin);
+    }
+    function buildHands(w){
+      var g=new THREE.Group();
+      var fore=w.parts.foreGrip;
+      /* mão esquerda sob o fuste, dedos a abraçar */
+      var left=new THREE.Group();
+      left.position.copy(fore);g.add(left);
+      ballW(skin,0,-0.028,0,0.040,0.022,0.055,left);
+      for(var fi=0;fi<4;fi++){
+        var f=fingerArc(0.034,0.0095,Math.PI*0.95);
+        f.position.set(0,0.004,-0.030+fi*0.020);
+        f.rotation.z=Math.PI*0.98;
+        left.add(f);
+      }
+      var thumbL=fingerArc(0.030,0.009,Math.PI*0.7);
+      thumbL.position.set(0.006,0.010,0.045);
+      thumbL.rotation.z=-0.4;
+      left.add(thumbL);
+      tubeW(skin,[0.01,-0.04,-0.03],[0.10,-0.17,-0.24],0.030,g)
+        .position.add(fore);
+      tubeW(sleeve,[0.07,-0.135,-0.185],[0.16,-0.26,-0.40],
+        0.045,g).position.add(fore);
+      /* mão direita no punho, indicador junto ao gatilho */
+      var right=new THREE.Group();
+      right.position.set(0,-0.105,-0.105);
+      right.rotation.x=0.55;g.add(right);
+      ballW(skin,0.012,-0.01,0,0.038,0.052,0.040,right);
+      for(var fj=0;fj<4;fj++){
+        var f2=fingerArc(0.030,0.009,Math.PI*1.05);
+        f2.position.set(0,0.028-fj*0.021,0.004);
+        f2.rotation.x=Math.PI/2;
+        f2.rotation.z=0.5;
+        right.add(f2);
+      }
+      var index=new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.008,0.045,2,7),skin);
+      index.position.set(-0.018,0.055,0.045);
+      index.rotation.x=Math.PI/2-0.35;
+      right.add(index);
+      var thumbR=new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.009,0.050,2,7),skin);
+      thumbR.position.set(0.030,0.045,-0.01);
+      thumbR.rotation.z=0.7;thumbR.rotation.x=0.4;
+      right.add(thumbR);
+      tubeW(skin,[0.02,-0.13,-0.13],[0.13,-0.28,-0.34],0.031,g);
+      tubeW(sleeve,[0.09,-0.23,-0.27],[0.20,-0.38,-0.52],
+        0.047,g);
+      return {g:g,left:left,right:right};
+    }
+
+    var fpGroup=new THREE.Group();
+    fpGroup.visible=false;
+    scene.add(camera);
+    camera.add(fpGroup);
+    var fpMode=false,fpIndex=0,fpWeapon=null,fpHands=null;
+    var aimOn=false,aimK=0,reloadT=-1;
+    var fpLabel=document.getElementById('fpLabel');
+    var scopeOverlay=document.getElementById('scopeOverlay');
+    var scopeCross=document.getElementById('scopeCross');
+    function fpName(){
+      return WEAPON_SPECS[fpIndex].name;
+    }
+    function updateFpLabel(){
+      if(!fpLabel)return;
+      fpLabel.textContent=fpName()+' · '+
+        (reloadT>=0?'recarga':(aimOn?'apontada':'repouso'))+
+        ' · arrasta para olhar';
+    }
+    function setFPWeapon(i){
+      fpIndex=((i%WEAPON_SPECS.length)+WEAPON_SPECS.length)%
+        WEAPON_SPECS.length;
+      while(fpGroup.children.length)
+        fpGroup.remove(fpGroup.children[0]);
+      fpWeapon=buildWeapon(WEAPON_SPECS[fpIndex].arma);
+      fpGroup.add(fpWeapon.g);
+      fpHands=buildHands(fpWeapon);
+      fpGroup.add(fpHands.g);
+      reloadT=-1;
+      updateFpLabel();
+    }
+    setFPWeapon(0);
+    function enterFP(){
+      fpMode=true;fpGroup.visible=true;
+      document.body.classList.add('fpMode');
+      orbit.az=-Math.PI/2;orbit.el=0.30;
+      updateFpLabel();
+    }
+    function exitFP(){
+      fpMode=false;fpGroup.visible=false;aimOn=false;
+      document.body.classList.remove('fpMode');
+      if(scopeOverlay)scopeOverlay.style.display='none';
+      var aimBtn=document.getElementById('aimBtn');
+      if(aimBtn)aimBtn.classList.remove('on');
+      var fpBtn=document.getElementById('fpBtn');
+      if(fpBtn)fpBtn.classList.remove('on');
+    }
+    FP_API={
+      isFP:function(){return fpMode;},
+      exit:exitFP,
+      toggle:function(){
+        if(fpMode){exitFP();return false;}
+        enterFP();return true;
+      },
+      setWeapon:setFPWeapon,
+      aim:function(){
+        if(!fpMode)enterFP();
+        aimOn=!aimOn;updateFpLabel();return aimOn;
+      },
+      reload:function(){
+        if(!fpMode)enterFP();
+        if(reloadT<0){reloadT=0;updateFpLabel();}
+      },
+      applyCamera:function(){
+        if(!fpMode)return;
+        var spec=WEAPON_SPECS[fpIndex];
+        var px=spec.x+7.5,py=CENTER_H+1.72,pz=spec.z;
+        camera.position.set(px,py,pz);
+        var pitch=clamp(0.30-orbit.el,-0.45,0.45);
+        camera.lookAt(
+          px+Math.sin(orbit.az)*Math.cos(pitch),
+          py+Math.sin(pitch),
+          pz+Math.cos(orbit.az)*Math.cos(pitch));
+      }
+    };
+    var RELOAD_DUR={sobreposta:3.4,semiauto:3.0,carabina:4.4};
+    WEAPON_UPDATE=function(dt,t){
+      /* espécimes: ciclo repouso -> recarga -> repouso */
+      specimens.forEach(function(s){
+        var cyc=(t*0.115+s.offset)%1;
+        var m=cyc<0.38?0:Math.min(1,(cyc-0.38)/0.52);
+        applyMechanism(s.w,m);
+      });
+      if(!fpMode||!fpWeapon)return;
+      aimK+=((aimOn?1:0)-aimK)*Math.min(1,dt*7);
+      var kind=fpWeapon.kind;
+      var reloadK=0;
+      if(reloadT>=0){
+        reloadT+=dt/RELOAD_DUR[kind];
+        if(reloadT>=1){reloadT=-1;applyMechanism(fpWeapon,0);
+          updateFpLabel();}
+        else{
+          applyMechanism(fpWeapon,reloadT);
+          reloadK=Math.sin(reloadT*Math.PI);
+        }
+      }
+      /* repouso: baixa à direita, sem tapar a vista; apontada:
+         centrada e baixa, só fita/mira e boca no centro */
+      var rest={x:0.235,y:-0.255,z:-0.52,ry:Math.PI-0.20,rx:0.05};
+      var aimY=kind==='carabina'?-0.112:-0.058;
+      var aim={x:0,y:aimY,z:-0.58,ry:Math.PI,rx:0.012};
+      var k=aimK*(1-reloadK*0.85);
+      var swayA=0.0016+aimK*(kind==='carabina'?0.0055:0.0032);
+      var swayX=Math.sin(t*0.85)*swayA;
+      var swayY=Math.sin(t*1.25+0.7)*swayA*0.75;
+      fpGroup.position.set(
+        lerp(rest.x,aim.x,k)+swayX,
+        lerp(rest.y,aim.y,k)+swayY-reloadK*0.075,
+        lerp(rest.z,aim.z,k));
+      fpGroup.rotation.order='YXZ';
+      fpGroup.rotation.y=lerp(rest.ry,aim.ry,k)+
+        Math.sin(t*0.85)*swayA*0.35;
+      fpGroup.rotation.x=lerp(rest.rx,aim.rx,k)+
+        reloadK*(kind==='sobreposta'?0.30:0.16)+
+        Math.sin(t*1.25)*swayA*0.3;
+      fpGroup.rotation.z=reloadK*(kind==='semiauto'?-0.28:-0.10);
+      /* mão direita vai ao ferrolho na carabina durante a recarga */
+      if(fpHands&&kind==='carabina'){
+        var bk=reloadT>=0?segW(0.03,0.16,reloadT)*
+          (1-segW(0.84,0.98,reloadT)):0;
+        fpHands.right.position.set(
+          lerp(0,-0.055,bk),lerp(-0.105,-0.045,bk),
+          lerp(-0.105,-0.075,bk));
+      }
+      var showScope=kind==='carabina'&&aimK>0.72&&reloadT<0;
+      if(scopeOverlay)
+        scopeOverlay.style.display=showScope?'block':'none';
+      if(showScope&&scopeCross){
+        scopeCross.style.transform='translate(calc(-50% + '+
+          (swayX*2600).toFixed(1)+'px),calc(-50% + '+
+          (-swayY*2600).toFixed(1)+'px))';
+      }
+    };
+  })();
   var ring=new THREE.Mesh(new THREE.RingGeometry(79.6,80,110),
     new THREE.MeshBasicMaterial({color:0xb97f24,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2;ring.position.y=CENTER_H+0.09;
@@ -9797,17 +11140,35 @@ await yieldFrame('animais no mapa');
         b.t=rr(25,70);duckShoreAct(b);}
     }
   }
-  /* ----- som ambiente posicional: patos, torcazes e tordos -----
-     Vozes sintetizadas (sem ficheiros): grasnido da fêmea em
-     série descendente, grasnido rouco curto do macho, arrulho
-     grave do torcaz, «tchick» seco do tordo e estrondo de
-     asas a levantar. Posicional
-     a sério: volume e brilho caem com a distância, o balanço
-     segue a direção da ave em relação ao olhar e o som chega
-     com o atraso da velocidade do som. Espaçado: uma voz de
-     cada vez, de 7 em 18 s no máximo, só de aves perto. */
+  /* ----- sons reais no mapa vivo + ondas de direção -----
+     Gravações reais limpas (fundo por baixo do animal reduzido),
+     autorizadas pelo Cláudio em 2026-12-18 ("implementa no
+     jogo... os sons reais e as ondas no mapa"): torcaz 01A PD +
+     01B CC0 em variantes alternadas, pato-real 02A CC BY (o 02B
+     ficou fora, fundo urbano colado), tordo «tchick» 03C CC0
+     (os 03A/03B fracos ficaram fora; licença a reconfirmar na
+     página XC antes de lançamento comercial), pisco, asas e
+     ambientes CC0
+     do BigSoundBank. Créditos no ecrã inicial. Ficheiros em
+     assets/sons-data.js, carregados tardiamente só depois do
+     primeiro gesto do utilizador, descodificados um a um.
+     Posicional a sério: ganho, pan e passa-baixo por distância,
+     atraso da velocidade do som, distância máxima por evento
+     (torcaz 220 m, pata 260 m, grupo de patos 300 m, tordo
+     160 m, pisco 120 m, asas 90/140 m) com variação de habitat
+     para ouvir/não ouvir não virar régua. Ambiente de campo em
+     camada discreta separada; charco com rãs só junto aos lagos,
+     baixo. Ondas no mini-mapa (ideia do Cláudio): três arcos
+     largos à volta do ícone do jogador, no setor de onde vem o
+     som, com erro deliberado que cresce com a distância —
+     percebe-se "veio daquela banda", nunca a posição. Animais
+     continuam sem pontos no mini-mapa. */
   var AC=null,masterGain=null,noiseBuf=null,soundOn=true;
-  var nextAmbient=5,lastAmbient={pato:-99,torcaz:-99,tordo:-99};
+  var nextAmbient=5,
+      lastAmbient={pato:-99,torcaz:-99,tordo:-99,pisco:-99};
+  var SOUND_BUFFERS={},soundsRequested=false,ambienceNodes=null;
+  var activeEvents=[]; /* máximo 3 eventos reais simultâneos */
+  window.SOUND_WAVES=[]; /* ondas de direção, lidas pelo mini-mapa */
   function ensureAudio(){
     if(AC){if(AC.state==='suspended')AC.resume();return;}
     var Ctx=window.AudioContext||window.webkitAudioContext;
@@ -9823,6 +11184,7 @@ await yieldFrame('animais no mapa');
     var ch=noiseBuf.getChannelData(0);
     for(var i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
     if(AC.state==='suspended')AC.resume();
+    loadRealSounds();
   }
   window.addEventListener('pointerdown',ensureAudio);
   window.addEventListener('keydown',ensureAudio);
@@ -9834,184 +11196,284 @@ await yieldFrame('animais no mapa');
     if(masterGain)masterGain.gain.setTargetAtTime(
       soundOn?0.85:0,AC.currentTime,0.05);
   });
-  function spatialVoice(x,y,z,refDist,maxDist){
-    if(!AC||!soundOn)return null;
-    if(typeof player==='undefined'||typeof started==='undefined'
-      ||!started||(typeof testOpen!=='undefined'&&testOpen))
-      return null;
+  function loadRealSounds(){
+    if(soundsRequested||!AC)return;soundsRequested=true;
+    var s=document.createElement('script');
+    s.src='assets/sons-data.js';
+    s.onload=function(){
+      var data=window.SONS_REAIS||{};
+      var keys=Object.keys(data);
+      (function next(i){
+        if(i>=keys.length){window.SONS_REAIS=null;return;}
+        var k=keys[i];
+        try{
+          var bin=atob(data[k]);delete data[k];
+          var bytes=new Uint8Array(bin.length);
+          for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+          AC.decodeAudioData(bytes.buffer,function(buf){
+            SOUND_BUFFERS[k]=buf;
+            if(k==='campo'||k==='lago')startAmbience();
+            setTimeout(function(){next(i+1);},30);
+          },function(){setTimeout(function(){next(i+1);},30);});
+        }catch(e){setTimeout(function(){next(i+1);},30);}
+      })(0);
+    };
+    document.head.appendChild(s);
+  }
+  function startAmbience(){
+    if(!AC)return;
+    if(!SOUND_BUFFERS.campo&&!SOUND_BUFFERS.lago)return;
+    if(!ambienceNodes)ambienceNodes={};
+    [['campo',0.080],['lago',0]].forEach(function(pair){
+      if(!SOUND_BUFFERS[pair[0]]||ambienceNodes[pair[0]])return;
+      var src=AC.createBufferSource();
+      src.buffer=SOUND_BUFFERS[pair[0]];src.loop=true;
+      var g=AC.createGain();g.gain.value=pair[1];
+      src.connect(g);g.connect(masterGain);src.start();
+      ambienceNodes[pair[0]]=g;
+    });
+  }
+  var ambienceT=0;
+  function updateAmbience(dt,px,pz){
+    if(!ambienceNodes||!ambienceNodes.lago)return;
+    ambienceT-=dt;if(ambienceT>0)return;ambienceT=0.6;
+    var best=1e9;
+    LAKES.forEach(function(L){
+      var d=Math.max(0,Math.hypot(px-L.x,pz-L.z)-
+        Math.max(L.rx,L.rz));
+      if(d<best)best=d;
+    });
+    /* charco com rãs só junto aos lagos, baixo, como ao
+       fim do dia, sem tapar os patos */
+    var target=best<170?0.115*(1-best/170)+0.012:0;
+    ambienceNodes.lago.gain.setTargetAtTime(
+      target,AC.currentTime,1.2);
+  }
+  function habitatFactor(x,z){
+    var f=rr(0.90,1.05);
+    var dh=Math.abs(terrainHeight(x,z)-
+      terrainHeight(player.x,player.z));
+    if(dh>28)f*=0.86;else if(dh>16)f*=0.93;
+    for(var i=0;i<LAKES.length;i++){
+      var L=LAKES[i];
+      if(Math.hypot(x-L.x,z-L.z)<Math.max(L.rx,L.rz)*1.25){
+        f*=1.08;break; /* sobre água aberta o som corre mais */
+      }
+    }
+    return f;
+  }
+  function spawnWave(x,z,dist,maxDist){
+    var ratio=clamp(dist/maxDist,0,1);
+    var band=ratio<0.34?0:(ratio<0.68?1:2);
+    var sector=(band===0?50:(band===1?66:86))*Math.PI/180;
+    var errMax=(band===0?10:(band===1?19:31))*Math.PI/180;
+    var ang=Math.atan2(z-player.z,x-player.x)+
+      (rand()*2-1)*errMax;
+    var nowMs=performance.now();
+    window.SOUND_WAVES=window.SOUND_WAVES.filter(function(w){
+      return nowMs-w.t0<1250;});
+    if(window.SOUND_WAVES.length>=3)window.SOUND_WAVES.shift();
+    window.SOUND_WAVES.push(
+      {ang:ang,sector:sector,band:band,t0:nowMs});
+  }
+  /* evento real posicional; só soa (e só há onda) dentro da
+     distância máxima do evento e com lugar nos 3 simultâneos */
+  function realEvent(kind,x,y,z,opts){
+    opts=opts||{};
+    if(!AC||!soundOn||!started||testOpen)return false;
+    var buf=SOUND_BUFFERS[kind];
+    if(!buf)return false;
     var dx=x-player.x,dz=z-player.z,dy=y-player.y;
     var dist=Math.sqrt(dx*dx+dz*dz+dy*dy);
-    if(dist>maxDist)return null;
+    var maxDist=(opts.maxDist||150)*habitatFactor(x,z);
+    if(dist>maxDist)return false;
+    var nowS=AC.currentTime;
+    activeEvents=activeEvents.filter(function(e){
+      return e.until>nowS;});
+    if(activeEvents.length>=3&&!opts.alarm)return false;
+    var ref=opts.ref||16;
+    var gain=(opts.gain||0.9)*Math.pow(ref/(ref+dist),1.15);
+    if(gain<0.012)return false;
     var distH=Math.max(Math.hypot(dx,dz),0.001);
-    var pan=clamp((dx*Math.cos(player.yaw)
-      -dz*Math.sin(player.yaw))/distH,-1,1)*0.85;
-    var gain=Math.pow(refDist/(refDist+dist),1.2);
-    var g=AC.createGain();g.gain.value=gain;
+    var pan=clamp((dx*Math.cos(player.yaw)-
+      dz*Math.sin(player.yaw))/distH,-1,1)*0.85;
+    var g=AC.createGain();
     var lp=AC.createBiquadFilter();lp.type='lowpass';
-    lp.frequency.value=650+5800*Math.exp(-dist/55);
+    lp.frequency.value=650+5800*Math.exp(-dist/60);
     var out=lp;
     if(AC.createStereoPanner){
       var pn=AC.createStereoPanner();pn.pan.value=pan;
       lp.connect(pn);out=pn;
     }
     g.connect(lp);out.connect(masterGain);
-    return {input:g,t0:AC.currentTime+Math.min(dist/343,0.6),
-      dist:dist};
-  }
-  function quackNote(v,t0,female,vol,pitchMul){
-    var dur=female?0.17:0.13;
-    var osc=AC.createOscillator();osc.type='sawtooth';
-    var f0=(female?920:660)*pitchMul;
-    osc.frequency.setValueAtTime(f0,t0);
-    osc.frequency.exponentialRampToValueAtTime(f0*0.62,t0+dur);
-    var bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.1;
-    bp.frequency.setValueAtTime(female?1650:1200,t0);
-    bp.frequency.exponentialRampToValueAtTime(
-      female?950:800,t0+dur);
-    var g=AC.createGain();
-    g.gain.setValueAtTime(0,t0);
-    g.gain.linearRampToValueAtTime(vol,t0+0.018);
-    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
-    /* aspereza da garganta: tremulação rápida */
-    var am=AC.createOscillator();am.frequency.value=female?85:70;
-    var amG=AC.createGain();amG.gain.value=vol*0.35;
-    am.connect(amG);amG.connect(g.gain);
-    osc.connect(bp);bp.connect(g);g.connect(v.input);
-    var noise=AC.createBufferSource();noise.buffer=noiseBuf;
-    noise.loop=true;
-    var nbp=AC.createBiquadFilter();nbp.type='bandpass';
-    nbp.frequency.value=female?2100:1500;nbp.Q.value=0.8;
-    var ng=AC.createGain();
-    ng.gain.setValueAtTime(vol*0.30,t0);
-    ng.gain.exponentialRampToValueAtTime(0.001,t0+dur*0.8);
-    noise.connect(nbp);nbp.connect(ng);ng.connect(v.input);
-    osc.start(t0);osc.stop(t0+dur+0.05);
-    am.start(t0);am.stop(t0+dur+0.05);
-    noise.start(t0);noise.stop(t0+dur);
-  }
-  function duckCall(b,alarm,soft){
-    var v=spatialVoice(b.x,b.y+0.3,b.z,9,170);
-    if(!v)return;
-    var female=b.variant==='patoF';
-    var n=alarm?(female?5:3):(soft?(female?2:1):(female?4:2));
-    var vol=(alarm?0.55:(soft?0.30:0.42));
-    for(var i=0;i<n;i++){
-      quackNote(v,v.t0+i*(female?0.20:0.24),female,
-        vol*(1-i*0.13),1-i*0.045);
+    var t0=nowS+Math.min(dist/343,0.8);
+    var dur=Math.min(opts.dur||buf.duration,
+      buf.duration-(opts.offset||0));
+    var layers=opts.layers||1;
+    for(var li=0;li<layers;li++){
+      var src=AC.createBufferSource();src.buffer=buf;
+      src.playbackRate.value=(opts.rate||1)*rr(0.97,1.03);
+      var lg=AC.createGain();
+      var lv=gain*(li===0?1:0.55/Math.sqrt(li));
+      var lt=t0+li*0.19;
+      lg.gain.setValueAtTime(0,lt);
+      lg.gain.linearRampToValueAtTime(lv,lt+0.05);
+      lg.gain.setValueAtTime(lv,lt+Math.max(0.05,dur-0.45));
+      lg.gain.linearRampToValueAtTime(0.0001,lt+dur);
+      src.connect(lg);lg.connect(g);
+      src.start(lt,opts.offset||0,dur+0.1);
     }
+    activeEvents.push(
+      {until:t0+dur+layers*0.19,dist:dist,kind:kind});
+    spawnWave(x,z,dist,maxDist);
+    return true;
   }
-  function cooNote(v,t0,dur,vol,f0){
-    [1,2,3].forEach(function(harm){
-      var osc=AC.createOscillator();
-      osc.type=harm===1?'sine':'triangle';
-      osc.frequency.setValueAtTime(f0*harm*1.04,t0);
-      osc.frequency.exponentialRampToValueAtTime(
-        f0*harm*0.96,t0+dur);
-      var g=AC.createGain();
-      var hv=vol/(harm*harm*1.6);
-      g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(hv,t0+dur*0.35);
-      g.gain.setValueAtTime(hv,t0+dur*0.7);
-      g.gain.linearRampToValueAtTime(0,t0+dur);
-      osc.connect(g);g.connect(v.input);
-      osc.start(t0);osc.stop(t0+dur+0.05);
-    });
+  var torcazVariant=0;
+  function duckCall(b,alarm,soft,group){
+    var female=b.variant==='patoF';
+    /* gravação real de fêmea; o macho ouve-se mais curto,
+       rouco e discreto, como na natureza */
+    realEvent('pato',b.x,b.y+0.3,b.z,{
+      maxDist:group?300:(female?260:140),
+      ref:female?20:13,
+      gain:alarm?1.15:(soft?0.55:0.9),
+      dur:female?undefined:1.5,rate:female?1:0.93,
+      alarm:!!alarm});
   }
   function pigeonCoo(b){
-    var v=spatialVoice(b.x,b.y+0.3,b.z,14,240);
-    if(!v)return;
-    /* arrulho do torcaz: hu-huuu, hu-hu-hu */
-    var f0=rr(470,530),t=v.t0;
-    var notes=[[0.20,0.30],[0.42,0.36],[0.20,0.30],
-               [0.20,0.30],[0.34,0.34]];
-    notes.forEach(function(note,i){
-      cooNote(v,t,note[0],0.85,f0*(i===1?0.97:1));
-      t+=note[0]+(i===1?0.22:0.13);
-    });
+    torcazVariant=1-torcazVariant;
+    realEvent(torcazVariant?'torcazA':'torcazB',
+      b.x,b.y+0.3,b.z,{maxDist:220,ref:22,gain:0.95,dur:5.6});
   }
   function tordoAlarm(x,y,z,n,vol){
-    /* «tchick» seco do tordo: curto, agudo, repetido no susto */
-    var v=spatialVoice(x,y+0.2,z,8,110);
-    if(!v)return;
-    for(var i=0;i<n;i++){
-      var t0=v.t0+i*0.13;
-      var osc=AC.createOscillator();osc.type='square';
-      osc.frequency.setValueAtTime(5400,t0);
-      osc.frequency.exponentialRampToValueAtTime(3600,t0+0.035);
-      var bp=AC.createBiquadFilter();bp.type='bandpass';
-      bp.frequency.value=4600;bp.Q.value=2.2;
-      var g=AC.createGain();
-      g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(vol,t0+0.004);
-      g.gain.exponentialRampToValueAtTime(0.001,t0+0.045);
-      osc.connect(bp);bp.connect(g);g.connect(v.input);
-      osc.start(t0);osc.stop(t0+0.06);
-    }
+    /* «tchick» seco real (03C limpo): 1–3 piares por evento,
+       nunca a sequência inteira em loop. Grupo de 2 aos
+       ~0,30/0,48 s, grupo de 3 aos ~1,03/1,14/1,29 s */
+    var alarm=n>=3;
+    var second=alarm||rand()<0.5;
+    realEvent('tordo',x,y+0.2,z,{
+      maxDist:160,ref:15,gain:(alarm?0.95:0.65)+vol,
+      offset:second?0.99:0.26,dur:second?0.55:0.45,
+      alarm:alarm});
   }
-  function wingClatter(x,y,z,vol,nPulses){
-    var v=spatialVoice(x,y+0.3,z,11,200);
-    if(!v)return;
-    for(var i=0;i<nPulses;i++){
-      var t0=v.t0+i*0.16;
+  function wingClatter(x,y,z,vol,nPulses,maxDist){
+    /* asas reais a levantar; bando em camadas desfasadas,
+       com teto de volume, nunca multiplicação óbvia */
+    var flock=nPulses>=7;
+    realEvent('asas',x,y+0.3,z,{
+      maxDist:maxDist||(flock?140:90),ref:14,
+      gain:0.7+vol*1.1,layers:flock?3:1,alarm:flock});
+  }
+  /* coaxo e salpico das rãs do Campo de Testes: sintetizado
+     provisório (o som real fica para audição/aprovação como
+     os outros), só dentro do campo, volume e balanço pela
+     distância e direção em relação à câmara */
+  window.__frogVoice={
+    _out:function(x,z){
+      if(!AC||!soundOn||
+         !(typeof testOpen!=='undefined'&&testOpen))return null;
+      var dx=x-camera.position.x,dz=z-camera.position.z;
+      var dist=Math.hypot(dx,dz);
+      if(dist>65)return null;
+      var e=camera.matrixWorld.elements;
+      var pan=dist>0.01?clamp((dx*e[0]+dz*e[2])/dist,-1,1)*0.7:0;
+      var g=AC.createGain();
+      g.gain.value=Math.pow(7/(7+dist),1.1);
+      var out=g;
+      if(AC.createStereoPanner){
+        var pn=AC.createStereoPanner();pn.pan.value=pan;
+        g.connect(pn);out=pn;
+      }
+      out.connect(masterGain);
+      return {input:g,dist:dist};
+    },
+    croak:function(x,z){
+      var v=this._out(x,z);if(!v)return;
+      /* rã-verde: série curta de pulsos ásperos descendentes */
+      var t0=AC.currentTime+0.02;
+      for(var i=0;i<7;i++){
+        var pt=t0+i*0.085,dur=0.072;
+        var osc=AC.createOscillator();osc.type='sawtooth';
+        var f0=840-i*46;
+        osc.frequency.setValueAtTime(f0,pt);
+        osc.frequency.exponentialRampToValueAtTime(f0*0.78,pt+dur);
+        var bp=AC.createBiquadFilter();bp.type='bandpass';
+        bp.frequency.value=1280-i*72;bp.Q.value=1.7;
+        var g=AC.createGain();
+        var vol=0.34*(0.65+0.35*Math.sin(i/6*Math.PI));
+        g.gain.setValueAtTime(0,pt);
+        g.gain.linearRampToValueAtTime(vol,pt+0.008);
+        g.gain.exponentialRampToValueAtTime(0.001,pt+dur);
+        osc.connect(bp);bp.connect(g);g.connect(v.input);
+        osc.start(pt);osc.stop(pt+dur+0.03);
+      }
+    },
+    splash:function(x,z,big){
+      var v=this._out(x,z);if(!v)return;
+      var t0=AC.currentTime+0.01,dur=big?0.30:0.20;
       var noise=AC.createBufferSource();noise.buffer=noiseBuf;
-      noise.loop=true;noise.playbackRate.value=0.7+Math.random()*0.5;
-      var bp=AC.createBiquadFilter();bp.type='bandpass';
-      bp.frequency.value=750+Math.random()*500;bp.Q.value=0.7;
+      noise.loop=true;noise.playbackRate.value=0.8;
+      var lp=AC.createBiquadFilter();lp.type='lowpass';
+      lp.frequency.setValueAtTime(1500,t0);
+      lp.frequency.exponentialRampToValueAtTime(480,t0+dur);
       var g=AC.createGain();
-      var pv=vol*(1-i/(nPulses+2));
-      g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(pv,t0+0.02);
-      g.gain.exponentialRampToValueAtTime(0.001,t0+0.13);
-      noise.connect(bp);bp.connect(g);g.connect(v.input);
-      noise.start(t0);noise.stop(t0+0.16);
+      g.gain.setValueAtTime(big?0.30:0.18,t0);
+      g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+      noise.connect(lp);lp.connect(g);g.connect(v.input);
+      noise.start(t0);noise.stop(t0+dur+0.03);
     }
-  }
+  };
   function ambientAnimalSound(dt,now,hasPlayer,px,pz){
     if(!AC||!soundOn||!hasPlayer)return;
+    updateAmbience(dt,px,pz);
     nextAmbient-=dt;
     if(nextAmbient>0)return;
-    var bestDuck=null,bestDuckD=1e9,bestPig=null,bestPigD=1e9,
-        bestTordo=null,bestTordoD=1e9;
+    /* candidatos dentro da distância máxima de cada evento;
+       prioridade ao mais próximo em relação ao seu alcance */
+    var cand=[];
+    var best={};
     WORLD_ANIMALS.forEach(function(b){
       var d=Math.hypot(b.x-px,b.z-pz);
-      if(b.sp==='pato'&&(b.state==='swim'||b.state==='shore')
-        &&d<160&&d<bestDuckD){bestDuck=b;bestDuckD=d;}
-      if(b.sp==='torcaz'&&(b.state==='perch'||b.state==='ground')
-        &&d<230&&d<bestPigD){bestPig=b;bestPigD=d;}
-      if(b.sp==='tordo'&&(b.state==='ground'||b.state==='perch')
-        &&d<95&&d<bestTordoD){bestTordo=b;bestTordoD=d;}
+      var maxD=0;
+      if(b.sp==='pato'&&(b.state==='swim'||b.state==='shore'))
+        maxD=b.variant==='patoF'?260:140;
+      else if(b.sp==='torcaz'&&
+        (b.state==='perch'||b.state==='ground'))maxD=220;
+      else if(b.sp==='tordo'&&
+        (b.state==='ground'||b.state==='perch'))maxD=160;
+      else if(b.sp==='pisco'&&
+        (b.state==='ground'||b.state==='perch'))maxD=120;
+      if(!maxD||d>=maxD)return;
+      if(!best[b.sp]||d<best[b.sp].d)best[b.sp]={b:b,d:d,maxD:maxD};
     });
-    var duckScore=bestDuck?bestDuckD/160:9;
-    var pigScore=bestPig?bestPigD/230:9;
-    var tordoScore=bestTordo?bestTordoD/95:9;
-    if(now-lastAmbient.pato<14)duckScore=9;
-    if(now-lastAmbient.torcaz<14)pigScore=9;
-    if(now-lastAmbient.tordo<11)tordoScore=9;
-    if(duckScore>=9&&pigScore>=9&&tordoScore>=9){
-      nextAmbient=rr(3,6);return;
-    }
-    var wDuck=duckScore*(0.7+rand()*0.6);
-    var wPig=pigScore*(0.7+rand()*0.6);
-    var wTordo=tordoScore*(0.7+rand()*0.6);
-    if(wTordo<wDuck&&wTordo<wPig){
-      /* «tchick» de contacto, baixinho, vindo do olival */
-      tordoAlarm(bestTordo.x,bestTordo.y,bestTordo.z,
-        rand()<0.5?1:2,0.10);
-      lastAmbient.tordo=now;
-    }else if(wDuck<wPig){
-      duckCall(bestDuck,false,bestDuck.state==='shore');
-      lastAmbient.pato=now;
+    Object.keys(best).forEach(function(sp){
+      var c=best[sp];
+      var cool=sp==='pisco'?16:(sp==='tordo'?13:15);
+      if(now-lastAmbient[sp]<cool)return;
+      cand.push({sp:sp,b:c.b,
+        score:(c.d/c.maxD)*(0.7+rand()*0.6)});
+    });
+    if(!cand.length){nextAmbient=rr(3,6);return;}
+    cand.sort(function(a,c){return a.score-c.score;});
+    var pickC=cand[0];
+    if(pickC.sp==='tordo'){
+      tordoAlarm(pickC.b.x,pickC.b.y,pickC.b.z,1,0.10);
+    }else if(pickC.sp==='pisco'){
+      realEvent('pisco',pickC.b.x,pickC.b.y+0.2,pickC.b.z,
+        {maxDist:120,ref:11,gain:0.85});
+    }else if(pickC.sp==='pato'){
+      duckCall(pickC.b,false,pickC.b.state==='shore');
       /* o casal responde, uma vez, mais baixinho */
-      if(bestDuck.pair&&rand()<0.45){
-        var mate=bestDuck.pair;
+      if(pickC.b.pair&&rand()<0.45){
+        var mate=pickC.b.pair;
         setTimeout(function(){duckCall(mate,false,true);},
           rr(800,1600));
       }
     }else{
-      pigeonCoo(bestPig);
-      lastAmbient.torcaz=now;
+      pigeonCoo(pickC.b);
     }
-    nextAmbient=rr(7,18); /* espaçado, sem coro constante */
+    lastAmbient[pickC.sp]=now;
+    nextAmbient=rr(6,15); /* espaçado, silêncio entre eventos */
   }
   /* ----- patos: levantar alto e mudar de lago, como na natureza -----
      Assustados, os patos-reais não pousam outra vez no mesmo lago:
@@ -10057,11 +11519,13 @@ await yieldFrame('animais no mapa');
              Math.hypot(c.x-threatX,c.z-threatZ);});
     var landA=(destGroup&&destGroup.coves)
       ?destGroup.coves[pick([0,0,1,2,3])]:rand()*Math.PI*2;
-    /* grasnido de alarme e estrondo de asas a levantar */
-    duckCall(birds[0],threatX!==undefined,false);
-    if(birds.length>2)duckCall(birds[2],threatX!==undefined,true);
+    /* grasnido de alarme e asas reais a levantar; grupo
+       inteiro ouve-se mais longe (300 m), como na natureza */
+    duckCall(birds[0],threatX!==undefined,false,birds.length>2);
+    if(birds.length>2)
+      duckCall(birds[2],threatX!==undefined,true,true);
     wingClatter(birds[0].x,birds[0].y,birds[0].z,
-      threatX!==undefined?0.5:0.32,7);
+      threatX!==undefined?0.5:0.32,7,birds.length>2?300:140);
     birds.forEach(function(b,i){
       var la2=landA+rr(-0.30,0.30);
       var lp=lakePoint(dest,rr(0.56,0.84)*lakeScale(dest,la2),la2);
@@ -12272,8 +13736,36 @@ function drawMinimap(){
   mm.fillText('0',13,W2-28);
   mm.fillText('250',13+cell,W2-28);
   mm.fillText('500 m',13+cell*2,W2-28);
-  /* jogador */
+  /* ondas de direção dos sons reais (ideia do Cláudio): três
+     arcos largos à volta do jogador, no setor de onde veio o
+     som, a expandir e desvanecer em ~1,2 s. Setor largo e erro
+     deliberado na origem (spawnWave): percebe-se a banda, nunca
+     a posição — sem ponto, linha nem metros, e os animais
+     continuam sem marca no mapa */
   var px=(player.x+HALF)*S,pz=(player.z+HALF)*S;
+  if(window.SOUND_WAVES&&window.SOUND_WAVES.length){
+    var nowMs=performance.now();
+    window.SOUND_WAVES=window.SOUND_WAVES.filter(function(w){
+      return nowMs-w.t0<1250;});
+    window.SOUND_WAVES.forEach(function(w){
+      var k=(nowMs-w.t0)/1200;
+      if(k<0||k>=1)return;
+      var baseAlpha=w.band===0?0.95:(w.band===1?0.75:0.52);
+      mm.lineCap='round';
+      for(var ai=0;ai<3;ai++){
+        var ak=k-ai*0.16;
+        if(ak<=0)continue;
+        var rad=15+ak*24;
+        mm.strokeStyle='rgba(255,233,168,'+
+          (baseAlpha*(1-ak)*(1-ai*0.22)).toFixed(3)+')';
+        mm.lineWidth=3.4-ai*0.7;
+        mm.beginPath();
+        mm.arc(px,pz,rad,w.ang-w.sector/2,w.ang+w.sector/2);
+        mm.stroke();
+      }
+    });
+  }
+  /* jogador */
   mm.save();mm.translate(px,pz);mm.rotate(-player.yaw);
   mm.fillStyle='#fff';mm.strokeStyle='rgba(6,32,21,.9)';mm.lineWidth=2;
   mm.beginPath();mm.moveTo(0,-11);mm.lineTo(7,8);mm.lineTo(0,4);mm.lineTo(-7,8);
@@ -12401,6 +13893,7 @@ function enterTest(){
   updateTreeLOD(0,0,true);
 }
 function exitTest(){
+  if(FP_API)FP_API.exit();
   testOpen=false;testGroup.visible=false;
   document.body.classList.remove('testOpen');
   if(savedPose){
@@ -12524,7 +14017,7 @@ HOUSE_MODELS.forEach(function(m){
     az:(m.kind==='casa'?m.rot+Math.PI:m.rot)+0.55});
 });
 /* abrigos e cercas: frente para o centro, câmara a três quartos */
-SHELTER_SPECS.concat(TORRE_SPECS,FENCE_SPECS,ROCHEDO_SPECS,ANIMAL_SPECS).forEach(function(m){
+SHELTER_SPECS.concat(TORRE_SPECS,FENCE_SPECS,ROCHEDO_SPECS,ANIMAL_SPECS,[FROG_SPEC],WEAPON_SPECS).forEach(function(m){
   SPEC_POS.push({x:m.x,z:m.z,ty:Math.max(0.85,m.h*0.42),r:m.focusR,
     kind:m.kind,psx:!!m.psx,az:m.rot+0.55});
 });
@@ -12594,6 +14087,37 @@ document.getElementById('animalBtn').addEventListener('click',function(){
   cycleKind(['animal']);});
 document.getElementById('psxBtn').addEventListener('click',function(){
   cycleKind(['animal'],true);});
+document.getElementById('raBtn').addEventListener('click',function(){
+  /* primeira vez: enquadra o charco; já enquadrado, simula a
+     aproximação e as rãs saltam para a água */
+  var idx=-1;
+  for(var i=6;i<SPEC_POS.length;i++)
+    if(SPEC_POS[i].kind==='ra')idx=i;
+  if(idx>=0&&specFocus===idx&&FROG_SCATTER)FROG_SCATTER();
+  else cycleKind(['ra']);
+});
+document.getElementById('armaBtn').addEventListener('click',function(){
+  cycleKind(['arma']);
+  /* sincroniza a arma de primeira pessoa com o espécime focado */
+  var order=[];
+  for(var i=6;i<SPEC_POS.length;i++)
+    if(SPEC_POS[i].kind==='arma')order.push(i);
+  var at=order.indexOf(specFocus);
+  if(at>=0&&FP_API)FP_API.setWeapon(at);
+});
+document.getElementById('fpBtn').addEventListener('click',function(){
+  if(FP_API)this.classList.toggle('on',FP_API.toggle());
+});
+document.getElementById('aimBtn').addEventListener('click',function(){
+  if(FP_API)this.classList.toggle('on',FP_API.aim());
+  var fpBtn=document.getElementById('fpBtn');
+  if(fpBtn&&FP_API&&FP_API.isFP())fpBtn.classList.add('on');
+});
+document.getElementById('reloadBtn').addEventListener('click',function(){
+  if(FP_API)FP_API.reload();
+  var fpBtn=document.getElementById('fpBtn');
+  if(fpBtn&&FP_API&&FP_API.isFP())fpBtn.classList.add('on');
+});
 
 function photograph(name){
   renderer.render(scene,camera);
@@ -12785,6 +14309,8 @@ function step(now){
         aa.idx=nextIdx;
       }
     }
+    if(FROG_UPDATE)FROG_UPDATE(dt,now/1000);
+    if(WEAPON_UPDATE)WEAPON_UPDATE(dt,now/1000);
     if(testFlame&&testFireLight){
       var ft=now/1000,bs=testFlame.userData.baseScale;
       testFlame.scale.set(bs[0]*(1+Math.sin(ft*11)*0.06),
@@ -12799,6 +14325,7 @@ function step(now){
       ty+Math.sin(orbit.el)*orbit.r,
       orbit.tz+Math.cos(orbit.az)*Math.cos(orbit.el)*orbit.r);
     camera.lookAt(orbit.tx,ty,orbit.tz);
+    if(FP_API)FP_API.applyCamera();
   }else{
     /* andar com sensação: aceleração e travagem suaves, velocidade
        analógica no joystick, balanço de passo, inclinação nas
