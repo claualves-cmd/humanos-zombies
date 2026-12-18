@@ -85,21 +85,40 @@
   body.testOpen.specFocus #testTitle{display:none}
   body.testOpen #compassWrap,body.testOpen #infoBox,body.testOpen #mapWrap,
   body.testOpen #topBtns{display:none}
-  /* mira telescópica em primeira pessoa: círculo de visão com
-     retículo fino, o resto escurecido; mexe com a respiração */
+  /* ao apontar fica SÓ a mira: carabina = círculo telescópico
+     limpo com retículo fino e o resto escurecido; espingardas =
+     um pontinho pequeno no centro. Nada de coronha, canos ou
+     mãos no meio do ecrã; a mira mexe com a respiração. */
   #scopeOverlay{position:fixed;inset:0;z-index:5;display:none;
-    pointer-events:none;
+    pointer-events:none;opacity:0;
     background:radial-gradient(circle at 50% 50%,
-      transparent 0 31vmin,rgba(4,10,7,.55) 33vmin,
-      rgba(2,6,4,.96) 42vmin)}
-  #scopeCross{position:absolute;left:50%;top:50%;width:62vmin;
-    height:62vmin;transform:translate(-50%,-50%)}
+      transparent 0 34vmin,rgba(4,10,7,.72) 35.2vmin,
+      rgba(2,6,4,.97) 37vmin)}
+  #scopeCross{position:absolute;left:50%;top:50%;width:68vmin;
+    height:68vmin;transform:translate(-50%,-50%);
+    border-radius:50%;border:2px solid rgba(8,12,8,.88);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),
+      inset 0 0 9vmin rgba(2,8,5,.38);
+    background:radial-gradient(circle at 50% 50%,
+      rgba(10,14,10,.9) 0 1.6px,transparent 2.4px)}
   #scopeCross:before,#scopeCross:after{content:"";position:absolute;
-    background:rgba(10,14,10,.85)}
-  #scopeCross:before{left:50%;top:6%;width:1.6px;height:88%;
+    background:rgba(10,14,10,.82)}
+  #scopeCross:before{left:50%;top:3%;width:1.4px;height:94%;
     transform:translateX(-50%)}
-  #scopeCross:after{top:50%;left:6%;height:1.6px;width:88%;
+  #scopeCross:after{top:50%;left:3%;height:1.4px;width:94%;
     transform:translateY(-50%)}
+  #beadSight{position:fixed;inset:0;z-index:5;display:none;
+    pointer-events:none;opacity:0}
+  #beadDot{position:absolute;left:50%;top:50%;width:7px;height:7px;
+    border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 38% 32%,#fffdf2,#e8dcc0 62%,
+      #b8a67e);
+    box-shadow:0 0 0 1.4px rgba(12,16,12,.78),
+      0 1px 4px rgba(0,0,0,.45)}
+  #beadTick{position:absolute;left:50%;top:calc(50% + 7px);
+    width:1.6px;height:13px;transform:translateX(-50%);
+    background:linear-gradient(180deg,rgba(14,18,14,.55),
+      rgba(14,18,14,0))}
   #fpLabel{left:50%;transform:translateX(-50%);
     bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     display:none;background:rgba(6,34,22,.88);
@@ -198,7 +217,7 @@
 <div class="hud" id="statusLine">Clica para olhar com o rato · WASD anda · Shift corre · V muda de vista · F voa · Esc liberta</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
-  <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho e corvo PSX (amostra grátis) em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · 3 armas em aprovação a nordeste, botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span></span></div>
+  <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho PSX (amostra grátis) aprovado e já no mapa repintado de coelho-bravo, corvo PSX em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · 3 armas em aprovação a nordeste, botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span></span></div>
 <div class="hud" id="testBar">
   <button class="btn" id="specPrevBtn" type="button">◀ ÁRVORE</button>
   <button class="btn" id="specNextBtn" type="button">ÁRVORE ▶</button>
@@ -225,6 +244,10 @@
 
 <div id="scopeOverlay" aria-hidden="true">
   <div id="scopeCross"></div>
+</div>
+<div id="beadSight" aria-hidden="true">
+  <div id="beadTick"></div>
+  <div id="beadDot"></div>
 </div>
 <div class="hud" id="fpLabel"></div>
 
@@ -335,8 +358,9 @@
     ampliados nos poleiros, como referência de perto.<br>
     <b>Animais terrestres já no mapa</b>, em <b>quantidades naturais</b><br>
     e com <b>machos, fêmeas e crias</b> nas proporções certas:<br>
-    <b>coelhos</b> de <b>orelhas grandes</b> em 18 colónias de 5 junto<br>
-    às luras, a pastar e a fugir em ziguezague para a toca;<br>
+    <b>coelhos-bravos PSX</b> de <b>orelhas grandes</b>, castanhos-<br>
+    acinzentados de barriga e cauda claras, em 18 colónias de 5<br>
+    junto às luras, a pastar e a fugir em ziguezague para a toca;<br>
     <b>javalis</b> em 8 varas mais 12 machos solitários, <b>veados</b><br>
     em 10 grupos de 3–4 — nunca muitos juntos — e <b>raposas</b><br>
     em 9 territórios. Vivem em <b>clareiras e orlas junto aos<br>
@@ -366,13 +390,14 @@
     No arco norte do Campo de Testes ficam os espécimes<br>
     rigados ampliados, com régua de 2 m e o tamanho real na<br>
     placa, como referência de perto — botão <b>ANIMAL ▶</b>.<br>
-    Nas pontas da fila, <b>em aprovação e ainda fora do mapa</b>,<br>
-    a <b>amostra grátis do PSX Animals</b>: <b>coelho PSX</b> ao lado<br>
-    do coelho atual, para comparar o estilo pixelizado com o<br>
-    mundo limpo, e <b>corvo PSX</b> na outra ponta — os dois<br>
-    rigados, a repetir as posturas e o movimento naturais,<br>
-    textura aos quadradinhos como no pack. Botão <b>PSX ▶</b><br>
-    vê um de cada vez; nada foi comprado.<br>
+    Nas pontas da fila, a <b>amostra grátis do PSX Animals</b>:<br>
+    o <b>coelho PSX</b> foi aprovado e <b>já vive no mapa</b>,<br>
+    repintado de <b>coelho-bravo</b> — no Campo de Testes fica o<br>
+    espécime original ao lado do coelho antigo, para comparar;<br>
+    o <b>corvo PSX</b>, na outra ponta, continua <b>em aprovação e<br>
+    fora do mapa</b>. Os dois rigados, a repetir as posturas e o<br>
+    movimento naturais, textura aos quadradinhos como no pack.<br>
+    Botão <b>PSX ▶</b> vê um de cada vez; nada foi comprado.<br>
     A sudeste do Campo de Testes, <b>em aprovação e ainda fora<br>
     do mapa</b>, um <b>charco com 6 rãs-verdes</b> — a rã dos nossos<br>
     lagos e charcos — ampliadas <b>×10</b> (real ~8 cm) para se<br>
@@ -401,9 +426,11 @@
     telescópica</b>, ferrolho de bola a levantar, recuar e fechar<br>
     devagar. Botão <b>ARMA ▶</b> vê uma de cada vez; <b>1ª PESSOA</b><br>
     põe-na nas <b>mãos, com antebraços</b>, em <b>repouso</b> baixa à<br>
-    direita sem tapar a vista, <b>APONTAR</b> encosta e centra a<br>
-    fita/mira com a <b>respiração a mexer</b> — na carabina vês<br>
-    pelo <b>círculo da mira</b> — e <b>RECARREGAR</b> faz a abertura,<br>
+    direita sem tapar a vista; <b>APONTAR</b> deixa <b>só a mira</b> —<br>
+    um <b>pontinho pequeno</b> nas espingardas, o <b>círculo<br>
+    telescópico limpo com ampliação</b> na carabina — com a<br>
+    <b>respiração a mexê-la</b>, sem coronha nem canos no meio do<br>
+    ecrã. <b>RECARREGAR</b> baixa a arma e faz a abertura,<br>
     a ejeção e o fecho de cada tipo. Ainda <b>não há caça nem<br>
     tiro no mapa</b> e o som de disparo fica para audição<br>
     separada com gravação licenciada.<br>
@@ -461,6 +488,7 @@
 
 <script src="assets/three.js"></script>
 <script src="assets/GLTFLoader.js"></script>
+<script src="assets/coelho-psx-data.js"></script>
 <script>
 /* Modelos de sub-bosque CC0 1.0 (Dense Temperate Forest Flora, 3dassets.dev),
    convertidos e simplificados para o jogo: posicoes quantizadas + cores
@@ -6744,7 +6772,7 @@ var ANIMAL_SPECS=[
      com as orelhas maiores: escala dos ossos LeftEar/RightEar
      ×1,28 de largura e ×1,42 de comprimento, no modelo e em
      todas as pistas de animação. */
-  {id:'coelho',name:'Coelho',sub:'orelhas maiores · ×3,2 · real ~46 cm · já no mapa',
+  {id:'coelho',name:'Coelho antigo',sub:'orelhas maiores · ×3,2 · real ~46 cm · só referência',
    kind:'animal',file:'assets/coelho.glb',scale:3.2,tint:0,ground:true,
    src:'assets/terrestres-data.js',
    clips:['Idle','Eat','Sit_Up','Dig','Walk','Trot','Run'],
@@ -6769,14 +6797,17 @@ var ANIMAL_SPECS=[
      de Testes, sem comprar nada"): coelho e corvo rigados com
      as 21 animacoes dos dois, CC BY 4.0 com credito no ecra
      inicial, descarregados da demo gratuita da pagina do pack
-     (o pack completo continua por comprar). So especimes em
-     aprovacao, ainda fora do mapa: nas pontas da fila norte,
-     o coelho PSX ao lado do coelho atual com a mesma ampliacao
-     x3,2 para comparar o estilo PS1 pixelizado com o mundo
-     limpo, o corvo PSX na outra ponta. Textura em nearest
+     (o pack completo continua por comprar). O coelho foi
+     aprovado pelo Claudio ("o coelho psx e melhor que o
+     nosso" / "Usa o coelho PSX no mapa") e ja vive no mapa
+     repintado de coelho-bravo, em malha leve derivada deste
+     GLB (assets/coelho-psx-data.js); aqui fica o especime
+     original ao lado do coelho antigo com a mesma ampliacao
+     x3,2, para comparar. O corvo continua em aprovacao, fora
+     do mapa, na outra ponta. Textura em nearest
      (quadradinhos) como manda o pack; clips naturais em ciclo,
      sem attack/hit/death. */
-  {id:'psx-coelho',name:'Coelho PSX',sub:'amostra grátis · ×3,2 · real ~34 cm · em aprovação',
+  {id:'psx-coelho',name:'Coelho PSX',sub:'amostra grátis · ×3,2 · real ~34 cm · já no mapa repintado',
    kind:'animal',file:'assets/psx-coelho.glb',scale:3.2,tint:0,ground:true,
    src:'assets/psx-data.js',psx:true,
    clips:['idle','eat','alert','walk','run','lie_down','lying'],
@@ -6855,7 +6886,7 @@ function loadAnimalSpecimens(){
     }
     animalsLoaded++;
     animalStatus(animalsLoaded>=ANIMAL_LOAD.length
-      ?' · espécimes prontos ✓ · aves e terrestres no mapa (ANIMAL ▶) · PSX em aprovação (PSX ▶) · rãs no charco (RÃ ▶)'
+      ?' · espécimes prontos ✓ · aves e terrestres no mapa (ANIMAL ▶) · coelho PSX no mapa, corvo em aprovação (PSX ▶) · rãs no charco (RÃ ▶)'
       :' · animais a carregar… '+animalsLoaded+'/'+ANIMAL_LOAD.length);
   }
   function fail(entry,err){
@@ -6962,9 +6993,11 @@ var FROG_SCATTER=null; /* botão RÃ ▶ outra vez: saltam p/ a água */
    Campo de Testes, em suportes a nordeste, ampliados x2,3
    para se lerem de perfil e três quartos, com cartuchos
    etiquetados ao lado e ciclo de abertura/recarga/ferrolho.
-   Botão 1ª PESSOA mostra cada uma nas mãos, em repouso e
-   apontada (APONTAR), com recarga (RECARREGAR) e respiração
-   a mexer a mira — sem tapar a vista. Ainda não há caça nem
+   Botão 1ª PESSOA mostra cada uma nas mãos, baixa e lateral
+   em repouso; ao apontar (APONTAR) fica só a mira — pontinho
+   pequeno nas espingardas, círculo telescópico limpo com
+   ampliação na carabina — com respiração a mexê-la. Recarga
+   (RECARREGAR) baixa, fora do centro, com mãos. Ainda não há caça nem
    tiro no mapa; som de disparo fica para audição separada
    com gravação licenciada, sem sintetizado a fingir real. */
 var WEAPON_SPECS=[
@@ -9525,9 +9558,25 @@ await yieldFrame('campo de testes');
     camera.add(fpGroup);
     var fpMode=false,fpIndex=0,fpWeapon=null,fpHands=null;
     var aimOn=false,aimK=0,reloadT=-1;
+    /* materiais próprios da arma nas mãos (clonados): ao apontar
+       a arma e as mãos desvanecem e fica só a mira; os
+       espécimes nos suportes mantêm os materiais partilhados */
+    var fpMats=[];
     var fpLabel=document.getElementById('fpLabel');
     var scopeOverlay=document.getElementById('scopeOverlay');
     var scopeCross=document.getElementById('scopeCross');
+    var beadSight=document.getElementById('beadSight');
+    function hideSights(){
+      if(scopeOverlay){scopeOverlay.style.display='none';
+        scopeOverlay.style.opacity='0';}
+      if(beadSight){beadSight.style.display='none';
+        beadSight.style.opacity='0';}
+    }
+    function restoreFov(){
+      if(Math.abs(camera.fov-66)>0.01){
+        camera.fov=66;camera.updateProjectionMatrix();
+      }
+    }
     function fpName(){
       return WEAPON_SPECS[fpIndex].name;
     }
@@ -9546,6 +9595,14 @@ await yieldFrame('campo de testes');
       fpGroup.add(fpWeapon.g);
       fpHands=buildHands(fpWeapon);
       fpGroup.add(fpHands.g);
+      fpMats=[];
+      fpGroup.traverse(function(o){
+        if(o.isMesh&&o.material){
+          o.material=o.material.clone();
+          o.material.transparent=true;
+          fpMats.push(o.material);
+        }
+      });
       reloadT=-1;
       updateFpLabel();
     }
@@ -9557,9 +9614,9 @@ await yieldFrame('campo de testes');
       updateFpLabel();
     }
     function exitFP(){
-      fpMode=false;fpGroup.visible=false;aimOn=false;
+      fpMode=false;fpGroup.visible=false;aimOn=false;aimK=0;
       document.body.classList.remove('fpMode');
-      if(scopeOverlay)scopeOverlay.style.display='none';
+      hideSights();restoreFov();
       var aimBtn=document.getElementById('aimBtn');
       if(aimBtn)aimBtn.classList.remove('on');
       var fpBtn=document.getElementById('fpBtn');
@@ -9614,13 +9671,17 @@ await yieldFrame('campo de testes');
           reloadK=Math.sin(reloadT*Math.PI);
         }
       }
-      /* repouso: baixa à direita, sem tapar a vista; apontada:
-         centrada e baixa, só fita/mira e boca no centro */
-      var rest={x:0.235,y:-0.255,z:-0.52,ry:Math.PI-0.20,rx:0.05};
-      var aimY=kind==='carabina'?-0.112:-0.058;
-      var aim={x:0,y:aimY,z:-0.58,ry:Math.PI,rx:0.012};
-      var k=aimK*(1-reloadK*0.85);
-      var swayA=0.0016+aimK*(kind==='carabina'?0.0055:0.0032);
+      /* repouso: arma baixa e lateral, bonita, sem tapar o
+         centro. Ao apontar ela sobe e alinha a mira com o
+         centro, mas desvanecem arma e mãos: fica SÓ a mira —
+         pontinho pequeno nas duas espingardas, círculo
+         telescópico limpo com retículo fino na carabina.
+         Na recarga volta baixa e fora do centro, com mãos. */
+      var rest={x:0.30,y:-0.335,z:-0.68,ry:Math.PI-0.27,rx:0.09};
+      var aimY=kind==='carabina'?-0.115:-0.047;
+      var aim={x:0,y:aimY,z:-0.95,ry:Math.PI,rx:0.0};
+      var k=aimK*(1-reloadK*0.88);
+      var swayA=0.0016+k*(kind==='carabina'?0.0055:0.0030);
       var swayX=Math.sin(t*0.85)*swayA;
       var swayY=Math.sin(t*1.25+0.7)*swayA*0.75;
       fpGroup.position.set(
@@ -9642,13 +9703,47 @@ await yieldFrame('campo de testes');
           lerp(0,-0.055,bk),lerp(-0.105,-0.045,bk),
           lerp(-0.105,-0.075,bk));
       }
-      var showScope=kind==='carabina'&&aimK>0.72&&reloadT<0;
-      if(scopeOverlay)
-        scopeOverlay.style.display=showScope?'block':'none';
-      if(showScope&&scopeCross){
-        scopeCross.style.transform='translate(calc(-50% + '+
-          (swayX*2600).toFixed(1)+'px),calc(-50% + '+
-          (-swayY*2600).toFixed(1)+'px))';
+      /* arma e mãos somem na segunda metade da subida; a mira
+         entra ao mesmo tempo, já alinhada no centro */
+      var gunFade=1-segW(0.42,0.82,k);
+      fpGroup.visible=gunFade>0.01;
+      if(fpGroup.visible){
+        for(var mi=0;mi<fpMats.length;mi++){
+          fpMats[mi].opacity=gunFade;
+          fpMats[mi].depthWrite=gunFade>0.98;
+        }
+      }
+      var sightK=segW(0.50,0.92,k);
+      var swayPxX=(swayX*2400).toFixed(1);
+      var swayPxY=(-swayY*2400).toFixed(1);
+      if(kind==='carabina'){
+        if(beadSight)beadSight.style.display='none';
+        if(scopeOverlay){
+          scopeOverlay.style.display=sightK>0.01?'block':'none';
+          scopeOverlay.style.opacity=sightK.toFixed(3);
+        }
+        if(sightK>0.01&&scopeCross){
+          scopeCross.style.transform='translate(calc(-50% + '+
+            swayPxX+'px),calc(-50% + '+swayPxY+'px))';
+        }
+      }else{
+        if(scopeOverlay)scopeOverlay.style.display='none';
+        if(beadSight){
+          beadSight.style.display=sightK>0.01?'block':'none';
+          beadSight.style.opacity=sightK.toFixed(3);
+          beadSight.style.transform='translate('+swayPxX+'px,'+
+            swayPxY+'px)';
+        }
+      }
+      /* ampliação: carabina aproxima a sério dentro do círculo,
+         espingardas só um toque; recarga e repouso a 66° */
+      var zoomFov=kind==='carabina'?21:58;
+      var fovTarget=66-segW(0.35,1,k)*(66-zoomFov);
+      if(Math.abs(fovTarget-camera.fov)>0.01){
+        camera.fov+=(fovTarget-camera.fov)*Math.min(1,dt*9);
+        if(Math.abs(fovTarget-camera.fov)<=0.01)
+          camera.fov=fovTarget;
+        camera.updateProjectionMatrix();
       }
     };
   })();
@@ -12694,7 +12789,7 @@ await yieldFrame('terrestres no mapa');
   };
   /*TERRESTRE-GEO-END*/
 
-  function quadMaterial(P){
+  function quadMaterial(P,morph){
     var mat=new THREE.MeshStandardMaterial({vertexColors:true,
       roughness:0.95,metalness:0,flatShading:false});
     mat.onBeforeCompile=function(shader){
@@ -12703,10 +12798,25 @@ await yieldFrame('terrestres no mapa');
         'uniform float uTime;\nattribute vec4 aData;\n'+
         'attribute vec2 aPivot;\nattribute vec2 aPivot2;\n'+
         'attribute vec4 aState;\n'+
+        (morph?'attribute vec3 aPoseEat;\n'+
+          'attribute vec3 aPoseAlert;\n'+
+          'attribute vec3 aPoseRunA;\n'+
+          'attribute vec3 aPoseRunB;\n':'')+
         shader.vertexShader.replace('#include <begin_vertex>',[
         '#include <begin_vertex>',
         '{ float phase=aState.x; float gait=aState.y;',
         '  float graze=aState.z; float alert=aState.w;',
+        /* coelho PSX: poses reais do rig cozidas como morphs —
+           alerta de cabeça levantada, comer de focinho no chão
+           e o salto da corrida entre recolhido e estendido */
+        morph?[
+        '  transformed=mix(transformed,aPoseAlert,',
+        '    alert*0.85*(1.0-graze));',
+        '  transformed=mix(transformed,aPoseEat,graze*0.92);',
+        '  float hop=0.5+0.5*sin(phase);',
+        '  transformed=mix(transformed,',
+        '    mix(aPoseRunA,aPoseRunB,hop),',
+        '    clamp(gait,0.0,1.0)*0.94);'].join('\n'):'',
         /* patas: balanço em torno da anca/espádua */
         '  if(aData.x<90.0){',
         '    float ang=sin(phase+aData.x)*0.58*gait;',
@@ -12751,7 +12861,8 @@ await yieldFrame('terrestres no mapa');
         '}'].join('\n'));
     };
     mat.customProgramCacheKey=function(){
-      return 'world-quad-'+(P.grazeAng||0.8)+'-'+(P.bob||0.018);};
+      return 'world-quad-'+(P.grazeAng||0.8)+'-'+(P.bob||0.018)+
+        (morph?'-psxmorph':'');};
     return mat;
   }
   QUAD_VARIANTS.coelhoM.grazeAng=0.55;
@@ -12956,18 +13067,84 @@ await yieldFrame('terrestres no mapa');
       tx:g.cx,tz:g.cz,pitch:-0.05,group:g,dist:vd[2]});
   });
 
+  /* coelho do mapa = modelo PSX aprovado pelo Cláudio
+     (2026-12-18), em malha leve derivada do GLB rigado
+     (assets/coelho-psx-data.js): silhueta/postura do PSX,
+     poses eat/alert/run do rig como morphs no shader e cor
+     repintada de coelho-bravo nos vértices. Mesmas colónias,
+     quantidades e comportamento; macho/fêmea/cria por escala
+     e um toque de tom. Se os dados faltarem, volta o coelho
+     procedural antigo em vez de ficar sem coelhos. */
+  function psxRabbitGeo(){
+    var D=window.PSX_COELHO_MAPA;
+    if(!D||!D.pos)return null;
+    function bytes(b64){
+      var bin=atob(b64),out=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+      return out;
+    }
+    function i16(b64){
+      var b=bytes(b64);
+      return new Int16Array(b.buffer,b.byteOffset,b.length/2);
+    }
+    var n=D.n,base=i16(D.pos);
+    function posAttr(deltaB64){
+      var d=deltaB64?i16(deltaB64):null;
+      var arr=new Float32Array(n*3);
+      for(var i=0;i<n*3;i++)
+        arr[i]=(base[i]+(d?d[i]:0))/1000;
+      return new THREE.BufferAttribute(arr,3);
+    }
+    var geo=new THREE.BufferGeometry();
+    var ib=bytes(D.idx);
+    geo.setIndex(new THREE.BufferAttribute(
+      new Uint16Array(ib.buffer,ib.byteOffset,ib.length/2),1));
+    geo.setAttribute('position',posAttr(null));
+    geo.setAttribute('aPoseEat',posAttr(D.eat));
+    geo.setAttribute('aPoseAlert',posAttr(D.alert));
+    geo.setAttribute('aPoseRunA',posAttr(D.runA));
+    geo.setAttribute('aPoseRunB',posAttr(D.runB));
+    var nb=bytes(D.nor),narr=new Float32Array(n*3);
+    for(var i=0;i<n*3;i++)narr[i]=(nb[i]>127?nb[i]-256:nb[i])/127;
+    geo.setAttribute('normal',new THREE.BufferAttribute(narr,3));
+    var cb=bytes(D.col),carr=new Float32Array(n*3);
+    for(var j=0;j<n*3;j++){
+      var c=cb[j]/255;
+      carr[j]=c<=0.04045?c/12.92:
+        Math.pow((c+0.055)/1.055,2.4);
+    }
+    geo.setAttribute('color',new THREE.BufferAttribute(carr,3));
+    var db=bytes(D.adata);
+    geo.setAttribute('aData',new THREE.BufferAttribute(
+      new Float32Array(db.buffer,db.byteOffset,n*4),4));
+    geo.setAttribute('aPivot',new THREE.BufferAttribute(
+      new Float32Array(n*2),2));
+    var pb=i16(D.apiv2),parr=new Float32Array(n*2);
+    for(var k=0;k<n*2;k++)parr[k]=pb[k]/1000;
+    geo.setAttribute('aPivot2',new THREE.BufferAttribute(parr,2));
+    return geo;
+  }
+  var psxGeo=null;
+  try{psxGeo=psxRabbitGeo();}catch(e){psxGeo=null;}
+
   /* malhas instanciadas por espécie/sexo/idade + sombras */
   var variantMeshes={},variantState={};
   Object.keys(QUAD_VARIANTS).forEach(function(key){
     var mine=animals.filter(function(a){return a.variant===key;});
     var P=QUAD_VARIANTS[key];
-    var geo=quadGeo(P);
+    var isPsx=!!psxGeo&&key.indexOf('coelho')===0;
+    var geo=isPsx?psxGeo.clone():quadGeo(P);
     var state=new THREE.InstancedBufferAttribute(
       new Float32Array(Math.max(mine.length,1)*4),4);
     state.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('aState',state);
-    var mesh=new THREE.InstancedMesh(geo,quadMaterial(P),
+    var mesh=new THREE.InstancedMesh(geo,quadMaterial(P,isPsx),
       Math.max(mine.length,1));
+    if(isPsx){ /* fêmea e cria um toque mais claras */
+      if(key==='coelhoF')mesh.material.color.setRGB(1.07,1.01,0.93);
+      else if(key==='coelhoCria')
+        mesh.material.color.setRGB(1.14,1.07,0.99);
+    }
     mesh.frustumCulled=false;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(mesh);
