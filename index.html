@@ -115,8 +115,9 @@
       #b8a67e);
     box-shadow:0 0 0 1.4px rgba(12,16,12,.78),
       0 1px 4px rgba(0,0,0,.45)}
-  #beadDot.hot{background:radial-gradient(circle at 38% 32%,#ffd9d2,#ff2a1e 58%,#c40f06);
-    box-shadow:0 0 0 1.4px rgba(60,4,2,.85),0 0 7px rgba(255,42,30,.85)}
+  #beadDot.hot{transform:translate(-50%,-50%) scale(1.5);
+    background:radial-gradient(circle at 38% 32%,#ffd9d2,#ff2a1e 58%,#c40f06);
+    box-shadow:0 0 0 1.4px rgba(60,4,2,.85),0 0 10px rgba(255,42,30,.95)}
   #scopeCross.hot{background:radial-gradient(circle at 50% 50%,
       #ff2a1e 0 2.6px,rgba(255,42,30,.35) 3.4px,transparent 4.6px)}
   #beadTick{position:absolute;left:50%;top:calc(50% + 7px);
@@ -526,8 +527,9 @@
     coelho</b> com espingarda; <b>javali, raposa e veado</b> com<br>
     carabina, na zona vital. Pisco, rãs, borboletas, libelinhas<br>
     e crias <b>não se caçam</b>; fêmea com cria não conta para o<br>
-    saco. Para pato, <b>aço 4/5</b>; chumbo em zona húmida é<br>
-    recusado. Não se dispara para casas, acampamento nem<br>
+    saco. Começas com <b>chumbo 6/7 de torcaz</b> carregado;<br>
+    um <b>C</b> chega ao <b>aço 4/5 do pato</b> — chumbo em zona<br>
+    húmida é recusado e no pato fere sem derrubar. Não se dispara para casas, acampamento nem<br>
     palanques. <b>Todos os animais são assustadiços</b>: alerta<br>
     de cabeça levantada antes da fuga, sentinelas, e quem<br>
     corre exposto levanta tudo de longe — <b>parado, abaixado<br>
@@ -546,10 +548,13 @@
     <b>um toque de desconto à frente</b> da ave que cruza; em<br>
     cima dela também acerta, desconto a mais passa à frente.<br>
     Ferido a sério fica <b>mais lento e mais baixo</b> e o dano<br>
-    <b>acumula</b>: o segundo tiro razoável derruba. No pato<br>
-    com aço e no tordo, bom tiro a <b>25–32 m derruba quase<br>
-    sempre</b> — ferido é exceção; a 40 m ainda dá, alto/<br>
-    longe não chega e a mira nem acende.<br>
+    <b>acumula</b>: o segundo tiro razoável derruba. Pato com<br>
+    aço e torcaz com 6/7 têm <b>alcance e impacto a sério</b>:<br>
+    com a ave na mira o pontinho <b>acende vermelho até<br>
+    ~55 m</b> e o tiro bem posto derruba — ferido é tiro<br>
+    marginal, de borda de asa. Muito alto/longe continua<br>
+    branco, para não gastares o tiro. Cartucho errado<br>
+    <b>diz-se no ecrã</b>.<br>
     O tiro assusta a caça à volta, por<br>
     distância: torcazes levantam em cadeia, patos mudam de<br>
     lago, tordos e coelhos somem no mato e nas covas e os<br>
@@ -13179,12 +13184,13 @@ await yieldFrame('animais no mapa');
         ||b.huntState==='fall'||b.huntState==='glide';
       var preening=b.state==='shore'&&b.act==='preen';
       var disputing=b.sp==='tordo'&&b.dispute>0;
+      var wingDrop=flying&&b.huntWingUntil&&now<b.huntWingUntil;
       var spreadTarget=b.huntState==='fall'?0.45:
-        (flying?1:
+        (wingDrop?0.55:(flying?1:
         (b.huntState==='dead'?0.16:
         (b.huntState==='down'
           ?0.35+0.45*Math.pow(Math.max(0,Math.sin(now*3.4+b.phase*6)),3)
-          :(preening?0.55*(b.preenWing||0):(disputing?0.75:0)))));
+          :(preening?0.55*(b.preenWing||0):(disputing?0.75:0))))));
       b.spread+=(spreadTarget-b.spread)*Math.min(1,dt*7);
       var amp=0;
       if(flying){
@@ -13208,6 +13214,7 @@ await yieldFrame('animais no mapa');
           amp*=b.flapBoost;
       }else if(preening)amp=0.45*(b.preenWing||0);
       else if(disputing)amp=0.8;
+      if(wingDrop)amp*=0.25; /* asa que cai com o impacto */
       if(b.huntState==='fall')amp=0.06; /* morta: asas param */
       else if(b.huntState==='glide')amp=0.22;
       else if(b.huntState==='down')
@@ -15972,21 +15979,61 @@ window.HUNT_SENS=1;
      base, multiplicado pela escala visual do animal em
      collectTargets: torcaz ~0,34 m, pato ~0,52 m (maior),
      tordo ~0,20 m, coelho ~0,35 m de raio corpo+asas */
+  /* Impacto pato/torcaz recalibra 2026-12-18 (Cláudio, depois
+     de jogar a publicada: "os tordos esta espectaculo... patos
+     e pombos.. tens de melhorar.. o impacto... eles nao
+     caiem"). Diagnóstico, não só baixar um número: (a) a
+     simulação antiga supunha cartucho certo e mira quase
+     centrada; no PC o cartucho inicial era 7/8 de coelho —
+     pato com chumbo levava penalização ×0,30 (0% derrubados
+     a 32 m) e o aviso era tapado pela mensagem de ferido, e
+     com 9/10 de tordo o torcaz só derrubava 28% a 32 m;
+     (b) as bandas de altitude põem a distância inclinada real
+     muitas vezes nos 35-50 m, não nos 25-32 m da simulação;
+     (c) com mira humana a cruzar (erro ~0,28 m/eixo a 32 m +
+     resíduo de desconto ~0,25 m), cartucho certo e
+     semiautomática, derrubado/ferido ANTES: pato aço 25 m
+     96/4, 32 m 71/29, 40 m 47/53; torcaz 6/7 92/8, 69/31,
+     44/55 — ferido era o resultado normal, ao contrário do
+     tordo (1-2 bagos derrubam; pato/torcaz pediam 5-6).
+     Centro da hitbox conferido contra o corpo visual (off ≈
+     bodyY×escala): estava certo; faltava margem de impacto.
+     E a mira vermelha "nem sequer acendia" (Cláudio): ela
+     exigia o pontinho no ponto de desconto inteiro à frente
+     da ave (~0,7 m no ar vazio a 32 m), não na ave — com a
+     ave na mira acendia só 24%/12% (pato/torcaz a 32 m) e
+     15%/5% a 40 m. Correção só pato/torcaz, velocidades
+     intactas e tordo sem tocar (velocidade, limiar, leque,
+     desconto e sensação): limiar torcaz 6,2→4,0 e pato
+     6,0→5,4; raio útil torcaz 0,25→0,265 e pato 0,31→0,315
+     (em voo ~0,39/0,56 m); núcleo vital: bago que passa no
+     centro útil (core×raio) conta coreMul — centro do leque
+     no corpo derruba, borda de asa fere e o segundo tiro
+     razoável derruba (dano já acumulava); desconto perdoado
+     nas aves grandes (previsão a 45% do tempo de voo: mira
+     na ave ou a meio desconto acerta, desconto inteiro
+     passa um toque à frente e ainda apanha); alcance e
+     energia aumentados a pedido ("aumenta o alcance...e o
+     impacto..."): energia por bago pato/aço 1,37→2,25 a
+     32 m e 0,34→1,75 a 50 m, torcaz/6/7 1,08→1,74 e
+     0,43→1,38; mira vermelha até 56 m (pato, era 46) e
+     54 m (torcaz, era 50), branca a 60 m/alto/cartucho
+     errado/protegido. DEPOIS, semiautomática, cartucho
+     certo, mira imperfeita a cruzar com o pontinho NA AVE,
+     derrubado/ferido e % de tiros em que acende: pato
+     32 m 98/2 acende 48%, 40 m 94/5 44%, 50 m 86/11 40%,
+     60 m 4/86 0%; torcaz 95/4 50%, 86/11 44%, 70/24 41%,
+     60 m 5/84 0%. A meio desconto derruba ainda mais
+     (pato 99/98/92, torcaz 98/92/78 a 32/40/50 m) e quem
+     disparou com vermelho derruba 91-100%. Antes, pontinho
+     na ave: pato 74/52/0% e torcaz 45/17/0% a 32/40/50 m. */
   var SPECIES={
-    torcaz:{name:'Torcaz',plural:'torcazes',hp:6.2,r:0.25,off:0.19,
+    torcaz:{name:'Torcaz',plural:'torcazes',hp:4.0,r:0.265,
+      off:0.19,core:0.55,coreMul:1.40,
       feather:[0x8b9bb4,0xb28b8e,0xf2f0e8]},
-    /* pato recalibra 2026-12-18 ("levam muitos tiros"): limiar
-       13 -> 6,0 e aço perde força depressa depois dos 42 m.
-       Simulação mira humana imperfeita (erro ~0,32 m a 32 m +
-       desconto residual), aço 4/5, semiautomática, derrubado/
-       ferido: antes 25 m 98/3, 32 m 89/11, 40 m 57/42, 50 m
-       1/96; depois 25 m 100/0, 32 m 98/2, 40 m 91/9 e 50 m
-       1/97 (fere sem cair: fora de alcance, mira branca),
-       60 m fora. Bagos de aço para derrubar:
-       4 a 25 m, 5 a 32 m, 6 a 40 m, 18 a 50 m. Velocidade
-       do pato intacta; outros animais sem mexer. */
-    pato:{name:'Pato-real',plural:'patos-reais',hp:6.0,r:0.31,
-      off:0.34,feather:[0x7d5a36,0xb4babe,0x14703c]},
+    pato:{name:'Pato-real',plural:'patos-reais',hp:5.4,r:0.315,
+      off:0.34,core:0.55,coreMul:1.30,
+      feather:[0x7d5a36,0xb4babe,0x14703c]},
     tordo:{name:'Tordo',plural:'tordos',hp:0.65,r:0.20,off:0.10,
       feather:[0x7d5a36,0xf0e0bc,0x6b4c2c]},
     pisco:{name:'Pisco',plural:'piscos',hp:1,r:0.10,off:0.07,
@@ -16014,8 +16061,12 @@ window.HUNT_SENS=1;
 
   var cur=0;                       /* arma na mão: 0,1,2 */
   var ammo=[2,3,4];
-  var cartIdx=1;                   /* 7/8 para começar */
-  var loadedCart=1;
+  /* começa com 6/7 de torcaz carregado: é a caça das
+     passagens e um só C chega ao aço 4/5 do pato (antes
+     começava em 7/8 de coelho e a mira vermelha nem acendia
+     para pato/torcaz sem trocar) */
+  var cartIdx=2;
+  var loadedCart=2;
   var aimHeld=false,touchAim=false;
   var cooldownUntil=0,switchUntil=0;
   var wasReloading=false;
@@ -16488,11 +16539,18 @@ window.HUNT_SENS=1;
   function woundReaction(t,dmg,dist,opts){
     var a=t.a,sp=t.sp,S=SPECIES[sp];
     var hp=a.huntHp,frac=hp/S.hp;
-    puff(t.cx,t.cy,t.cz,sp==='tordo'?16:28,S.feather,
-      t.kind==='bird'?1.5:1.0,1.5,t.kind==='bird'?1.4:2.6);
-    /* estremecimento do acerto, lê-se no animal */
-    a.bank=(a.bank||0)+rr(-0.42,0.42);
-    if(t.kind==='bird')a.heading+=rr(-0.14,0.14);
+    var bigBird=sp==='pato'||sp==='torcaz';
+    /* impacto lê-se sem tapar o segundo tiro: nuvem de penas
+       maior e mais tempo no ar no pato/torcaz */
+    puff(t.cx,t.cy,t.cz,
+      sp==='tordo'?16:(bigBird?42:28),S.feather,
+      t.kind==='bird'?(bigBird?1.9:1.5):1.0,
+      bigBird?1.8:1.5,t.kind==='bird'?1.4:2.6);
+    /* estremecimento e guinada do acerto, lê-se no animal */
+    a.bank=(a.bank||0)+rr(bigBird?-0.65:-0.42,
+      bigBird?0.65:0.42);
+    if(t.kind==='bird')a.heading+=rr(bigBird?-0.22:-0.14,
+      bigBird?0.22:0.14);
     if(t.kind==='bird'){
       var flying=a.state==='fly'||a.state==='flockfly';
       if(flying&&frac<0.30){
@@ -16505,7 +16563,7 @@ window.HUNT_SENS=1;
         a.state='hunt';a.huntState='glide';
         a.huntDownSince=0;
         markWounded(a,'bird',sp);
-        showMsg(S.name+' ferido — a cair perto…',3.4);
+        showMsg(S.name+' ferido — a cair perto…'+(opts.warn||''),3.6);
         return;
       }
       if(sp==='pato'&&frac<0.55&&
@@ -16518,8 +16576,8 @@ window.HUNT_SENS=1;
           window.HUNT_BIRD_API.flushOne(
             a.pair&&!a.pair.huntState?a.pair:a,
             player.x,player.z);
-        showMsg('Pato ferido na água — aproxima-te para cobrar',
-          3.6);
+        showMsg('Pato ferido na água — aproxima-te para cobrar'
+          +(opts.warn||''),3.8);
         return;
       }
       markWounded(a,'bird',sp);
@@ -16528,7 +16586,7 @@ window.HUNT_SENS=1;
       if(!flying&&window.HUNT_BIRD_API)
         window.HUNT_BIRD_API.flushOne(a,player.x,player.z);
       showMsg(S.name+(flying?' ferido — mais lento e baixo!'
-        :' ferido — levantou!'),2.8);
+        :' ferido — levantou!')+(opts.warn||''),3.2);
     }else{
       markWounded(a,'ter',sp);
       a.huntSpeedMul=frac<0.30?0.58:(frac<0.6?0.78:0.92);
@@ -16559,16 +16617,28 @@ window.HUNT_SENS=1;
       hint('Patos só nas passagens — proibido junto ao lago');
       return 'protected';
     }
+    /* cartucho errado paga-se E diz-se no ecrã: antes o aviso
+       do pato era tapado no mesmo instante pela mensagem de
+       ferido e o Cláudio só via a ave não cair */
+    var warn='';
     if(sp==='pato'&&opts.shotgun&&!opts.steel){
-      /* pato pede aço 4/5; chumbo fere pouco e avisa */
+      /* pato pede aço 4/5; chumbo fere pouco */
       dmg*=0.30;
-      hint('Pato pede aço 4/5 (C para trocar).');
+      warn=' · pato pede aço 4/5 (C)';
+    }else if(sp==='torcaz'&&opts.shotgun&&opts.cartId==='910'){
+      warn=' · torcaz pede 6/7 (C) — 9/10 fere sem derrubar';
     }
+    opts.warn=warn;
     ensureHp(a,sp);
     var hpBefore=a.huntHp;
     /* acerto lê-se no animal: penas a sair, estremecimento
-       claro e baque curto quando os bagos chegam */
-    a.huntShakeUntil=nowS+0.55;
+       claro, queda de asa um instante e baque curto quando
+       os bagos chegam (pato/torcaz mais tempo, sem tapar o
+       segundo tiro) */
+    var bigHit=sp==='pato'||sp==='torcaz';
+    a.huntShakeDur=bigHit?0.9:0.55;
+    a.huntShakeUntil=nowS+a.huntShakeDur;
+    if(bigHit&&t.kind==='bird')a.huntWingUntil=nowS+0.7;
     if(window.__huntAudio&&window.__huntAudio.hit)
       window.__huntAudio.hit(dist);
     /* chumbo miúdo não derruba javali/veado: fere e assusta */
@@ -16586,7 +16656,8 @@ window.HUNT_SENS=1;
     }
     if(opts.estragado){noCredit=true;reason='estragado';}
     if(a.huntHp<=0){
-      puff(t.cx,t.cy,t.cz,32,S.feather,1.6,1.6,
+      puff(t.cx,t.cy,t.cz,bigHit?48:32,S.feather,
+        bigHit?2.0:1.6,bigHit?1.9:1.6,
         t.kind==='bird'?1.4:2.6);
       if(t.kind==='bird')killBird(a,sp,
         {noCredit:noCredit,reason:reason});
@@ -16607,6 +16678,7 @@ window.HUNT_SENS=1;
         t.kind==='bird'?1.4:2.6);
       if(wounded.indexOf(a)<0)wounded.push(a);
       a.huntWoundT=6;
+      if(warn)showMsg(S.name+' raspado'+warn,3.4);
       return 'graze';
     }
     woundReaction(t,dmg,dist,opts);
@@ -16629,12 +16701,32 @@ window.HUNT_SENS=1;
       .normalize();
     return tmpD;
   }
-  function pelletEnergy(cart,dist){
+  function pelletEnergy(cart,dist,sp){
+    /* pato/torcaz: alcance e impacto aumentados a pedido do
+       Cláudio — energia por bago ~+65% a 32 m e várias vezes
+       mais a 50 m, com queda a sério depois dos 50-52 m para
+       o muito alto/longe continuar fora. Outras espécies com
+       a energia de sempre (tordo intocado). */
+    if(sp==='pato'||sp==='torcaz'){
+      var eb=cart.e0*1.28*Math.exp(-dist/(cart.decay*1.55));
+      if(cart.steel&&dist>50)eb*=Math.exp(-(dist-50)/8);
+      else if(!cart.steel&&dist>52)eb*=Math.exp(-(dist-52)/10);
+      return dist>90?0:eb;
+    }
     var e=cart.e0*Math.exp(-dist/cart.decay);
     if(cart.steel&&dist>42)e*=Math.exp(-(dist-42)/8);
     else if(dist>48)e*=Math.exp(-(dist-48)/13);
     if(dist>85)e=0;
     return e;
+  }
+  /* desconto perdoado nas aves grandes: a posição prevista
+     usa 45% do tempo de voo, por isso o pontinho na ave (ou
+     a meio desconto) está no tiro bom e a mira vermelha
+     acende com a ave na mira; desconto inteiro passa um
+     toque à frente e ainda apanha o leque. Tordo e restantes
+     com o desconto inteiro de sempre. */
+  function tofFrac(sp){
+    return (sp==='pato'||sp==='torcaz')?0.45:1;
   }
   function safetyBlock(origin,dir){
     for(var i=0;i<STRUCTURES.length;i++){
@@ -16691,7 +16783,7 @@ window.HUNT_SENS=1;
   var CART_OK={torcaz:['67','aco'],pato:['aco'],
     tordo:['910'],coelho:['78','67'],raposa:['67','aco'],
     javali:[],veado:[],pisco:[]};
-  var RANGE_OK={torcaz:50,pato:46,tordo:42,coelho:44,
+  var RANGE_OK={torcaz:54,pato:56,tordo:42,coelho:44,
     raposa:44};
   function setAimHot(hot,sp,dist,expDmg){
     aimHotState={hot:!!hot,sp:sp||null,
@@ -16702,7 +16794,9 @@ window.HUNT_SENS=1;
   var aimHotNext=0;
   function updateAimHot(){
     if(nowS<aimHotNext)return;
-    aimHotNext=nowS+0.04;
+    /* fresca a cada frame: a 40 ms a ave a cruzar já andou
+       ~0,6 m e o vermelho prometia um tiro que já passou */
+    aimHotNext=nowS+0.016;
     if(!active()||player.fly||FP_API.aimK()<0.55||
        FP_API.reloading()||ammo[cur]<=0){
       if(aimHotState.hot)setAimHot(false);
@@ -16716,7 +16810,7 @@ window.HUNT_SENS=1;
       setAimHot(false);return;
     }
     var targets=collectTargets(origin,dir,cur===2?300:110);
-    var best=null;
+    var best=null,wrongCart=null;
     for(var i=0;i<targets.length;i++){
       var t=targets[i],a=t.a,sp=t.sp;
       if(sp==='pisco')continue;
@@ -16725,7 +16819,8 @@ window.HUNT_SENS=1;
          a.huntState!=='glide'&&a.huntState!=='down')continue;
       /* onde estará quando o tiro chegar: é aí que o centro
          do leque tem de estar, não no corpo de agora */
-      var tof=t.dist/(cur===2?800:PELLET_SPEED);
+      var tof=t.dist/(cur===2?800:PELLET_SPEED)*
+        (cur===2?1:tofFrac(sp));
       var px=t.cx+t.vx*tof,py=t.cy+t.vy*tof,pz=t.cz+t.vz*tof;
       var dx=px-origin.x,dy=py-origin.y,dz=pz-origin.z;
       var along=dx*dir.x+dy*dir.y+dz*dir.z;
@@ -16744,19 +16839,44 @@ window.HUNT_SENS=1;
         good=perpDrop<t.r*0.72;
         expDmg=good?78:0;
       }else{
-        if(CART_OK[sp].indexOf(cart.id)<0)continue;
+        var bigAim=sp==='pato'||sp==='torcaz';
+        /* tolerância com a ave na mira: cresce com a
+           distância como o erro humano e o desconto, para
+           acender de forma legível dentro do alcance novo
+           (tordo com a tolerância de sempre) */
+        var perpMax=bigAim
+          ?Math.min(0.62,Math.max(0.45,along*0.013))
+          :Math.max(0.34,t.r*0.92);
+        if(CART_OK[sp].indexOf(cart.id)<0){
+          /* ave grande na mira com cartucho errado: branca,
+             mas diz-se porquê, para não parecer avaria */
+          if(bigAim&&along<=(RANGE_OK[sp]||44)&&perp<perpMax)
+            wrongCart=sp;
+          continue;
+        }
         if(along>(RANGE_OK[sp]||44))continue;
-        /* tolerância pequena ligada ao desconto: centro do
-           leque perto do centro útil previsto */
-        if(perp>Math.max(0.34,t.r*0.92))continue;
-        var sigma=WEAPONS[cur].sigma*cart.spread*along;
+        if(perp>perpMax)continue;
+        /* mesmo leque do disparo, incluindo o alargamento a
+           andar — a conta do vermelho é a conta do tiro */
+        var moveSp=Math.hypot(player.vx,player.vz);
+        var sigma=WEAPONS[cur].sigma*cart.spread*along*
+          (1+clamp(moveSp/6,0,1)*0.55);
         var p0=1-Math.exp(-(t.r*t.r)/(2*sigma*sigma));
         var pHit=p0*Math.exp(-(perp*perp)/
           (2*(sigma*sigma+t.r*t.r/4)));
-        expDmg=cart.pellets*pHit*pelletEnergy(cart,along);
+        expDmg=cart.pellets*pHit*
+          pelletEnergy(cart,along,sp);
+        /* núcleo vital entra na conta, com desconto; e a
+           fórmula do dano esperado é calibrada para baixo
+           nas aves grandes, onde sobrestimava a longe */
+        if(SPECIES[sp].coreMul)
+          expDmg*=1+(SPECIES[sp].coreMul-1)*0.4;
+        if(bigAim)expDmg*=0.82;
         /* vermelho só com margem sobre o limiar que falta:
-           tiro bom a sério, não raspão com sorte */
-        good=expDmg>=hpLeft*1.15;
+           tiro bom a sério, não raspão com sorte — mas com a
+           ave na mira dentro do alcance acende (ver números
+           junto a SPECIES) e a 60 m/alto continua branca */
+        good=expDmg>=hpLeft*(bigAim?1.35:1.15);
       }
       if(!good)continue;
       if(terrainBlocks(origin,dir,along))continue;
@@ -16764,7 +16884,12 @@ window.HUNT_SENS=1;
         best={sp:sp,dist:along,expDmg:expDmg};
     }
     if(best)setAimHot(true,best.sp,best.dist,best.expDmg);
-    else setAimHot(false);
+    else{
+      setAimHot(false);
+      if(wrongCart)hint(wrongCart==='pato'
+        ?'Pato na mira — aço 4/5 (C para trocar)'
+        :'Torcaz na mira — 6/7 ou aço (C para trocar)');
+    }
   }
 
   function fire(){
@@ -16872,7 +16997,7 @@ window.HUNT_SENS=1;
          apanha o leque, desconto a mais passa à frente */
       var targets2=collectTargets(origin,dir,105);
       targets2.forEach(function(tt){
-        var tof=tt.dist/PELLET_SPEED;
+        var tof=tt.dist/PELLET_SPEED*tofFrac(tt.sp);
         tt.ax=tt.cx+tt.vx*tof;
         tt.ay=tt.cy+tt.vy*tof;
         tt.az=tt.cz+tt.vz*tof;
@@ -16899,7 +17024,22 @@ window.HUNT_SENS=1;
           /* energia pela distância inclinada: ave alta/
              longe recebe bagos fracos — raspa, não derruba;
              além de 85 m o leque só se lê, não mata */
-          var e=pelletEnergy(cart,bestHit);
+          var e=pelletEnergy(cart,bestHit,bestT.sp);
+          /* núcleo vital (pato/torcaz): bago que passa no
+             centro útil do corpo conta mais — tiro bem posto
+             derruba logo, borda da asa só fere */
+          var spB=SPECIES[bestT.sp];
+          if(spB.coreMul){
+            var cdx=bestT.ax-origin.x,cdy=bestT.ay-origin.y,
+                cdz=bestT.az-origin.z;
+            var calong=cdx*pd.x+cdy*pd.y+cdz*pd.z;
+            var cperp2=cdx*cdx+cdy*cdy+cdz*cdz-calong*calong;
+            var coreR=bestT.r*spB.core;
+            if(cperp2<coreR*coreR){
+              e*=spB.coreMul;
+              bestT.coreHits=(bestT.coreHits||0)+1;
+            }
+          }
           bestT.dmg+=e;
           bestT.hitDist=bestHit;
         }
@@ -16917,7 +17057,7 @@ window.HUNT_SENS=1;
           cart.e0>=2.6&&t.hitDist<17&&
           t.dmg>SPECIES[t.sp].hp*3;
         results.push(applyDamage(t,t.dmg,t.hitDist,
-          {shotgun:true,steel:cart.steel,
+          {shotgun:true,steel:cart.steel,cartId:cart.id,
            estragado:estragado}));
       });
       /* leitura do tiro: leque junto ao animal mais
@@ -17289,7 +17429,9 @@ window.HUNT_SENS=1;
       refreshHUD();return CARTS[cartIdx].id;},
     shotModel:function(){
       var sp={};Object.keys(SPECIES).forEach(function(k){
-        sp[k]={hp:SPECIES[k].hp,r:SPECIES[k].r};});
+        sp[k]={hp:SPECIES[k].hp,r:SPECIES[k].r,
+          core:SPECIES[k].core||null,
+          coreMul:SPECIES[k].coreMul||null};});
       return {pelletSpeed:PELLET_SPEED,
         sigma:WEAPONS.map(function(w){return w.sigma;}),
         carts:CARTS.map(function(c){return {id:c.id,
@@ -17413,7 +17555,7 @@ window.HUNT_SENS=1;
     WORLD_ANIMALS.forEach(function(b){
       if(b.huntShakeUntil&&nowS<b.huntShakeUntil)
         b.bank+=(Math.sin(nowS*52+b.phase*7)*0.38)*
-          ((b.huntShakeUntil-nowS)/0.55);
+          ((b.huntShakeUntil-nowS)/(b.huntShakeDur||0.55));
     });
     updateParticles(dt);
     updateWounded(dt);
