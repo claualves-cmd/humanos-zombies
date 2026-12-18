@@ -171,12 +171,12 @@
 <div class="hud" id="mapWrap">
   <canvas id="minimap" width="296" height="296"></canvas>
   <div id="mapCoords">—</div>
-  <div>quadrícula = 250 m · lagos a azul · ▲ acampamento · casas a branco/castanho · palanques a verde · rochedos enormes a cinzento</div>
+  <div>quadrícula = 250 m · lagos a azul · ▲ acampamento · casas a branco/castanho · palanques a verde · rochedos a cinzento · pontos laranja/castanhos = grupos de animais terrestres</div>
 </div>
 <div class="hud" id="statusLine">Clica para olhar com o rato · WASD anda · Shift corre · V muda de vista · F voa · Esc liberta</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
-  <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span></span></div>
+  <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho e corvo PSX (amostra grátis) em aprovação nas pontas da fila, botão PSX ▶ · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span></span></div>
 <div class="hud" id="testBar">
   <button class="btn" id="specPrevBtn" type="button">◀ ÁRVORE</button>
   <button class="btn" id="specNextBtn" type="button">ÁRVORE ▶</button>
@@ -187,6 +187,7 @@
   <button class="btn" id="tendaBtn" type="button">TENDA ▶</button>
   <button class="btn" id="rochedoBtn" type="button">ROCHEDO ▶</button>
   <button class="btn" id="animalBtn" type="button">ANIMAL ▶</button>
+  <button class="btn" id="psxBtn" type="button">PSX ▶</button>
   <button class="btn viewBtn" data-view="perfil" type="button">PERFIL</button>
   <button class="btn viewBtn" data-view="frente" type="button">FRENTE</button>
   <button class="btn viewBtn" data-view="tres" type="button">3/4</button>
@@ -279,9 +280,9 @@
     11 a 16 m de alto: aprovados todos, estão agora <b>espalhados<br>
     aleatoriamente pelos grandes espaços vazios do mapa</b>,<br>
     marcados a cinzento no mini-mapa; aqui ficam como referência.<br>
-    Botões <b>CASA ▶</b>, <b>ABRIGO ▶</b>, <b>TORRE ▶</b>, <b>CERCA ▶</b>, <b>TENDA ▶</b>, <b>ROCHEDO ▶</b> e <b>ANIMAL ▶</b> vêem um espécime de cada vez.<br>
+    Botões <b>CASA ▶</b>, <b>ABRIGO ▶</b>, <b>TORRE ▶</b>, <b>CERCA ▶</b>, <b>TENDA ▶</b>, <b>ROCHEDO ▶</b>, <b>ANIMAL ▶</b> e <b>PSX ▶</b> vêem um espécime de cada vez.<br>
     Os <b>animais já estão no mapa</b> (pisco ~14 cm e<br>
-    pardal ~15 cm a tamanho real; <b>torcaz e pato-real ampliados</b><br>
+    tordo ~23 cm a tamanho real; <b>torcaz e pato-real ampliados</b><br>
     para se lerem à distância — pato ~1,2 m e corpulento) e em<br>
     <b>quantidades naturais</b>: <b>6 bandos de pombo-torcaz</b> a<br>
     alimentar-se nos campos e a cruzar o mapa em rotas frequentes —<br>
@@ -291,36 +292,62 @@
     aproximares, nadam para longe,<br>
     levantam bem alto em grupo e vão pousar <b>noutro lago</b>,<br>
     como em caçada a sério — vista <b>PATOS</b>; <b>piscos</b><br>
-    territoriais pelo mato e margens e <b>colónias de pardais</b> junto<br>
-    às casas, quintais e acampamento. Mapa vivo, sem exagero: saltitam,<br>
-    bicam, nadam e levantam voo se te aproximares demais.<br>
+    territoriais pelo mato e margens; e <b>tordos</b> — os pardais<br>
+    mudaram de pele — <b>sozinhos ou em seguidas pequenas</b>, entre<br>
+    a <b>dormida nos pinheiros altos</b> e a <b>comida nas oliveiras</b>,<br>
+    a correr e bicar no chão debaixo das copas, ariscos a levantar<br>
+    com um «tchick» seco para o mato — vista <b>TORDOS</b>. Mapa vivo,<br>
+    sem exagero: saltitam, bicam, nadam e levantam voo se te<br>
+    aproximares demais.<br>
     No arco poente do Campo de Testes ficam os espécimes rigados<br>
     ampliados nos poleiros, como referência de perto.<br>
     <b>Animais terrestres já no mapa</b>, em <b>quantidades naturais</b><br>
     e com <b>machos, fêmeas e crias</b> nas proporções certas:<br>
-    <b>coelhos</b> de <b>orelhas grandes</b> em colónias junto às luras,<br>
-    a pastar e a fugir em ziguezague para a toca; <b>javalis</b><br>
-    castanhos de focinho rosa em varas de fêmeas e <b>leitões</b><br>
-    riscados, mais machos solitários de presas; <b>veados sika</b><br>
-    castanhos e creme em grupos — machos com <b>hastes</b>, fêmeas<br>
-    e crias pintadas — ariscos a fugir aos saltos; e <b>raposas</b><br>
-    laranja de peito branco em territórios espaçados, casais<br>
-    e crias junto à toca. Vistas <b>COELHOS</b>, <b>JAVALIS</b>,<br>
-    <b>VEADOS</b> e <b>RAPOSAS</b> na tecla <b>V</b>. E ainda <b>borboletas</b><br>
+    <b>coelhos</b> de <b>orelhas grandes</b> em 10 colónias junto às luras,<br>
+    espalhadas por todo o mapa, a pastar e a fugir em<br>
+    ziguezague para a toca; <b>javalis</b> em 6 varas mais<br>
+    machos solitários, <b>veados</b> em 6 grupos pequenos —<br>
+    nunca mais de 15 juntos — e <b>raposas</b> em 8 territórios.<br>
+    <b>Javalis</b><br>
+    castanhos de <b>olhos pequenos sob a sobrancelha</b>, disco com<br>
+    narinas e crina baixa, em varas de fêmeas e <b>leitões</b> de<br>
+    riscas ao comprido, mais machos solitários de presas;<br>
+    <b>veados sika</b> de corpo robusto, peito fundo e barriga<br>
+    cheia, pescoço grosso nos machos, <b>pintas</b><br>
+    nos flancos e <b>espelho branco</b> na garupa, em grupos —<br>
+    machos de gola e <b>hastes</b>, fêmeas e crias mais pintadas —<br>
+    ariscos a fugir aos saltos; e <b>raposas</b> laranja de peito<br>
+    branco em <b>postura alerta</b>, orelhas direitas e cauda em<br>
+    escova de ponta branca, em territórios espaçados, casais<br>
+    e crias junto à toca. Formas <b>arredondadas, sem arestas<br>
+    vivas</b>, estudadas nos animais reais. Os <b>pontos laranja e<br>
+    castanhos no mini-mapa</b> marcam os grupos, e as vistas<br>
+    <b>COELHOS</b>, <b>JAVALIS</b>, <b>VEADOS</b> e <b>RAPOSAS</b> na tecla <b>V</b><br>
+    apontam ao grupo onde ele está, com tempo para os ver<br>
+    antes de fugirem. E ainda <b>borboletas</b><br>
     de várias cores sobre os prados e margens, e <b>libelinhas</b><br>
     azuis, verdes, vermelhas e douradas a patrulhar os lagos<br>
     e a pousar nos juncos — vista <b>LIBELINHAS</b>.<br>
     No arco norte do Campo de Testes ficam os espécimes<br>
     rigados ampliados, com régua de 2 m e o tamanho real na<br>
     placa, como referência de perto — botão <b>ANIMAL ▶</b>.<br>
+    Nas pontas da fila, <b>em aprovação e ainda fora do mapa</b>,<br>
+    a <b>amostra grátis do PSX Animals</b>: <b>coelho PSX</b> ao lado<br>
+    do coelho atual, para comparar o estilo pixelizado com o<br>
+    mundo limpo, e <b>corvo PSX</b> na outra ponta — os dois<br>
+    rigados, a repetir as posturas e o movimento naturais,<br>
+    textura aos quadradinhos como no pack. Botão <b>PSX ▶</b><br>
+    vê um de cada vez; nada foi comprado.<br>
     Modelos “Pigeon” (recolorido para torcaz), “Mallard Duck”,<br>
-    “Robin” e “House Sparrow” by vinish.dev<br>
+    “Robin” e “House Sparrow” (repintado para tordo) by vinish.dev<br>
     (https://vinish.dev/free-3d-models/), CC BY 4.0.<br>
     Coelho “Rabbit” by LowPolyCrate<br>
     (https://lowpolycrate.itch.io/free-animated-animals-creatures);<br>
     javali, veado sika e raposa by Kobo Assets<br>
     (https://kobo-assets.itch.io/japanese-low-poly-animals) —<br>
-    uso comercial livre, sem crédito obrigatório.</p>
+    uso comercial livre, sem crédito obrigatório.<br>
+    PSX Animals Free by heyheythere -
+    https://heyheythere.itch.io/psx-animals - CC BY 4.0</p>
     <div class="modeRow">
       <button class="modeBtn" id="enterBtn" type="button" disabled>A CONSTRUIR O TERRENO…</button>
       <button class="modeBtn alt" id="enterTestBtn" type="button" disabled>CAMPO DE TESTES</button>
@@ -6570,7 +6597,11 @@ var ROCHEDO_SPECS=[
    kind:'rochedo',x:42,z:-58,rot:-0.20,w:15,h:16,d:12,focusR:42}
 ];
 /* Animais rigados (2026-12-17): pombo-torcaz, pato-real,
-   pisco-de-peito-ruivo e pardal, modelos GLB rigados e
+   pisco-de-peito-ruivo e tordo (2026-12-18: o pardal mudou
+   de pele a pedido do Cláudio; o modelo rigado continua a
+   ser o "House Sparrow" repintado em castanho quente e o
+   id 'pardal' fica por ser a chave dos dados embutidos),
+   modelos GLB rigados e
    animados de vinish.dev (CC BY 4.0, crédito no ecrã
    inicial; o torcaz é o "Pigeon" recolorido). Aprovados e
    já no mapa a tamanho real (buildWorldAnimals, mais
@@ -6587,8 +6618,8 @@ var ANIMAL_SPECS=[
   {id:'pisco',name:'Pisco-de-peito-ruivo',sub:'rigado · ampliado ×9 · real ~14 cm',
    kind:'animal',file:'assets/pisco.glb',src:'assets/ave-pisco-data.js',scale:9,tint:0,
    x:-69,z:8,rot:1.65,w:2,h:3.6,d:1.2,focusR:11},
-  {id:'pardal',name:'Pardal',sub:'rigado · ampliado ×9 · real ~15 cm',
-   kind:'animal',file:'assets/pardal.glb',src:'assets/ave-pardal-data.js',scale:9,tint:0,
+  {id:'pardal',name:'Tordo',sub:'rigado · pele nova · real ~23 cm',
+   kind:'animal',file:'assets/pardal.glb',src:'assets/ave-pardal-data.js',scale:9,tint:0xe2c491,
    x:-68,z:27,rot:1.80,w:2,h:3.6,d:1.2,focusR:11},
   /* Terrestres em aprovação (2026-12-17, pedido do Cláudio):
      coelho da LowPolyCrate (13 clips) e javali, veado sika e
@@ -6628,7 +6659,29 @@ var ANIMAL_SPECS=[
    kind:'animal',file:'assets/raposa.glb',scale:2,tint:0,ground:true,
    src:'assets/terrestres-data.js',
    clips:['Idle','Walk','Run','Interact','Roar'],
-   x:24,z:-29,rot:0.14,w:2.4,h:1.45,d:2.4,focusR:4.6}
+   x:24,z:-29,rot:0.14,w:2.4,h:1.45,d:2.4,focusR:4.6},
+  /* Amostra gratis do PSX Animals (heyheythere, 2026-12-18,
+     pedido do Claudio: "Testa a amostra gratis do PSX no Campo
+     de Testes, sem comprar nada"): coelho e corvo rigados com
+     as 21 animacoes dos dois, CC BY 4.0 com credito no ecra
+     inicial, descarregados da demo gratuita da pagina do pack
+     (o pack completo continua por comprar). So especimes em
+     aprovacao, ainda fora do mapa: nas pontas da fila norte,
+     o coelho PSX ao lado do coelho atual com a mesma ampliacao
+     x3,2 para comparar o estilo PS1 pixelizado com o mundo
+     limpo, o corvo PSX na outra ponta. Textura em nearest
+     (quadradinhos) como manda o pack; clips naturais em ciclo,
+     sem attack/hit/death. */
+  {id:'psx-coelho',name:'Coelho PSX',sub:'amostra grátis · ×3,2 · real ~34 cm · em aprovação',
+   kind:'animal',file:'assets/psx-coelho.glb',scale:3.2,tint:0,ground:true,
+   src:'assets/psx-data.js',psx:true,
+   clips:['idle','eat','alert','walk','run','lie_down','lying'],
+   x:-40,z:-29,rot:-0.10,w:1.6,h:1.1,d:1.6,focusR:3.8},
+  {id:'psx-corvo',name:'Corvo PSX',sub:'amostra grátis · ×4 · real ~25 cm · em aprovação',
+   kind:'animal',file:'assets/psx-corvo.glb',scale:4,tint:0,ground:true,
+   src:'assets/psx-data.js',psx:true,
+   clips:['idle','eat','alert','walk','run','fly','glide','sit'],
+   x:40,z:-29,rot:0.10,w:2.2,h:1.0,d:2.0,focusR:4.2}
 ];
 var ANIMAL_ANIMS=[]; /* mixers dos espécimes, atualizados no ciclo */
 /* Carga dos animais (corrigida 2026-12-17: os poleiros
@@ -6659,6 +6712,14 @@ function loadAnimalSpecimens(){
     bird.rotation.y=spec.rot;
     bird.traverse(function(o){
       if(o.isMesh)o.frustumCulled=false;
+      /* PSX: textura em nearest, sem mipmaps, para os
+         quadradinhos se lerem como no pack (README do autor) */
+      if(spec.psx&&o.material&&o.material.map){
+        o.material.map.magFilter=THREE.NearestFilter;
+        o.material.map.minFilter=THREE.NearestFilter;
+        o.material.map.generateMipmaps=false;
+        o.material.map.needsUpdate=true;
+      }
       if(spec.tint&&o.material&&
          (o.material.name==='Plumage'||o.material.name==='Feather')){
         o.material=o.material.clone();
@@ -6675,7 +6736,8 @@ function loadAnimalSpecimens(){
         actions[n]=mixer.clipAction(clip);
         /* posturas de uma vez (sentar, escavar, interagir,
            bramir): param no fim em vez de saltar para o início */
-        if(n==='Sit_Up'||n==='Dig'||n==='Interact'||n==='Roar'){
+        if(n==='Sit_Up'||n==='Dig'||n==='Interact'||n==='Roar'||
+           n==='lie_down'||n==='sit'){
           actions[n].setLoop(THREE.LoopOnce,1);
           actions[n].clampWhenFinished=true;
         }
@@ -6689,7 +6751,7 @@ function loadAnimalSpecimens(){
     }
     animalsLoaded++;
     animalStatus(animalsLoaded>=ANIMAL_LOAD.length
-      ?' · espécimes prontos ✓ · aves e terrestres no mapa (ANIMAL ▶)'
+      ?' · espécimes prontos ✓ · aves e terrestres no mapa (ANIMAL ▶) · PSX em aprovação (PSX ▶)'
       :' · animais a carregar… '+animalsLoaded+'/'+ANIMAL_LOAD.length);
   }
   function fail(entry,err){
@@ -8882,7 +8944,7 @@ await yieldFrame('casa 1');
    1 m, olho do jogador a 1,7 m, sem ampliação nenhuma:
    pombo-torcaz ~42 cm de comprimento e ~78 cm de
    envergadura, pisco ~14 × ~21 cm
-   e pardal ~15 × ~23 cm (variação individual de ±6%).
+   e tordo ~23 × ~34 cm (variação individual de ±6%).
    Quantidades naturais e mapa vivo, sem exagero: 6 bandos
    de torcazes (14–24) a alimentar-se nos campos, pousar
    nas árvores e voar entre sítios; patos-reais ampliados
@@ -8891,10 +8953,14 @@ await yieldFrame('casa 1');
    junto às margens e aos caminhos) a nadar,
    debicar e levantar em voos curtos; 72 piscos
    territoriais espaçados pelo mato, margens e casas;
-   colónias de pardais (14–20) junto às casas, quintais e
-   acampamento. Movimento constante: saltitar, bicar,
+   72 tordos sozinhos ou em seguidas de 1–4 entre a dormida
+   nos pinheiros altos e a comida nas oliveiras (2026-12-18:
+   os pardais mudaram de pele e de vida, pelo conhecimento
+   do Cláudio — tordos raramente em bandos, da dormida para
+   as oliveiras; eucaliptos ainda não há no mundo).
+   Movimento constante: saltitar, bicar,
    nadar, voos curtos e bandos a levantar — com distâncias
-   de fuga reais (torcaz ~40 m, pato ~19 m, pardal ~11 m,
+   de fuga reais (torcaz ~40 m, pato ~19 m, tordo ~16 m,
    pisco ~6 m). Os GLB rigados têm ~47 mil triângulos
    cada: centenas deles rebentavam o telemóvel, por isso
    no mundo cada espécie/sexo é uma só malha instanciada
@@ -8903,8 +8969,8 @@ await yieldFrame('casa 1');
    planar em voo) — 6 draw calls para ~350 aves. Os
    espécimes GLB ampliados ficam no Campo de Testes como
    referência de perto. */
-var WORLD_ANIMALS=[],ANIMAL_FLOCKS=[],ANIMAL_COLONIES=[],
-    DUCK_GROUPS=[],WORLD_ANIMAL_COUNT=0;
+var WORLD_ANIMALS=[],ANIMAL_FLOCKS=[],TORDO_PARTIES=[],
+    DUCK_GROUPS=[],WORLD_ANIMAL_COUNT=0,TORDO_VISTA=null;
 var ANIMAL_TIME={value:0};
 var updateWorldAnimals=function(){};
 await yieldFrame('animais no mapa');
@@ -8963,6 +9029,21 @@ await yieldFrame('animais no mapa');
         P.bodyW*0.40,P.bodyH*0.40,L*0.17,-0.25);
     ell(pal.belly,0,P.bodyY-P.bodyH*0.34,L*0.02,
         P.bodyW*0.38,P.bodyH*0.30,L*0.22,0);
+    /* peito pintado do tordo: pintas escuras em seta sobre o
+       creme, em fileiras desencontradas do pescoço à barriga */
+    if(P.spots){
+      var spotRows=[[-0.55,0.30],[0,0.42],[0.55,0.30],
+        [-0.80,0.02],[-0.28,0.10],[0.28,0.10],[0.80,0.02],
+        [-0.55,-0.28],[0,-0.20],[0.55,-0.28],
+        [-0.30,-0.52],[0.30,-0.52],[0,-0.72]];
+      spotRows.forEach(function(sp2){
+        var sx3=sp2[0]*P.bodyW*0.34;
+        var sy3=P.bodyY+sp2[1]*P.bodyH*0.42;
+        var sz3=L*0.16+L*0.165*Math.sqrt(Math.max(0.05,
+          1-sp2[0]*sp2[0]*0.55-sp2[1]*sp2[1]*0.45));
+        ell(pal.spot,sx3,sy3,sz3,L*0.030,L*0.042,L*0.020,0.35);
+      });
+    }
     /* cabeça, coroa, face/bibe e mancha do pescoço */
     ell(pal.head,0,P.headY,P.headZ,P.headR*0.92,P.headR,P.headR);
     ell(pal.crown,0,P.headY+P.headR*0.42,P.headZ-P.headR*0.22,
@@ -9134,22 +9215,21 @@ await yieldFrame('animais no mapa');
       pal:{body:0x6b5a43,breast:0xd95f26,belly:0xe8ddc8,head:0x6b5a43,
         crown:0x5d4e3a,face:0xd95f26,wing:0x5d4e3a,wingTip:0x463a2c,
         tail:0x5d4e3a,tailBand:0x463a2c,beak:0x2c241c,leg:0x5d4630}},
-    pardalM:{L:0.15,W:0.23,bodyW:0.052,bodyH:0.058,bodyY:0.065,
-      headR:0.025,headZ:0.040,headY:0.100,chord:0.062,sweep:0.034,
-      wingLead:0.038,wingY:0.086,tailW:0.038,tailUp:0.008,leg:0.034,
-      beak:0.016,beakType:'cone',barAt:0.34,fold:0.056,foldY:0.008,foldBase:0.022,foldTaper:0.008,
-      pal:{body:0x7a5a3c,breast:0xb9b4aa,belly:0xcac4b8,head:0xb9b4aa,
-        crown:0x8a8d90,bib:0x1c1a18,neck:0x8a4a2c,wing:0x6e4e30,
-        wingTip:0x4c3822,bar:0xf0ece2,tail:0x5d4630,tailBand:0x463222,
-        beak:0x1c1a18,leg:0x8a6a52}},
-    pardalF:{L:0.15,W:0.23,bodyW:0.052,bodyH:0.058,bodyY:0.065,
-      headR:0.025,headZ:0.040,headY:0.100,chord:0.062,sweep:0.034,
-      wingLead:0.038,wingY:0.086,tailW:0.038,tailUp:0.008,leg:0.034,
-      beak:0.016,beakType:'cone',barAt:0.34,fold:0.056,foldY:0.008,foldBase:0.022,foldTaper:0.008,
-      pal:{body:0x9a7c58,breast:0xc4b49a,belly:0xd4c6ac,head:0xa8895e,
-        crown:0x8a6f4a,face:0xd8c8a8,wing:0x7d6242,wingTip:0x5d4830,
-        bar:0xe8e0cc,tail:0x6e5638,tailBand:0x54402a,beak:0x6e5638,
-        leg:0x8a6a52}}
+    /* tordo-comum (2026-12-18, pedido do Cláudio: "os pardais,
+       se mudasses os skins, podiam ser os tordos"): pele nova
+       no lugar dos pardais — dorso castanho quente, peito
+       creme pintado de escuro, barra alar ocre, bico fino e
+       comprido, patas compridas e postura direita. Macho e
+       fêmea iguais, como na natureza: uma só pele. */
+    tordo:{L:0.23,W:0.34,bodyW:0.062,bodyH:0.070,bodyY:0.088,
+      headR:0.027,headZ:0.056,headY:0.138,chord:0.086,sweep:0.046,
+      wingLead:0.052,wingY:0.118,tailW:0.052,tailUp:0.010,leg:0.050,
+      beak:0.025,beakType:'point',barAt:0.36,spots:true,
+      fold:0.082,foldY:0.010,foldBase:0.027,foldTaper:0.010,
+      pal:{body:0x7d5a36,breast:0xf0e0bc,belly:0xf4ecd6,head:0x7d5a36,
+        crown:0x6b4c2c,face:0xe9d9b4,spot:0x3a2a18,wing:0x6b4c2c,
+        wingTip:0x4a341e,bar:0xd9b878,tail:0x6b4c2c,tailBand:0x5d4226,
+        beak:0x3a2c1c,leg:0xa87a5c}}
   };
   var BEHAVIOUR={
     torcaz:{flapHz:5.2,flapAmp:0.75,flySpeed:15,groundPitch:0.06,
@@ -9161,8 +9241,10 @@ await yieldFrame('animais no mapa');
       walk:0.30,flush:19},
     pisco:{flapHz:11,flapAmp:0.85,flySpeed:7.5,groundPitch:-0.20,
       walk:0.55,flush:6.5},
-    pardal:{flapHz:12,flapAmp:0.85,flySpeed:9,groundPitch:-0.10,
-      walk:0.65,flush:11}
+    /* tordo: voo direito e forte, postura direita a vigiar,
+       corridinhas no chão e fuga arisca aos ~16 m */
+    tordo:{flapHz:9,flapAmp:0.80,flySpeed:13,groundPitch:-0.30,
+      walk:0.85,flush:16}
   };
 
   /* ---------- sítios: campos abertos e árvores reais ---------- */
@@ -9418,26 +9500,172 @@ await yieldFrame('animais no mapa');
     }
   }
 
-  /* ----- pardais: colónias junto a casas e acampamento ----- */
-  var yardC=yardPoint(46,13);
-  var COLONY_DEFS=[
-    {n:20,x:27,z:224},{n:18,x:yardC[0],z:yardC[1]},
-    {n:16,x:150,z:-278},{n:14,x:-596,z:-341},
-    {n:16,x:CAMP.x-8,z:CAMP.z+9}
-  ];
-  COLONY_DEFS.forEach(function(def){
-    var colony={birds:[],cx:def.x,cz:def.z,mode:'feed',
-      t:rr(30,65),trees:treesNear(def.x,def.z,48)};
-    for(var i=0;i<def.n;i++){
-      var a=rand()*Math.PI*2,d=Math.sqrt(rand())*6.5;
-      var x=def.x+Math.cos(a)*d,z=def.z+Math.sin(a)*d;
-      var b=addBird('pardal',i%2===0?'pardalM':'pardalF',
-        x,terrainHeight(x,z),z);
-      b.group=colony;b.homeX=def.x;b.homeZ=def.z;b.homeR=7.5;
-      colony.birds.push(b);
+  /* ----- tordos: dormida e oliveiras, sozinhos ou seguidos -----
+     Pedido do Cláudio (2026-12-18): "os pardais, se mudasses
+     os skins, podiam ser os tordos". Pele nova (VARIANTS) e
+     vida nova pelo conhecimento dele: tordos normalmente
+     sozinhos ou seguidos, raramente em bandos; da dormida
+     (nos eucaliptos — ainda não há eucaliptos no mundo, por
+     agora pinheiros altos) para a comida nas oliveiras.
+     Sítios tirados do mapa real: manchas de oliveiras para
+     comer, manchas de pinheiros altos para dormir, ligadas
+     por voos de ida e volta em seguidas de 1–4, um atrás do
+     outro, nunca um bando. No chão debaixo das oliveiras
+     correm, param direitos a vigiar e bicam; ariscos,
+     levantam aos ~16 m com um «tchick» seco direito ao mato. */
+  function speciesSites(spIdx,radius,minSpacing,maxSites,minCount){
+    var cand=[];
+    for(var i=0;i<TREE_ITEMS.length;i+=7){
+      var t=TREE_ITEMS[i];
+      if(t.sp!==spIdx)continue;
+      if(t.x*t.x+t.z*t.z<150*150)continue; /* campo de testes livre */
+      var li=lakeInfo(t.x,t.z);
+      if(li&&li.q<1.15)continue;
+      var near=treesNear(t.x,t.z,radius).filter(function(o){
+        return o.sp===spIdx;});
+      if(near.length>=minCount)
+        cand.push({x:t.x,z:t.z,trees:near,n:near.length});
     }
-    ANIMAL_COLONIES.push(colony);
+    cand.sort(function(a,b){return b.n-a.n;});
+    var sites=[];
+    cand.forEach(function(c){
+      if(sites.length>=maxSites)return;
+      var ok=true;
+      sites.forEach(function(s){
+        if(Math.hypot(s.x-c.x,s.z-c.z)<minSpacing)ok=false;});
+      if(ok)sites.push(c);
+    });
+    return sites;
+  }
+  var oliveSites=speciesSites(3,60,240,9,7);
+  if(oliveSites.length<4)oliveSites=speciesSites(3,60,200,9,4);
+  var roostSites=speciesSites(0,55,380,5,8);
+  if(roostSites.length<3)roostSites=speciesSites(0,55,300,5,5);
+  /* rede de segurança (não devia acontecer): sítios antigos */
+  if(!oliveSites.length)oliveSites=[{x:27,z:224,
+    trees:treesNear(27,224,55),n:0}];
+  if(!roostSites.length)roostSites=[{x:-300,z:560,
+    trees:treesNear(-300,560,55),n:0}];
+
+  function tordoArc(b,x,z){
+    /* voo direito e baixo, mas acima das copas no caminho */
+    return clamp(Math.hypot(x-b.x,z-b.z)*0.10,1.2,26);
+  }
+  function tordoFeedDest(party,b,delay,instant){
+    var tree=party.feed.trees.length?pick(party.feed.trees):null;
+    var gx=tree?tree.x:party.feed.x,gz=tree?tree.z:party.feed.z;
+    b.homeX=gx;b.homeZ=gz;b.homeR=6.5;b.feedTree=tree;
+    if(tree&&rand()<0.30){
+      var p=perchFromTree(tree,rr(0.45,0.70));
+      if(instant){b.x=p.x;b.y=p.y;b.z=p.z;b.perchY=p.y;b.state='perch';}
+      else flyTo(b,p.x,p.y,p.z,'perch',tordoArc(b,p.x,p.z),delay);
+    }else{
+      var a=rand()*Math.PI*2,d=rr(1.2,4.5);
+      var x=gx+Math.cos(a)*d,z=gz+Math.sin(a)*d;
+      if(instant){b.x=x;b.z=z;b.y=terrainHeight(x,z);b.gy=b.y;
+        b.state='ground';}
+      else flyTo(b,x,terrainHeight(x,z),z,'ground',
+        tordoArc(b,x,z),delay);
+    }
+    b.t=rr(6,20);
+  }
+  function tordoRoostDest(party,b,delay,instant){
+    var tree=party.roost.trees.length?pick(party.roost.trees):null;
+    b.homeX=party.roost.x;b.homeZ=party.roost.z;b.homeR=8;
+    if(tree){
+      var p=perchFromTree(tree,rr(0.55,0.85));
+      if(instant){b.x=p.x;b.y=p.y;b.z=p.z;b.perchY=p.y;b.state='perch';}
+      else flyTo(b,p.x,p.y,p.z,'perch',tordoArc(b,p.x,p.z),delay);
+    }else if(instant){
+      b.x=party.roost.x;b.z=party.roost.z;
+      b.y=terrainHeight(b.x,b.z);b.gy=b.y;b.state='ground';
+    }else flyTo(b,party.roost.x,
+      terrainHeight(party.roost.x,party.roost.z),party.roost.z,
+      'ground',tordoArc(b,party.roost.x,party.roost.z),delay);
+    b.t=rr(10,30);
+  }
+  function tordoCommute(party,mode){
+    party.mode=mode;
+    party.t=mode==='feed'?rr(90,200):rr(70,160);
+    if(mode==='feed')party.feed=pick(party.feedSites);
+    party.birds.forEach(function(b,i){
+      /* seguidos: um levanta, os outros atrás dele */
+      var delay=i*rr(0.5,1.4)+rand()*0.4;
+      if(mode==='feed')tordoFeedDest(party,b,delay,false);
+      else tordoRoostDest(party,b,delay,false);
+    });
+  }
+  function tordoFlush(party,px,pz){
+    if(party.mode==='cover')return;
+    var lead=party.birds[0];
+    tordoAlarm(lead.x,lead.y,lead.z,4,0.20);
+    party.mode='cover';party.t=rr(22,45);
+    party.birds.forEach(function(b,i){
+      if(b.state==='fly')return;
+      var cover=treesNear(b.x,b.z,46).filter(function(t){
+        return Math.hypot(t.x-px,t.z-pz)>20;});
+      if(cover.length){
+        var p=perchFromTree(pick(cover),rr(0.35,0.60));
+        flyTo(b,p.x,p.y,p.z,'perch',rr(0.4,1.2),i*rr(0.08,0.3));
+      }else{
+        var fa=Math.atan2(b.x-px,b.z-pz)+rr(-0.4,0.4);
+        var fx=b.x+Math.sin(fa)*rr(22,34);
+        var fz=b.z+Math.cos(fa)*rr(22,34);
+        flyTo(b,fx,terrainHeight(fx,fz),fz,'ground',
+          rr(0.5,1.4),i*rr(0.08,0.3));
+      }
+      b.t=rr(8,20);
+    });
+  }
+
+  /* 72 tordos em 26 seguidas de 1–4 (pardais eram 84) */
+  var PARTY_SIZES=[4,3,3,1,3,4,2,3,1,3,4,3,2,3,4,1,3,3,4,2,3,1,4,2,3,3];
+  PARTY_SIZES.forEach(function(n,pi){
+    var feed=oliveSites[pi%oliveSites.length];
+    /* dormida mais perto desse olival: ida e volta curta */
+    var roost=roostSites[0],bestD=1e18;
+    roostSites.forEach(function(r){
+      var d=Math.hypot(r.x-feed.x,r.z-feed.z);
+      if(d<bestD){bestD=d;roost=r;}
+    });
+    /* olivais da seguida: os mais perto da dormida */
+    var feedSites=oliveSites.slice().sort(function(a,b){
+      return Math.hypot(a.x-roost.x,a.z-roost.z)
+            -Math.hypot(b.x-roost.x,b.z-roost.z);
+    }).slice(0,Math.min(3,oliveSites.length));
+    var party={birds:[],mode:'feed',t:rr(50,150),
+      roost:roost,feed:feed,feedSites:feedSites};
+    /* arranque: maioria a comer nas oliveiras, alguns na
+       dormida, e umas seguidas a levantar pouco depois de
+       entrar, para se ver o vai-e-vem logo */
+    if(pi%5===3){party.mode='roost';party.t=rr(35,90);}
+    else if(pi%5===4)party.t=rr(6,16);
+    for(var i=0;i<n;i++){
+      var b=addBird('tordo','tordo',feed.x,
+        terrainHeight(feed.x,feed.z),feed.z);
+      b.group=party;
+      if(party.mode==='roost')tordoRoostDest(party,b,0,true);
+      else tordoFeedDest(party,b,0,true);
+      party.birds.push(b);
+    }
+    TORDO_PARTIES.push(party);
   });
+  /* vista TORDOS: junto ao olival mais cheio, a ~26 m —
+     fora da distância de fuga, para os ver a comer */
+  (function(){
+    var site=oliveSites[0],best=null,bestScore=1e18;
+    for(var k=0;k<8;k++){
+      var a=k*Math.PI/4;
+      var x=site.x+Math.cos(a)*26,z=site.z+Math.sin(a)*26;
+      var li=lakeInfo(x,z);
+      if(li&&li.q<1.12)continue;
+      var score=treesNear(x,z,7).length*10
+        +Math.max(0,terrainHeight(x,z)-terrainHeight(site.x,site.z));
+      if(score<bestScore){bestScore=score;best={x:x,z:z};}
+    }
+    if(best)TORDO_VISTA={name:'TORDOS',x:best.x,z:best.z,
+      tx:site.x,tz:site.z,pitch:-0.06};
+  })();
 
   /* ---------- malhas instanciadas + sombras suaves ---------- */
   WORLD_ANIMAL_COUNT=WORLD_ANIMALS.length;
@@ -9528,8 +9756,8 @@ await yieldFrame('animais no mapa');
       b.actT=rr(1.2,4.5);
       b.heading+=rr(-1.1,1.1);
     }
-    /* piscos e pardais abanam a cauda; torcazes só olham */
-    var flick=(b.sp==='pisco'||b.sp==='pardal')
+    /* piscos e tordos abanam a cauda; torcazes só olham */
+    var flick=(b.sp==='pisco'||b.sp==='tordo')
       ?0.16*Math.pow(Math.max(0,Math.sin(now*2.3+b.phase*5)),6):0;
     b.pitch=beh.groundPitch-flick+
       0.04*Math.sin(now*1.7+b.phase*3);
@@ -9566,16 +9794,17 @@ await yieldFrame('animais no mapa');
         b.t=rr(25,70);duckShoreAct(b);}
     }
   }
-  /* ----- som ambiente posicional: patos e torcazes -----
+  /* ----- som ambiente posicional: patos, torcazes e tordos -----
      Vozes sintetizadas (sem ficheiros): grasnido da fêmea em
      série descendente, grasnido rouco curto do macho, arrulho
-     grave do torcaz e estrondo de asas a levantar. Posicional
+     grave do torcaz, «tchick» seco do tordo e estrondo de
+     asas a levantar. Posicional
      a sério: volume e brilho caem com a distância, o balanço
      segue a direção da ave em relação ao olhar e o som chega
      com o atraso da velocidade do som. Espaçado: uma voz de
      cada vez, de 7 em 18 s no máximo, só de aves perto. */
   var AC=null,masterGain=null,noiseBuf=null,soundOn=true;
-  var nextAmbient=5,lastAmbient={pato:-99,torcaz:-99};
+  var nextAmbient=5,lastAmbient={pato:-99,torcaz:-99,tordo:-99};
   function ensureAudio(){
     if(AC){if(AC.state==='suspended')AC.resume();return;}
     var Ctx=window.AudioContext||window.webkitAudioContext;
@@ -9697,20 +9926,23 @@ await yieldFrame('animais no mapa');
       t+=note[0]+(i===1?0.22:0.13);
     });
   }
-  function sparrowChip(x,y,z){
-    var v=spatialVoice(x,y+0.2,z,7,90);
+  function tordoAlarm(x,y,z,n,vol){
+    /* «tchick» seco do tordo: curto, agudo, repetido no susto */
+    var v=spatialVoice(x,y+0.2,z,8,110);
     if(!v)return;
-    for(var i=0;i<3;i++){
-      var t0=v.t0+i*0.09;
-      var osc=AC.createOscillator();osc.type='sine';
-      osc.frequency.setValueAtTime(4600,t0);
-      osc.frequency.exponentialRampToValueAtTime(3400,t0+0.05);
+    for(var i=0;i<n;i++){
+      var t0=v.t0+i*0.13;
+      var osc=AC.createOscillator();osc.type='square';
+      osc.frequency.setValueAtTime(5400,t0);
+      osc.frequency.exponentialRampToValueAtTime(3600,t0+0.035);
+      var bp=AC.createBiquadFilter();bp.type='bandpass';
+      bp.frequency.value=4600;bp.Q.value=2.2;
       var g=AC.createGain();
       g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(0.16,t0+0.008);
-      g.gain.exponentialRampToValueAtTime(0.001,t0+0.055);
-      osc.connect(g);g.connect(v.input);
-      osc.start(t0);osc.stop(t0+0.07);
+      g.gain.linearRampToValueAtTime(vol,t0+0.004);
+      g.gain.exponentialRampToValueAtTime(0.001,t0+0.045);
+      osc.connect(bp);bp.connect(g);g.connect(v.input);
+      osc.start(t0);osc.stop(t0+0.06);
     }
   }
   function wingClatter(x,y,z,vol,nPulses){
@@ -9735,20 +9967,35 @@ await yieldFrame('animais no mapa');
     if(!AC||!soundOn||!hasPlayer)return;
     nextAmbient-=dt;
     if(nextAmbient>0)return;
-    var bestDuck=null,bestDuckD=1e9,bestPig=null,bestPigD=1e9;
+    var bestDuck=null,bestDuckD=1e9,bestPig=null,bestPigD=1e9,
+        bestTordo=null,bestTordoD=1e9;
     WORLD_ANIMALS.forEach(function(b){
       var d=Math.hypot(b.x-px,b.z-pz);
       if(b.sp==='pato'&&(b.state==='swim'||b.state==='shore')
         &&d<160&&d<bestDuckD){bestDuck=b;bestDuckD=d;}
       if(b.sp==='torcaz'&&(b.state==='perch'||b.state==='ground')
         &&d<230&&d<bestPigD){bestPig=b;bestPigD=d;}
+      if(b.sp==='tordo'&&(b.state==='ground'||b.state==='perch')
+        &&d<95&&d<bestTordoD){bestTordo=b;bestTordoD=d;}
     });
     var duckScore=bestDuck?bestDuckD/160:9;
     var pigScore=bestPig?bestPigD/230:9;
+    var tordoScore=bestTordo?bestTordoD/95:9;
     if(now-lastAmbient.pato<14)duckScore=9;
     if(now-lastAmbient.torcaz<14)pigScore=9;
-    if(duckScore>=9&&pigScore>=9){nextAmbient=rr(3,6);return;}
-    if(duckScore*(0.7+rand()*0.6)<pigScore){
+    if(now-lastAmbient.tordo<11)tordoScore=9;
+    if(duckScore>=9&&pigScore>=9&&tordoScore>=9){
+      nextAmbient=rr(3,6);return;
+    }
+    var wDuck=duckScore*(0.7+rand()*0.6);
+    var wPig=pigScore*(0.7+rand()*0.6);
+    var wTordo=tordoScore*(0.7+rand()*0.6);
+    if(wTordo<wDuck&&wTordo<wPig){
+      /* «tchick» de contacto, baixinho, vindo do olival */
+      tordoAlarm(bestTordo.x,bestTordo.y,bestTordo.z,
+        rand()<0.5?1:2,0.10);
+      lastAmbient.tordo=now;
+    }else if(wDuck<wPig){
       duckCall(bestDuck,false,bestDuck.state==='shore');
       lastAmbient.pato=now;
       /* o casal responde, uma vez, mais baixinho */
@@ -10133,28 +10380,6 @@ await yieldFrame('animais no mapa');
     });
     if(!toPerch)assignSentinels(flock,false);
   }
-  function colonyMove(colony,toPerch,flushed){
-    colony.mode=toPerch?'perch':'feed';
-    colony.t=toPerch?(flushed?rr(25,45):rr(18,36)):rr(35,70);
-    if(flushed)sparrowChip(colony.cx,
-      terrainHeight(colony.cx,colony.cz)+0.4,colony.cz);
-    colony.birds.forEach(function(b){
-      if(b.state==='fly')return;
-      /* assustado explode junto; voluntário, em fileira solta.
-         Voo sempre baixo e curto, entre casas e arbustos */
-      var delay=flushed?rand()*0.18:rand()*0.9;
-      if(toPerch&&colony.trees.length){
-        var p=perchFromTree(pick(colony.trees),rr(0.40,0.62));
-        flyTo(b,p.x,p.y,p.z,'perch',rr(0.4,1.3),delay);
-      }else if(!toPerch){
-        var a=rand()*Math.PI*2,d=Math.sqrt(rand())*6;
-        var gx=colony.cx+Math.cos(a)*d,gz=colony.cz+Math.sin(a)*d;
-        flyTo(b,gx,terrainHeight(gx,gz),gz,'ground',rr(0.3,0.9),
-          delay);
-      }
-    });
-  }
-
   updateWorldAnimals=function(dt,now){
     ANIMAL_TIME.value=now;
     var hasPlayer=(typeof player!=='undefined'&&player&&
@@ -10256,17 +10481,14 @@ await yieldFrame('animais no mapa');
       }
     });
 
-    /* colónias de pardais */
-    ANIMAL_COLONIES.forEach(function(colony){
-      colony.t-=dt;
-      var pd=1e9;
-      if(hasPlayer)colony.birds.forEach(function(b){
-        var d=Math.hypot(px-b.x,pz-b.z);if(d<pd)pd=d;
-      });
-      if(colony.mode==='feed'&&hasPlayer&&pd<9)
-        colonyMove(colony,true,true); /* um dá o chip, explodem todos */
-      else if(colony.t<=0)
-        colonyMove(colony,colony.mode==='feed'&&colony.trees.length>0);
+    /* tordos: seguidas entre a dormida e as oliveiras;
+       o susto trata-se ave a ave, mais abaixo */
+    TORDO_PARTIES.forEach(function(party){
+      party.t-=dt;
+      if(party.t>0)return;
+      if(party.mode==='feed')
+        tordoCommute(party,rand()<0.55?'roost':'feed');
+      else tordoCommute(party,'feed'); /* dormida ou mato: comer */
     });
 
     /* cada ave */
@@ -10381,17 +10603,65 @@ await yieldFrame('animais no mapa');
             }
           }
         }
+        if(b.sp==='tordo'){
+          b.t-=dt;
+          var party2=b.group;
+          var pdP=hasPlayer?Math.hypot(px-b.x,pz-b.z):1e9;
+          if(party2&&party2.mode==='feed'&&pdP<9){
+            tordoFlush(party2,px,pz);
+          }else if(b.t<=0&&party2){
+            if(party2.mode==='feed'){
+              /* desce para o chão debaixo da oliveira */
+              b.t=rr(6,18);
+              var a5=rand()*Math.PI*2,d5=rr(1.2,4.5);
+              var gx4=b.homeX+Math.cos(a5)*d5;
+              var gz4=b.homeZ+Math.sin(a5)*d5;
+              flyTo(b,gx4,terrainHeight(gx4,gz4),gz4,'ground',
+                rr(0.3,0.8),0);
+            }else if(party2.mode==='roost'&&rand()<0.5){
+              /* muda de ramo na dormida */
+              b.t=rr(12,32);
+              tordoRoostDest(party2,b,0,false);
+            }else b.t=rr(8,20);
+          }
+        }
       }else{ /* ground */
-        groundWander(b,dt,now,b.sp==='pisco'||b.sp==='pardal');
-        if(b.sp==='pardal'){
-          /* disputas curtas: saltinho de asas abertas e bicadas */
+        groundWander(b,dt,now,b.sp==='pisco'||b.sp==='tordo');
+        if(b.sp==='tordo'){
+          /* disputas curtas por um sítio de comida: saltinho
+             de asas abertas e bicadas */
           if(b.dispute===undefined)b.dispute=0;
           if(b.dispute>0){
             b.dispute-=dt;
             b.y+=Math.sin(Math.min(1,b.dispute/0.5)*Math.PI)*0.10;
             b.bank=0.3*Math.sin(now*22+b.phase*6);
             b.pitch-=0.25;
-          }else if(rand()<dt*0.045)b.dispute=0.5;
+          }else if(rand()<dt*0.04)b.dispute=0.5;
+          var party=b.group;
+          var pdT=hasPlayer?Math.hypot(px-b.x,pz-b.z):1e9;
+          if(party&&party.mode==='feed'&&pdT<beh.flush){
+            /* arisco: «tchick» e voo baixo direito ao mato */
+            tordoFlush(party,px,pz);
+          }else{
+            if(pdT<34)b.pitch-=0.14; /* direito, a vigiar */
+            b.t-=dt;
+            if(b.t<=0&&party&&party.mode==='feed'){
+              b.t=rr(7,18);
+              if(b.feedTree&&rand()<0.7){
+                /* sobe para a oliveira e vigia de cima */
+                var pp3=perchFromTree(b.feedTree,rr(0.45,0.70));
+                flyTo(b,pp3.x,pp3.y,pp3.z,'perch',rr(0.3,0.8),0);
+              }else{
+                /* muda de oliveira dentro do olival */
+                var a4=rand()*Math.PI*2,d4=rr(3,9);
+                var gx3=party.feed.x+Math.cos(a4)*d4;
+                var gz3=party.feed.z+Math.sin(a4)*d4;
+                b.homeX=gx3;b.homeZ=gz3;
+                flyTo(b,gx3,terrainHeight(gx3,gz3),gz3,'ground',
+                  rr(0.3,0.9),0);
+              }
+            }
+          }
         }
         if(b.sp==='pisco'&&b.act==='idle'){
           /* paragem de cabeça levantada, cauda a abanar */
@@ -10428,7 +10698,7 @@ await yieldFrame('animais no mapa');
          pequenos em rajadas */
       var flying=(b.state==='fly'&&b.delay<=0)||b.state==='flockfly';
       var preening=b.state==='shore'&&b.act==='preen';
-      var disputing=b.sp==='pardal'&&b.dispute>0;
+      var disputing=b.sp==='tordo'&&b.dispute>0;
       var spreadTarget=flying?1:
         (preening?0.55*(b.preenWing||0):(disputing?0.75:0));
       b.spread+=(spreadTarget-b.spread)*Math.min(1,dt*7);
@@ -10444,7 +10714,10 @@ await yieldFrame('animais no mapa');
               now*0.55+b.phase*3),2)   /* planar só a pousar */
             :0.94+0.06*Math.sin(now*2.1+b.phase*3);
         }
-        else if(b.sp==='pisco'||b.sp==='pardal')
+        else if(b.sp==='tordo')
+          amp*=0.82+0.18*Math.pow(0.5+0.5*Math.sin(
+            now*1.6+b.phase*4),2); /* voo direito, quase sem planar */
+        else if(b.sp==='pisco')
           amp*=0.45+0.55*Math.pow(0.5+0.5*Math.sin(
             now*1.15+b.phase*4),2);
         else if(b.sp==='pato'&&b.longFly&&b.flapBoost)
@@ -10529,14 +10802,23 @@ await yieldFrame('animais no mapa');
    low-poly com as cores corrigidas (raposa laranja, veado
    castanho e creme, javali castanho de focinho rosa, coelho
    de orelhas grandes) e patas, cabeça, orelhas e cauda
+   (2026-12-18, pedido do Claudio apos estudar fotos reais:
+   javali de olhos pequenos sob a sobrancelha e disco com
+   narinas, veado sika de corpo robusto com pintas e espelho
+   branco, raposa em postura alerta de
+   orelhas direitas e cauda em escova; tudo arredondado com
+   normais suaves, sem arestas vivas, e culling a 420 m)
    articuladas por shader: pastar de cabeça baixa, vigiar de
    cabeça levantada, andar, trotar e fugir. Quantidades para
-   6,25 km² de herdade: 90 coelhos em 6 colónias junto às
-   luras, 44 javalis em 4 varas de fêmeas e crias mais
-   machos solitários, 38 veados em 4 grupos e 14 raposas
-   em territórios espaçados; 96 borboletas nos prados e
+   6,25 km² de herdade, espalhados por todo o mapa em
+   grupos pequenos: 90 coelhos em 10 colónias junto às
+   luras, 44 javalis em 6 varas de fêmeas e crias mais
+   8 machos solitários, 38 veados em 6 grupos de 6-7
+   (nunca mais de 15 juntos) e 14 raposas em 8 territórios
+   espaçados; 96 borboletas nos prados e
    margens e 54 libelinhas a patrulhar os 6 lagos. */
-var TERRESTRE_COUNT=0,INSECT_COUNT=0,TERRESTRE_VISTAS=[];
+var TERRESTRE_COUNT=0,INSECT_COUNT=0,TERRESTRE_VISTAS=[],
+    TERRESTRE_GROUPS=[],vistaGraceUntil=0;
 var updateTerrestres=function(){};
 await yieldFrame('terrestres no mapa');
 (function buildTerrestres(){
@@ -10556,13 +10838,15 @@ await yieldFrame('terrestres no mapa');
      orelha, cauda]; aPivot = pivô da pata/cabeça (y,z);
      aPivot2 = pivô da orelha/cauda (y,z). */
   function quadGeo(P){
-    var pos=[],col=[],data=[],piv=[],piv2=[];
+    var pos=[],col=[],nor=[],data=[],piv=[],piv2=[];
     function push(geo,hex,m,d,pv,pv2){
       if(geo.index)geo=geo.toNonIndexed();
       geo.applyMatrix4(m);
-      var pa=geo.attributes.position,c=new THREE.Color(hex);
+      var pa=geo.attributes.position,na=geo.attributes.normal;
+      var c=new THREE.Color(hex);
       for(var i=0;i<pa.count;i++){
         pos.push(pa.getX(i),pa.getY(i),pa.getZ(i));
+        nor.push(na.getX(i),na.getY(i),na.getZ(i));
         col.push(c.r,c.g,c.b);
         data.push(d[0],d[1],d[2],d[3]);
         piv.push(pv[0],pv[1]);piv2.push(pv2[0],pv2[1]);
@@ -10576,52 +10860,82 @@ await yieldFrame('terrestres no mapa');
         new THREE.Vector3(sx||1,sy||1,sz||1));
     }
     var BODY=[99,0,0,0],BP=[P.bodyY,0];
-    function ell(hex,x,y,z,rx,ry,rz,tilt,d,pv,pv2){
-      push(new THREE.IcosahedronGeometry(1,0),hex,
-        mat(x,y,z,tilt||0,0,0,rx,ry,rz),d||BODY,pv||BP,pv2||BP);
+    /* elipsoides lisos (normais suaves da esfera, sem arestas
+       vivas); segmentos conforme o tamanho da peca */
+    function ell(hex,x,y,z,rx,ry,rz,tilt,d,pv,pv2,rz2){
+      var r=Math.max(rx,ry,rz);
+      var seg=r>0.11?[11,8]:(r>0.04?[9,6]:(r>0.02?[7,5]:[6,4]));
+      push(new THREE.SphereGeometry(1,seg[0],seg[1]),hex,
+        mat(x,y,z,tilt||0,0,rz2||0,rx,ry,rz),d||BODY,pv||BP,pv2||BP);
     }
-    function tube(hex,x1,y1,z1,x2,y2,z2,r1,r2,d,pv,pv2){
+    function tube(hex,x1,y1,z1,x2,y2,z2,r1,r2,d,pv,pv2,joint){
       var a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2);
       var dir=b.clone().sub(a),len=dir.length();
       var q=new THREE.Quaternion().setFromUnitVectors(
         new THREE.Vector3(0,1,0),dir.normalize());
       var m=new THREE.Matrix4().compose(
         a.add(b).multiplyScalar(0.5),q,new THREE.Vector3(1,1,1));
-      push(new THREE.CylinderGeometry(r2,r1,len,6,1),hex,m,
+      push(new THREE.CylinderGeometry(r2,r1,len,8,1),hex,m,
         d||BODY,pv||BP,pv2||BP);
+      /* juntas redondas onde a peca dobra (patas/pescoco) */
+      if(joint){
+        ell(hex,x1,y1,z1,r1,r1,r1,0,d,pv,pv2);
+        ell(hex,x2,y2,z2,r2,r2,r2,0,d,pv,pv2);
+      }
     }
-    function cone(hex,x,y,z,r,h,rx,rz,d,pv,pv2){
-      push(new THREE.ConeGeometry(r,h,6),hex,
-        mat(x,y,z,rx||0,0,rz||0,1,1,1),d||BODY,pv||BP,pv2||BP);
+    function cone(hex,x,y,z,r,h,rx,rz,d,pv,pv2,sx,sz){
+      push(new THREE.ConeGeometry(r,h,10),hex,
+        mat(x,y,z,rx||0,0,rz||0,sx||1,1,sz||1),d||BODY,pv||BP,pv2||BP);
     }
     var pal=P.pal,L=P.L;
-    /* tronco: peito, barriga, garupa e dorso */
+    /* tronco arredondado com perfil real: peito fundo, barriga
+       recolhida (tuck), garupa redonda; o dorso segue a
+       inclinacao da especie (javali desce dos ombros) */
     ell(pal.body,0,P.bodyY,0,P.bodyW/2,P.bodyH/2,L*0.42,P.tilt||0);
-    ell(pal.body,0,P.bodyY+P.bodyH*0.06,L*0.20,
-        P.bodyW*0.46,P.bodyH*0.46,L*0.26,(P.tilt||0)-0.08);
-    ell(pal.rump||pal.body,0,P.bodyY+P.bodyH*0.04,-L*0.22,
+    ell(pal.body,0,P.bodyY+P.bodyH*(P.chestLift||0.06),L*0.20,
+        P.bodyW*0.46,P.bodyH*0.47,L*0.26,(P.tilt||0)-0.08);
+    ell(pal.rump||pal.body,0,P.bodyY+P.bodyH*0.03,-L*0.22,
         P.bodyW*0.47,P.bodyH*0.47,L*0.24,(P.tilt||0)+0.06);
-    ell(pal.belly,0,P.bodyY-P.bodyH*0.32,L*0.02,
-        P.bodyW*0.36,P.bodyH*0.30,L*0.32,0);
-    if(P.mane){ /* crina eriçada do javali ao longo do dorso */
-      for(var mi=0;mi<7;mi++){
-        var mz=L*0.34-mi*L*0.11;
-        ell(pal.mane,0,P.bodyY+P.bodyH*0.48,mz,
-          P.bodyW*0.11,P.bodyH*0.17,L*0.055,-0.30);
+    /* barriga clara recolhida: so a curva de baixo se le */
+    ell(pal.belly,0,P.bodyY-P.bodyH*(P.bellyDrop||0.32),L*0.03,
+        P.bodyW*(P.bellyW||0.40),P.bodyH*0.22,L*0.29,0);
+    if(P.rumpPatch){ /* espelho branco do sika, orla escura */
+      ell(pal.rumpPatch,0,P.bodyY+P.bodyH*0.04,-L*0.42,
+          P.bodyW*0.30,P.bodyH*0.30,L*0.045,0.15);
+    }
+    if(P.mane){ /* crina do javali: crista baixa e continua ao
+       longo do dorso, mais alta nos ombros, sem placas */
+      ell(pal.mane,0,P.bodyY+P.bodyH*0.45,L*0.02,
+          P.bodyW*0.13,P.bodyH*0.12,L*0.40,-0.10);
+      for(var mi=0;mi<4;mi++){
+        var mz=L*0.32-mi*L*0.17;
+        ell(pal.mane,0,P.bodyY+P.bodyH*(0.52-mi*0.012),mz,
+          P.bodyW*0.09,P.bodyH*0.13,L*0.05,-0.35);
       }
     }
-    if(P.stripes){ /* leitão: riscas claras de camuflagem */
-      for(var si=0;si<5;si++){
-        ell(pal.stripe,0,P.bodyY,L*0.30-si*L*0.15,
-            P.bodyW*0.515,P.bodyH*0.515,L*0.028,0);
-      }
-    }
-    if(P.spots){ /* cria de veado: pintas claras nos flancos */
+    if(P.stripes){ /* leitão: riscas claras longitudinais */
       [-1,1].forEach(function(side){
-        for(var i=0;i<9;i++){
-          ell(pal.spot,side*P.bodyW*0.485,
-            P.bodyY+P.bodyH*rr(-0.18,0.30),rr(-L*0.34,L*0.30),
-            0.008,0.016,0.022,0);
+        for(var si=0;si<3;si++){
+          ell(pal.stripe,side*P.bodyW*0.485,
+            P.bodyY+P.bodyH*(0.28-si*0.26),-L*0.02,
+            0.006,0.013,L*0.34,0.03);
+        }
+      });
+      ell(pal.stripe,0,P.bodyY+P.bodyH*0.50,-L*0.02,
+          P.bodyW*0.10,0.012,L*0.34,0.03);
+    }
+    if(P.spots){ /* sika: pintas claras em filas nos flancos,
+       fortes na cria, discretas no adulto */
+      [-1,1].forEach(function(side){
+        for(var row=0;row<3;row++)for(var i=0;i<6;i++){
+          var zz=L*0.28-i*L*0.115-(row%2)*L*0.05
+            +Math.sin(i*12.9+row*7.7+side*3.1)*L*0.018;
+          var sr=P.spotR||0.015;
+          push(new THREE.CircleGeometry(1,9),pal.spot,
+            mat(side*P.bodyW*0.492,
+              P.bodyY+P.bodyH*(0.30-row*0.24)
+                +Math.cos(i*9.3+row*5.1)*P.bodyH*0.035,zz,
+              0,side*Math.PI/2,0,sr*1.35,sr,1),BODY,BP,BP);
         }
       });
     }
@@ -10630,12 +10944,23 @@ await yieldFrame('terrestres no mapa');
     var HEAD=[99,1,0,0];
     tube(pal.neck||pal.body,0,P.bodyY+P.bodyH*0.10,L*0.30,
       0,P.headY-P.headR*0.35,P.headZ-P.headR*0.55,
-      P.headR*0.95,P.headR*0.78,HEAD,neckP,neckP);
-    if(pal.chest)ell(pal.chest,0,P.bodyY-P.bodyH*0.08,L*0.36,
-      P.bodyW*0.27,P.bodyH*0.34,L*0.12,-0.3,HEAD,neckP,neckP);
+      P.headR*(P.neckR||0.95),P.headR*0.78,HEAD,neckP,neckP,true);
+    if(P.ruff){ /* gola/rufo: raposa alerta e veado macho */
+      ell(pal.neck||pal.body,0,P.bodyY+P.bodyH*0.22,L*0.37,
+        P.bodyW*0.34,P.bodyH*0.42,L*0.13,-0.35,HEAD,neckP,neckP);
+    }
+    if(pal.chest)ell(pal.chest,0,P.bodyY-P.bodyH*0.04,L*0.34,
+      P.bodyW*0.23,P.bodyH*0.32,L*0.10,-0.3,HEAD,neckP,neckP);
+    /* cabeca: cranio redondo e bochechas */
     ell(pal.head,0,P.headY,P.headZ,
         P.headR*0.88,P.headR*0.95,P.headR*1.05,P.headTilt||0,
         HEAD,neckP,neckP);
+    [-1,1].forEach(function(side){
+      ell(pal.cheek||pal.head,side*P.headR*0.52,
+        P.headY-P.headR*0.46,P.headZ+P.headR*0.16,
+        P.headR*0.36,P.headR*0.48,P.headR*0.60,P.headTilt||0,
+        HEAD,neckP,neckP);
+    });
     /* focinho: cunha do javali, ponta da raposa, disco do coelho */
     ell(pal.snout,0,P.headY-P.headR*P.snoutDrop,
         P.headZ+P.headR*0.95,P.headR*P.snoutW,
@@ -10643,23 +10968,56 @@ await yieldFrame('terrestres no mapa');
         HEAD,neckP,neckP);
     ell(pal.nose,0,P.headY-P.headR*(P.snoutDrop+0.08),
         P.headZ+P.headR*(0.95+P.snoutL*0.92),
-        P.headR*P.snoutW*0.62,P.headR*P.snoutH*0.62,
+        P.headR*P.snoutW*0.55,P.headR*P.snoutH*0.55,
         P.headR*0.30,0,HEAD,neckP,neckP);
+    if(P.nostrils){ /* disco do javali com duas narinas */
+      [-1,1].forEach(function(side){
+        ell(0x2c1c18,side*P.headR*0.24,
+          P.headY-P.headR*(P.snoutDrop+0.02),
+          P.headZ+P.headR*(0.95+P.snoutL*0.92)+P.headR*0.26,
+          P.headR*0.11,P.headR*0.15,P.headR*0.07,0,
+          HEAD,neckP,neckP);
+      });
+    }
     [-1,1].forEach(function(side){
-      ell(0x17110c,side*P.headR*0.72,P.headY+P.headR*0.24,
-          P.headZ+P.headR*0.52,P.headR*0.15,P.headR*0.15,
-          P.headR*0.15,0,HEAD,neckP,neckP);
-      /* orelhas: grandes no coelho, pontiagudas na raposa/veado */
+      /* olhos reais: posicao e tamanho por especie, sob a
+         sobrancelha no javali, com brilho pequeno */
+      var ex=side*P.headR*(P.eyeX||0.72),
+          ey=P.headY+P.headR*(P.eyeY||0.24),
+          ez=P.headZ+P.headR*(P.eyeZ||0.52),
+          er=P.headR*(P.eyeR||0.15);
+      if(P.brow)ell(pal.brow||pal.head,ex,ey+er*1.15,ez-er*0.2,
+        er*1.5,er*0.85,er*1.7,-0.25,HEAD,neckP,neckP);
+      ell(pal.eye||0x17110c,ex,ey,ez,er*0.72,er,er,0,
+        HEAD,neckP,neckP);
+      ell(0xf8f2e2,ex+side*er*0.42,ey+er*0.42,ez+er*0.72,
+        er*0.20,er*0.20,er*0.20,0,HEAD,neckP,neckP);
+      /* orelhas por especie: oval do veado/javali, pontiaguda
+         da raposa, comprida do coelho; sempre arredondadas */
       var earBase=[P.headY+P.headR*0.78,P.headZ-P.headR*0.18];
       var ED=[99,1,side,0];
-      cone(pal.earBack||pal.head,side*P.headR*0.52,
-        P.headY+P.headR*0.78+P.earL*0.42,P.headZ-P.headR*0.22,
-        P.earW,P.earL,-0.16,side*P.earSplay,ED,neckP,earBase);
-      if(pal.earIn)ell(pal.earIn,side*P.headR*0.50,
-        P.headY+P.headR*0.80+P.earL*0.40,
-        P.headZ-P.headR*0.22+P.earW*0.55,
-        P.earW*0.44,P.earL*0.32,P.earW*0.26,-0.16,
-        ED,neckP,earBase);
+      var earX=side*P.headR*0.52,
+          earY=P.headY+P.headR*0.78+P.earL*0.42,
+          earZ=P.headZ-P.headR*0.22;
+      if(P.earType==='point'){
+        cone(pal.earBack||pal.head,earX,earY,earZ,
+          P.earW,P.earL,0.10,side*P.earSplay,ED,neckP,earBase,
+          0.82,0.55);
+        if(pal.earIn)cone(pal.earIn,side*P.headR*0.50,
+          P.headY+P.headR*0.80+P.earL*0.38,
+          P.headZ-P.headR*0.22+P.earW*0.42,
+          P.earW*0.55,P.earL*0.72,0.10,side*P.earSplay,
+          ED,neckP,earBase,0.8,0.4);
+      }else{
+        ell(pal.earBack||pal.head,earX,earY,earZ,
+          P.earW,P.earL*0.52,P.earW*0.55,0.08,
+          ED,neckP,earBase,side*P.earSplay);
+        if(pal.earIn)ell(pal.earIn,side*P.headR*0.50,
+          P.headY+P.headR*0.80+P.earL*0.40,
+          P.headZ-P.headR*0.22+P.earW*0.40,
+          P.earW*0.48,P.earL*0.30,P.earW*0.24,0.08,
+          ED,neckP,earBase,side*P.earSplay);
+      }
       if(P.antlers){ /* hastes do veado macho, com pontas */
         var ax=side*P.headR*0.42,ay=P.headY+P.headR*0.82,
             az=P.headZ-P.headR*0.30,ah=P.antlerH;
@@ -10681,38 +11039,60 @@ await yieldFrame('terrestres no mapa');
           0.016,P.tuskL,-0.55,side*0.30,HEAD,neckP,neckP);
       }
     });
-    /* patas articuladas: diagonal no andar, juntas no salto */
+    /* patas articuladas com anatomia: espadua/coxa ligadas ao
+       tronco, joelho, jarrete (hock) atras e canela vertical */
     var legPos=[
-      {x:-P.bodyW*0.34,z:L*0.30,front:true},
-      {x: P.bodyW*0.34,z:L*0.30,front:true},
-      {x:-P.bodyW*0.36,z:-L*0.30,front:false},
-      {x: P.bodyW*0.36,z:-L*0.30,front:false}];
+      {x:-P.bodyW*0.31,z:L*0.29,front:true},
+      {x: P.bodyW*0.31,z:L*0.29,front:true},
+      {x:-P.bodyW*0.33,z:-L*0.29,front:false},
+      {x: P.bodyW*0.33,z:-L*0.29,front:false}];
     legPos.forEach(function(lp,li){
       var phase=P.bound?(lp.front?0:2.7)
         :((li===0||li===3)?0:Math.PI);
-      var D=[phase,0,0,0],hipY=P.bodyY-P.bodyH*0.18;
+      var D=[phase,0,0,0],hipY=P.bodyY-P.bodyH*0.14;
       var PV=[hipY,lp.z];
-      var kneeY=P.legL*0.52,kneeZ=lp.z+(lp.front?0.012:-0.03);
-      if(!lp.front&&P.thigh) /* coxa forte: coelho e javali */
-        ell(pal.body,lp.x,hipY-P.legL*0.16,lp.z-P.thigh*0.4,
-          P.legR*2.1,P.legL*0.34,P.thigh,0.25,D,PV,PV);
-      tube(pal.leg,lp.x,hipY,lp.z,lp.x,kneeY,kneeZ,
-        P.legR*1.25,P.legR*0.9,D,PV,PV);
-      tube(pal.legLow||pal.leg,lp.x,kneeY,kneeZ,lp.x,P.legR*0.7,
-        lp.z+(lp.front?0.01:-0.01),P.legR*0.85,P.legR*0.62,D,PV,PV);
+      if(lp.front){
+        /* espadua redonda a sair do peito */
+        ell(pal.body,lp.x,hipY-P.legL*0.12,lp.z,
+          P.legR*1.55,P.legL*0.36,P.legR*2.0,0.10,D,PV,PV);
+        var kneeY=P.legL*0.48;
+        tube(pal.leg,lp.x,hipY,lp.z,lp.x,kneeY,lp.z+0.008,
+          P.legR*1.30,P.legR*0.88,D,PV,PV,true);
+        tube(pal.legLow||pal.leg,lp.x,kneeY,lp.z+0.008,
+          lp.x,P.legR*0.75,lp.z+0.012,
+          P.legR*0.82,P.legR*0.60,D,PV,PV,true);
+      }else{
+        /* coxa forte, jarrete atras, canela a prumo */
+        ell(pal.rump||pal.body,lp.x,hipY-P.legL*0.16,
+          lp.z-(P.thigh||0.10)*0.32,
+          P.legR*1.7,P.legL*0.38,(P.thigh||0.10)*0.78,0.28,
+          D,PV,PV);
+        var stifleY=P.legL*0.55,stifleZ=lp.z+L*0.032;
+        var hockY=P.legL*0.34,hockZ=lp.z-L*0.040;
+        tube(pal.leg,lp.x,hipY,lp.z,lp.x,stifleY,stifleZ,
+          P.legR*1.45,P.legR*0.95,D,PV,PV,true);
+        tube(pal.legLow||pal.leg,lp.x,stifleY,stifleZ,
+          lp.x,hockY,hockZ,P.legR*0.90,P.legR*0.70,D,PV,PV,true);
+        tube(pal.legLow||pal.leg,lp.x,hockY,hockZ,
+          lp.x,P.legR*0.75,hockZ+L*0.012,
+          P.legR*0.68,P.legR*0.58,D,PV,PV,true);
+        lp={x:lp.x,z:hockZ+L*0.012,front:false};
+      }
       ell(pal.foot||pal.legLow||pal.leg,lp.x,P.legR*0.55,
-        lp.z+P.footL*0.32,P.legR*0.95,P.legR*0.55,P.footL*0.55,
+        lp.z+P.footL*0.30,P.legR*0.95,P.legR*0.55,P.footL*0.55,
         0,D,PV,PV);
     });
-    /* cauda: espanador da raposa, pompom do coelho, pincel
-       do javali, curta e clara do veado */
+    /* cauda: escova curva da raposa, pompom do coelho, pincel
+       do javali, curta sobre o espelho do veado */
     var tailBase=[P.bodyY+P.bodyH*0.16,-L*0.42];
     var TD=[99,0,0,1];
     if(P.tailType==='brush'){
-      ell(pal.tail,0,P.bodyY+P.bodyH*0.02,-L*0.42-P.tailL*0.42,
-          P.tailR,P.tailR*1.05,P.tailL*0.52,0.35,TD,BP,tailBase);
-      ell(pal.tailTip,0,P.bodyY-P.bodyH*0.10,-L*0.42-P.tailL*0.88,
-          P.tailR*0.82,P.tailR*0.85,P.tailL*0.24,0.35,TD,BP,tailBase);
+      /* postura alerta: sai direita e desce em curva suave,
+         grossa no meio, ponta branca recolhida */
+      ell(pal.tail,0,P.bodyY-P.bodyH*0.02,-L*0.42-P.tailL*0.42,
+          P.tailR*1.02,P.tailR*1.06,P.tailL*0.56,-0.30,TD,BP,tailBase);
+      ell(pal.tailTip,0,P.bodyY-P.bodyH*0.28,-L*0.42-P.tailL*0.90,
+          P.tailR*0.68,P.tailR*0.72,P.tailL*0.20,-0.38,TD,BP,tailBase);
     }else if(P.tailType==='puff'){
       ell(pal.tail,0,P.bodyY+P.bodyH*0.10,-L*0.46,
           P.tailR,P.tailR,P.tailR,0,TD,BP,tailBase);
@@ -10729,6 +11109,8 @@ await yieldFrame('terrestres no mapa');
     var geo=new THREE.BufferGeometry();
     geo.setAttribute('position',
       new THREE.BufferAttribute(new Float32Array(pos),3));
+    geo.setAttribute('normal',
+      new THREE.BufferAttribute(new Float32Array(nor),3));
     geo.setAttribute('color',
       new THREE.BufferAttribute(new Float32Array(col),3));
     geo.setAttribute('aData',
@@ -10737,7 +11119,6 @@ await yieldFrame('terrestres no mapa');
       new THREE.BufferAttribute(new Float32Array(piv),2));
     geo.setAttribute('aPivot2',
       new THREE.BufferAttribute(new Float32Array(piv2),2));
-    geo.computeVertexNormals();
     return geo;
   }
   /* proporções reais por espécie; sexo e idade mudam escala,
@@ -10748,40 +11129,59 @@ await yieldFrame('terrestres no mapa');
       headZ:0.23,earL:0.19,earW:0.034,earSplay:0.16,
       snoutW:0.50,snoutH:0.45,snoutL:0.50,snoutDrop:0.34,
       tailType:'puff',tailR:0.035,tailL:0.07,bound:true,tilt:0.10,
+      earType:'long',eyeX:0.86,eyeY:0.32,eyeZ:0.42,eyeR:0.20,
+      bellyDrop:0.26,
       pal:{body:0x866a4c,belly:0xd9c9ae,head:0x7d6244,
         snout:0x9a7c58,nose:0xa86a62,earBack:0x7d6244,
         earIn:0xd8a39a,leg:0x7d6244,foot:0x6e563c,tail:0xf4f1ea}},
     javaliM:{L:1.42,bodyW:0.48,bodyH:0.62,bodyY:0.58,legL:0.42,
-      legR:0.055,footL:0.11,thigh:0.17,headR:0.19,headY:0.64,
-      headZ:0.72,earL:0.17,earW:0.055,earSplay:0.42,
-      snoutW:0.78,snoutH:0.72,snoutL:1.05,snoutDrop:0.42,
+      legR:0.055,footL:0.11,thigh:0.19,headR:0.19,headY:0.66,
+      headZ:0.72,earL:0.20,earW:0.070,earSplay:0.34,earType:'oval',
+      snoutW:0.68,snoutH:0.62,snoutL:1.15,snoutDrop:0.44,
       tailType:'tuft',tailR:0.035,tailL:0.34,mane:true,
-      tusks:true,tuskL:0.17,tilt:0.06,headTilt:0.18,
+      tusks:true,tuskL:0.17,tilt:-0.07,headTilt:0.22,
+      chestLift:0.13,bellyDrop:0.34,neckR:1.30,
+      eyeX:0.88,eyeY:0.26,eyeZ:0.40,eyeR:0.14,brow:true,
+      nostrils:true,
       pal:{body:0x603c26,rump:0x54331f,belly:0x4c3018,
-        head:0x66422a,snout:0x8c603a,nose:0xc47a6e,
+        head:0x66422a,cheek:0x5d3a24,brow:0x45301e,
+        snout:0x7d5636,nose:0x7d5248,eye:0x2a1808,
         earBack:0x382a22,earIn:0xa87a5c,leg:0x54331f,
         legLow:0x382a22,foot:0x2c211c,mane:0x382a22,
         tusk:0xeee2c8,tail:0x382a22}},
-    veadoM:{L:1.48,bodyW:0.40,bodyH:0.52,bodyY:0.74,legL:0.62,
-      legR:0.038,footL:0.09,headR:0.115,headY:1.12,headZ:0.78,
-      earL:0.17,earW:0.045,earSplay:0.85,snoutW:0.55,snoutH:0.52,
-      snoutL:0.95,snoutDrop:0.30,tailType:'short',tailR:0.045,
-      tailL:0.16,antlers:true,antlerH:0.52,tilt:-0.02,
-      pal:{body:0xa06232,rump:0x96602f,belly:0xd9c9ae,
-        neck:0x9a6234,chest:0xf2e6cd,head:0xa06232,
-        snout:0xb98a58,nose:0x30241c,earBack:0x7d4e28,
-        earIn:0xd9c9ae,leg:0x96602f,legLow:0x8a5a2e,
-        foot:0x30241c,antler:0xcaa868,tail:0xf2e6cd}},
-    raposaM:{L:0.78,bodyW:0.24,bodyH:0.30,bodyY:0.38,legL:0.32,
-      legR:0.027,footL:0.08,thigh:0.09,headR:0.095,headY:0.55,
-      headZ:0.44,earL:0.15,earW:0.042,earSplay:0.30,
-      snoutW:0.48,snoutH:0.46,snoutL:1.05,snoutDrop:0.34,
-      tailType:'brush',tailR:0.085,tailL:0.44,tilt:-0.03,
+    /* veado robusto (pedido do Claudio, 2026-12-18: "o veado
+       e muito magrinho"): tronco largo e fundo como o do veado
+       real, peito descido, barriga cheia sem tuck de gazela,
+       pescoco grosso de macho, coxas e patas com musculo;
+       comprimento e altura das patas ficam, so ganha corpo */
+    veadoM:{L:1.48,bodyW:0.50,bodyH:0.60,bodyY:0.76,legL:0.62,
+      legR:0.047,footL:0.10,thigh:0.21,headR:0.125,headY:1.18,
+      headZ:0.82,earL:0.19,earW:0.056,earSplay:0.95,earType:'oval',
+      snoutW:0.58,snoutH:0.52,snoutL:0.82,snoutDrop:0.30,
+      tailType:'short',tailR:0.045,tailL:0.16,antlers:true,
+      antlerH:0.52,tilt:0.01,chestLift:0.0,bellyDrop:0.38,bellyW:0.42,
+      neckR:1.38,ruff:true,rumpPatch:true,spots:true,spotR:0.013,
+      eyeX:0.84,eyeY:0.30,eyeZ:0.45,eyeR:0.17,brow:true,
+      pal:{body:0xa06232,rump:0x96602f,belly:0xe2d4b8,
+        neck:0x8a5527,chest:0xe8dcc2,head:0xa06232,
+        cheek:0x9a6234,brow:0x7d4e28,spot:0xe6d7b8,
+        rumpPatch:0xf4ecd8,snout:0xb98a58,nose:0x30241c,
+        earBack:0x7d4e28,earIn:0xd9c9ae,leg:0x96602f,
+        legLow:0x8a5a2e,foot:0x30241c,antler:0xcaa868,
+        tail:0x6e4a2a}},
+    raposaM:{L:0.78,bodyW:0.24,bodyH:0.29,bodyY:0.38,legL:0.32,
+      legR:0.027,footL:0.08,thigh:0.11,headR:0.095,headY:0.59,
+      headZ:0.45,earL:0.16,earW:0.045,earSplay:0.17,earType:'point',
+      snoutW:0.48,snoutH:0.46,snoutL:1.00,snoutDrop:0.34,
+      tailType:'brush',tailR:0.090,tailL:0.46,tilt:0,
+      chestLift:0.08,bellyDrop:0.34,bellyW:0.36,neckR:1.02,ruff:true,
+      eyeX:0.82,eyeY:0.32,eyeZ:0.48,eyeR:0.16,
       pal:{body:0xdb5822,rump:0xd1521f,belly:0xf4e8d2,
-        neck:0xdb5822,chest:0xfaf7f0,head:0xdb5822,
-        snout:0xe06a34,nose:0x241a16,earBack:0x2c211c,
-        earIn:0xf4e8d2,leg:0xd1521f,legLow:0x2c211c,
-        foot:0x241a16,tail:0xdb5822,tailTip:0xfaf7f0}}
+        neck:0xe06a34,chest:0xfaf7f0,head:0xdb5822,
+        cheek:0xf0e2cc,snout:0xe88a4c,nose:0x241a16,
+        earBack:0x2c211c,earIn:0xf4e8d2,leg:0xd1521f,
+        legLow:0x2c211c,foot:0x241a16,tail:0xd1521f,
+        tailTip:0xfaf7f0}}
   };
   function quadVariant(base,over){
     var P=JSON.parse(JSON.stringify(QUAD[base]));
@@ -10802,14 +11202,19 @@ await yieldFrame('terrestres no mapa');
       pal:{body:0x6e4630,head:0x744c32}}),
     javaliCria:quadVariant('javaliM',{headR:0.20,earL:0.13,
       mane:false,tusks:false,stripes:true,
-      pal:{body:0x7d5233,head:0x855a38,stripe:0xe8d9b8,
+      pal:{body:0x7d5233,head:0x855a38,stripe:0xdcc49c,
         snout:0xa87a52,nose:0xd88c80}}),
     veadoM:quadVariant('veadoM',{}),
-    veadoF:quadVariant('veadoM',{antlers:false,
-      pal:{body:0xa86c38,head:0xa86c38}}),
-    veadoCria:quadVariant('veadoM',{antlers:false,spots:true,
-      headR:0.13,earL:0.16,legL:0.58,
-      pal:{body:0xb07840,head:0xb07840,spot:0xf6efdc}}),
+    /* femea e cria tambem cheias de corpo, so um degrau
+       abaixo do macho: a femea sem gola e de pescoco mais
+       fino, a cria mais leve mas longe de magrinha */
+    veadoF:quadVariant('veadoM',{antlers:false,ruff:false,
+      bodyW:0.46,bodyH:0.57,bodyY:0.75,legR:0.044,thigh:0.19,
+      neckR:1.16,pal:{body:0xa86c38,head:0xa86c38,neck:0x9a6234}}),
+    veadoCria:quadVariant('veadoM',{antlers:false,ruff:false,
+      bodyW:0.44,bodyH:0.54,bodyY:0.73,legR:0.041,thigh:0.17,
+      neckR:1.08,spots:true,spotR:0.021,headR:0.13,earL:0.16,
+      legL:0.58,pal:{body:0xb07840,head:0xb07840,spot:0xf6efdc}}),
     raposaM:quadVariant('raposaM',{}),
     raposaF:quadVariant('raposaM',{pal:{body:0xd86430,
       head:0xd86430,tail:0xd86430}}),
@@ -10821,7 +11226,7 @@ await yieldFrame('terrestres no mapa');
 
   function quadMaterial(P){
     var mat=new THREE.MeshStandardMaterial({vertexColors:true,
-      roughness:0.95,metalness:0,flatShading:true});
+      roughness:0.95,metalness:0,flatShading:false});
     mat.onBeforeCompile=function(shader){
       shader.uniforms.uTime=ANIMAL_TIME;
       shader.vertexShader=
@@ -10982,45 +11387,65 @@ await yieldFrame('terrestres no mapa');
     });
   }
 
-  /* coelhos: 6 colónias junto às luras, a pastar à volta */
-  [[-150,430],[270,430],[-430,190],[530,70],[-270,-190],[190,-430]]
+  /* Terrestres espalhados por todo o mapa (pedido do Claudio,
+     2026-12-18): mais grupos, mais pequenos, em todos os
+     quadrantes e cantos, em vez de poucos grupos grandes.
+     Totais mantidos: 90 coelhos, 44 javalis, 38 veados e
+     14 raposas. Nenhum grupo de veados passa de 15 — o maior
+     tem 7. */
+  /* coelhos: 10 colónias de 9 junto às luras, por todo o mapa */
+  [[-950,760],[-520,900],[80,820],[620,880],[980,520],
+   [-980,80],[-760,-520],[-180,-900],[420,-820],[940,-620]]
   .forEach(function(c){
-    var g=makeGroup('coelho',c[0],c[1],0.28,30);
-    fillGroup(g,{M:4,F:6,C:5},13);
+    var g=makeGroup('coelho',c[0],c[1],0.28,24);
+    fillGroup(g,{M:2,F:4,C:3},11);
   });
-  /* javalis: 4 varas (fêmeas e leitões) + machos solitários */
-  [[-520,-80],[430,-260],[-190,630],[660,330]].forEach(function(c){
-    var g=makeGroup('javali',c[0],c[1],0.55,95);
-    fillGroup(g,{F:4,C:6},16);
+  /* javalis: 6 varas de 6 (fêmeas e leitões) + 8 machos
+     solitários, espalhados pelos cantos e orlas */
+  [[-880,420],[-260,980],[760,700],[980,-180],[180,-980],
+   [-900,-760]].forEach(function(c){
+    var g=makeGroup('javali',c[0],c[1],0.55,70);
+    fillGroup(g,{F:3,C:3},14);
   });
-  [[-760,420],[760,-420],[-60,-760],[880,120]].forEach(function(c){
-    var g=makeGroup('javali',c[0],c[1],0.60,170);
+  [[-1050,-80],[-420,-420],[520,420],[1050,900],[-80,520],
+   [880,-880],[-1020,980],[300,-360]].forEach(function(c){
+    var g=makeGroup('javali',c[0],c[1],0.60,120);
     fillGroup(g,{M:1},2);
   });
-  /* veados sika: 4 grupos, macho(s) com hastes, fêmeas e crias */
-  [[-630,310],[310,-530],[730,-90],[-90,-660]].forEach(function(c,i){
-    var g=makeGroup('veado',c[0],c[1],0.42,120);
-    fillGroup(g,{M:i%2?2:1,F:5,C:3},20);
+  /* veados sika: 6 grupos pequenos (6-7, nunca mais de 15
+     juntos), macho com hastes, fêmeas e crias, um por zona */
+  [[-760,880],[-80,620],[860,300],[-980,-300],[80,-620],
+   [760,-760]].forEach(function(c,i){
+    var g=makeGroup('veado',c[0],c[1],0.42,80);
+    fillGroup(g,{M:1,F:i<2?4:3,C:2},17);
   });
-  /* raposas: territórios espaçados, casais e crias junto à toca */
-  [[-350,540],[570,190],[-710,-330],[130,690],[770,530]]
+  /* raposas: 8 territórios espaçados por todo o mapa, casais
+     com crias junto à toca e solitárias */
+  [[-620,620],[360,960],[1020,80],[-1020,560],[-520,-820],
+   [620,-420],[980,-980],[-180,-180]]
   .forEach(function(c,i){
-    var g=makeGroup('raposa',c[0],c[1],0.38,160);
-    if(i<3)fillGroup(g,{M:1,F:1,C:i<2?3:0},10);
-    else fillGroup(g,{M:i===3?1:0,F:i===3?0:1},4);
+    var g=makeGroup('raposa',c[0],c[1],0.38,110);
+    if(i===0)fillGroup(g,{M:1,F:1,C:2},9);
+    else if(i===1)fillGroup(g,{M:1,F:1,C:1},9);
+    else if(i===2)fillGroup(g,{M:1,F:1},8);
+    else fillGroup(g,{M:i%2?1:0,F:i%2?0:1},4);
   });
   TERRESTRE_COUNT=animals.length;
+  TERRESTRE_GROUPS=groups;
 
   /* vistas para o Cláudio os julgar de perto */
-  var vistaDefs=[['COELHOS','coelho',24],['JAVALIS','javali',46],
-    ['VEADOS','veado',58],['RAPOSAS','raposa',34]];
+  var vistaDefs=[['COELHOS','coelho',16],['JAVALIS','javali',26],
+    ['VEADOS','veado',32],['RAPOSAS','raposa',24]];
   vistaDefs.forEach(function(vd){
     var g=null;
     groups.forEach(function(gr){
       if(gr.sp===vd[1]&&gr.members.length>2&&!g)g=gr;});
+    /* grupo ligado a vista: ao chegar, a camara aponta para
+       onde o grupo esta agora (os grupos derivam pelo pasto),
+       nao para onde estava no arranque */
     if(g)TERRESTRE_VISTAS.push({name:vd[0],
       x:g.cx+vd[2]*0.72,z:g.cz+vd[2]*0.70,
-      tx:g.cx,tz:g.cz,pitch:-0.04});
+      tx:g.cx,tz:g.cz,pitch:-0.05,group:g,dist:vd[2]});
   });
 
   /* malhas instanciadas por espécie/sexo/idade + sombras */
@@ -11276,7 +11701,7 @@ await yieldFrame('terrestres no mapa');
         var pd=1e9;
         g.members.forEach(function(a){
           var d=Math.hypot(px-a.x,pz-a.z);if(d<pd)pd=d;});
-        if(pd<S.flush)startFlee(g,px,pz);
+        if(pd<S.flush&&now>vistaGraceUntil)startFlee(g,px,pz);
       }
     });
 
@@ -11361,9 +11786,12 @@ await yieldFrame('terrestres no mapa');
       a.y=gy;
       a.pitch=clamp(Math.atan2(gy-ahead,0.9)*0.75,-0.42,0.42);
       a.bank=clamp(Math.atan2(side-gy,0.7)*0.55,-0.35,0.35);
+      var camD=(typeof camera!=='undefined'&&camera)
+        ?Math.hypot(camera.position.x-a.x,camera.position.z-a.z):0;
+      var vis=camD<420?1:0;
       dummy.position.set(a.x,a.y,a.z);
       dummy.rotation.set(a.pitch,a.heading,a.bank);
-      dummy.scale.set(a.scale,a.scale,a.scale);
+      dummy.scale.set(a.scale*vis,a.scale*vis,a.scale*vis);
       dummy.updateMatrix();
       variantMeshes[a.variant].setMatrixAt(a.instIdx,dummy.matrix);
       var st=variantState[a.variant].array,so=a.instIdx*4;
@@ -11373,7 +11801,7 @@ await yieldFrame('terrestres no mapa');
       var sr=QUAD_VARIANTS[a.variant].L*0.52*a.scale;
       dummy.position.set(a.x+0.35,a.y+0.05,a.z-0.12);
       dummy.rotation.set(0,a.heading,0);
-      dummy.scale.set(sr*0.72,1,sr);
+      dummy.scale.set(sr*0.72*vis,1,sr*vis);
       dummy.updateMatrix();
       tShadow.setMatrixAt(ai,dummy.matrix);
     });
@@ -11715,6 +12143,19 @@ function drawMinimap(){
       Math.max(4.2,ROCHEDO_SITES[rd].r*S*1.7),0,Math.PI*2);
     mm.fill();mm.stroke();
   }
+  /* grupos de animais terrestres: pontos para os encontrar */
+  if(typeof TERRESTRE_GROUPS!=='undefined'){
+    var spCol={coelho:'#e8dcc0',javali:'#a06a3c',
+      veado:'#e8a858',raposa:'#ff7a30'};
+    for(var tg=0;tg<TERRESTRE_GROUPS.length;tg++){
+      var grp=TERRESTRE_GROUPS[tg];
+      mm.fillStyle=spCol[grp.sp]||'#fff';
+      mm.strokeStyle='rgba(30,20,10,.95)';mm.lineWidth=1.3;
+      mm.beginPath();
+      mm.arc((grp.cx+HALF)*S,(grp.cz+HALF)*S,3.4,0,Math.PI*2);
+      mm.fill();mm.stroke();
+    }
+  }
   /* quadrícula onde o jogador está, destacada a dourado */
   mm.fillStyle='rgba(255,217,104,.20)';
   mm.fillRect(cellCol(player.x)*cell,cellRow(player.z)*cell,cell,cell);
@@ -11961,11 +12402,47 @@ if(typeof TERRESTRE_VISTAS!=='undefined'&&TERRESTRE_VISTAS.length){
     VISTAS.splice(torcazAt+1,0,v);
   });
 }
+/* tordos: vista junto ao olival mais cheio, depois dos torcazes */
+if(typeof TORDO_VISTA!=='undefined'&&TORDO_VISTA){
+  var torcazAt2=0;
+  VISTAS.forEach(function(v,i){if(v.name==='TORCAZES')torcazAt2=i;});
+  VISTAS.splice(torcazAt2+1,0,TORDO_VISTA);
+}
 var vistaIdx=0;
 var vistaBtn=document.getElementById('vistaBtn');
 function goVista(i){
   vistaIdx=((i%VISTAS.length)+VISTAS.length)%VISTAS.length;
   var v=VISTAS[vistaIdx];
+  if(v.group){ /* terrestres: apontar ao centro real dos
+       animais onde eles estao agora, nao ao centro de pasto */
+    var ms=v.group.members,sx=0,sz=0;
+    ms.forEach(function(a){sx+=a.x;sz+=a.z;});
+    v.tx=ms.length?sx/ms.length:v.group.cx;
+    v.tz=ms.length?sz/ms.length:v.group.cz;
+    /* lado de aproximação mais limpo: menos floresta na
+       câmara e a meio caminho, menos declive e pouca
+       diferença de altura, para não cair dentro de uma
+       copa nem atrás de uma encosta */
+    var bestA=0.8,bestScore=1e9,ty=terrainHeight(v.tx,v.tz);
+    for(var ai=0;ai<24;ai++){
+      var aa=ai/24*Math.PI*2;
+      var cx2=v.tx+Math.cos(aa)*v.dist,
+          cz2=v.tz+Math.sin(aa)*v.dist;
+      var mx=v.tx+Math.cos(aa)*v.dist*0.5,
+          mz=v.tz+Math.sin(aa)*v.dist*0.5;
+      var sc=gridAt(gforest,cx2,cz2)*2.2+
+        gridAt(gforest,mx,mz)*1.6+
+        gridAt(gslope,cx2,cz2)*2.0+
+        Math.abs(terrainHeight(cx2,cz2)-ty)*0.06;
+      if(sc<bestScore){bestScore=sc;bestA=aa;}
+    }
+    v.x=v.tx+Math.cos(bestA)*v.dist;
+    v.z=v.tz+Math.sin(bestA)*v.dist;
+    /* inclinação para a altura real do grupo */
+    v.pitch=Math.atan2((ty+0.8)-
+      (terrainHeight(v.x,v.z)+1.7),v.dist);
+    vistaGraceUntil=performance.now()/1000+30;
+  }
   player.x=v.x;player.z=v.z;player.fly=false;syncFlyBtn();
   player.vx=0;player.vz=0;player.lastYaw=player.yaw;
   player.yaw=Math.atan2(-(v.tx-v.x),-(v.tz-v.z));
@@ -11995,7 +12472,7 @@ HOUSE_MODELS.forEach(function(m){
 /* abrigos e cercas: frente para o centro, câmara a três quartos */
 SHELTER_SPECS.concat(TORRE_SPECS,FENCE_SPECS,ROCHEDO_SPECS,ANIMAL_SPECS).forEach(function(m){
   SPEC_POS.push({x:m.x,z:m.z,ty:Math.max(0.85,m.h*0.42),r:m.focusR,
-    kind:m.kind,az:m.rot+0.55});
+    kind:m.kind,psx:!!m.psx,az:m.rot+0.55});
 });
 function focusRadius(){
   var aspect=window.innerWidth/window.innerHeight;
@@ -12039,10 +12516,11 @@ document.getElementById('specPrevBtn').addEventListener('click',function(){
   setSpecFocus(specFocus<=0?5:specFocus-1);});
 /* CASA ▶, ABRIGO ▶, TORRE ▶, CERCA ▶ e TENDA ▶: um espécime de cada vez, em ciclo, para
    fotografar e aprovar um a um; a fogueira fecha o conjunto */
-function cycleKind(kinds){
+function cycleKind(kinds,psxOnly){
   var idxs=[];
   for(var i=6;i<SPEC_POS.length;i++)
-    if(kinds.indexOf(SPEC_POS[i].kind)>=0)idxs.push(i);
+    if(kinds.indexOf(SPEC_POS[i].kind)>=0&&
+       (!psxOnly||SPEC_POS[i].psx))idxs.push(i);
   var at=idxs.indexOf(specFocus);
   setSpecFocus(idxs[(at+1)%idxs.length]);
 }
@@ -12060,6 +12538,8 @@ document.getElementById('rochedoBtn').addEventListener('click',function(){
   cycleKind(['rochedo']);});
 document.getElementById('animalBtn').addEventListener('click',function(){
   cycleKind(['animal']);});
+document.getElementById('psxBtn').addEventListener('click',function(){
+  cycleKind(['animal'],true);});
 
 function photograph(name){
   renderer.render(scene,camera);
