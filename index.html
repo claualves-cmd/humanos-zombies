@@ -303,11 +303,14 @@
     ampliados nos poleiros, como referência de perto.<br>
     <b>Animais terrestres já no mapa</b>, em <b>quantidades naturais</b><br>
     e com <b>machos, fêmeas e crias</b> nas proporções certas:<br>
-    <b>coelhos</b> de <b>orelhas grandes</b> em 10 colónias junto às luras,<br>
-    espalhadas por todo o mapa, a pastar e a fugir em<br>
-    ziguezague para a toca; <b>javalis</b> em 6 varas mais<br>
-    machos solitários, <b>veados</b> em 6 grupos pequenos —<br>
-    nunca mais de 15 juntos — e <b>raposas</b> em 8 territórios.<br>
+    <b>coelhos</b> de <b>orelhas grandes</b> em 18 colónias de 5 junto<br>
+    às luras, a pastar e a fugir em ziguezague para a toca;<br>
+    <b>javalis</b> em 8 varas mais 12 machos solitários, <b>veados</b><br>
+    em 10 grupos de 3–4 — nunca muitos juntos — e <b>raposas</b><br>
+    em 9 territórios. Vivem em <b>clareiras e orlas junto aos<br>
+    caminhos, trilhos e margens</b>, para se verem a andar pelo<br>
+    mapa e a voar por cima — voar alto não os levanta logo;<br>
+    só fogem quando te aproximas a sério.<br>
     <b>Javalis</b><br>
     castanhos de <b>olhos pequenos sob a sobrancelha</b>, disco com<br>
     narinas e crina baixa, em varas de fêmeas e <b>leitões</b> de<br>
@@ -10811,11 +10814,14 @@ await yieldFrame('animais no mapa');
    articuladas por shader: pastar de cabeça baixa, vigiar de
    cabeça levantada, andar, trotar e fugir. Quantidades para
    6,25 km² de herdade, espalhados por todo o mapa em
-   grupos pequenos: 90 coelhos em 10 colónias junto às
-   luras, 44 javalis em 6 varas de fêmeas e crias mais
-   8 machos solitários, 38 veados em 6 grupos de 6-7
-   (nunca mais de 15 juntos) e 14 raposas em 8 territórios
-   espaçados; 96 borboletas nos prados e
+   grupos pequenos: 90 coelhos em 18 colónias de 5 junto
+   às luras, 44 javalis em 8 varas de fêmeas e crias mais
+   12 machos solitários, 38 veados em 10 grupos de 3-4 e
+   14 raposas em 9 territórios, em clareiras e orlas junto
+   aos caminhos/trilhos/margens para se verem a andar e a
+   voar (2026-12-18: antes estavam longe e escondidos no
+   mato fechado e o Cláudio só viu borboletas e veados
+   amontoados); 96 borboletas nos prados e
    margens e 54 libelinhas a patrulhar os 6 lagos. */
 var TERRESTRE_COUNT=0,INSECT_COUNT=0,TERRESTRE_VISTAS=[],
     TERRESTRE_GROUPS=[],vistaGraceUntil=0;
@@ -11298,18 +11304,20 @@ await yieldFrame('terrestres no mapa');
   QUAD_VARIANTS.javaliCria.grazeAng=0.62;
 
   var SPECIES={
-    /* escalas sobre a geometria para comprimentos totais
-       reais, com a mesma ligeira ampliação de leitura das
-       aves: coelho ~56 cm, javali ~1,55 m, veado ~1,55 m,
-       raposa ~1,28 m com cauda; crias a meia escala */
-    coelho:{walk:1.15,flee:7.0,flush:16,stride:0.55,
-      scaleM:0.92,scaleF:0.88,scaleCria:0.54,homeR:26},
-    javali:{walk:0.75,flee:6.4,flush:34,stride:0.85,
-      scaleM:0.82,scaleF:0.73,scaleCria:0.33,homeR:85},
-    veado:{walk:0.85,flee:9.0,flush:52,stride:1.15,
-      scaleM:0.90,scaleF:0.82,scaleCria:0.52,homeR:110},
-    raposa:{walk:0.95,flee:7.4,flush:42,stride:0.72,
-      scaleM:0.88,scaleF:0.82,scaleCria:0.52,homeR:150}
+    /* escalas sobre a geometria com a ampliação de leitura
+       das aves (pato ~1,2 m), reforçada a 2026-12-18 porque
+       a tamanho quase real não se viam a voar pelo mapa:
+       coelho ~70 cm, javali ~1,9 m, veado ~2 m, raposa
+       ~1,6 m com cauda; crias a meia escala. Flush mais
+       curto: deixam ver-se antes de fugir. */
+    coelho:{walk:1.15,flee:7.0,flush:14,stride:0.55,
+      scaleM:1.18,scaleF:1.12,scaleCria:0.68,homeR:18},
+    javali:{walk:0.75,flee:6.4,flush:26,stride:0.85,
+      scaleM:1.05,scaleF:0.94,scaleCria:0.42,homeR:50},
+    veado:{walk:0.85,flee:9.0,flush:38,stride:1.15,
+      scaleM:1.15,scaleF:1.05,scaleCria:0.66,homeR:60},
+    raposa:{walk:0.95,flee:7.4,flush:30,stride:0.72,
+      scaleM:1.12,scaleF:1.04,scaleCria:0.66,homeR:75}
   };
 
   /* sítios por habitat: coelho em campo aberto junto ao mato,
@@ -11331,6 +11339,34 @@ await yieldFrame('terrestres no mapa');
       if(score<bestScore){bestScore=score;best={x:x,z:z};}
     }
     return best||{x:cx,z:cz};
+  }
+  /* sítio onde o grupo se VÊ: clareira ou orla (floresta
+     baixa — o núcleo fechado começa ~0.36), a 26-75 m de um
+     caminho/trilho, fora da água e das escarpas. Sem isto os
+     grupos nasciam no mato fechado e ninguém os via. */
+  function findVisibleSpot(cx,cz,forestTarget){
+    var best=null,bestScore=1e9;
+    for(var i=0;i<240;i++){
+      var a=rand()*Math.PI*2,d=Math.sqrt(rand())*95;
+      var x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;
+      if(x*x+z*z<150*150)continue;
+      if(Math.abs(x)>HALF-80||Math.abs(z)>HALF-80)continue;
+      var li=lakeInfo(x,z);
+      if(li&&li.q<1.28)continue;
+      if(terrainHeight(x,z)>95)continue;
+      if(gridAt(gslope,x,z)>0.38)continue;
+      if(inYards(x,z,6))continue;
+      var forest=gridAt(gforest,x,z);
+      var pd=Math.min(nearestPath(x,z,150).d,
+        nearestTrail(x,z,150).d);
+      var pathPen=pd<18?(18-pd)*0.06:
+        (pd>85?(pd-85)*0.012:0);
+      var score=Math.abs(forest-forestTarget)*3.0+
+        Math.max(0,forest-0.48)*4.0+
+        gridAt(gslope,x,z)*2.2+pathPen+d/95*0.35;
+      if(score<bestScore){bestScore=score;best={x:x,z:z};}
+    }
+    return best||findSpot(cx,cz,120,forestTarget);
   }
   function dryPoint(x,z){
     var li=lakeInfo(x,z);
@@ -11354,9 +11390,9 @@ await yieldFrame('terrestres no mapa');
     return a;
   }
   function makeGroup(sp,cx,cz,forest,homeR){
-    var spot=findSpot(cx,cz,120,forest);
+    var spot=findVisibleSpot(cx,cz,forest);
     var g={sp:sp,cx:spot.x,cz:spot.z,hx:spot.x,hz:spot.z,
-      homeR:homeR||SPECIES[sp].homeR,members:[],t:rr(35,90),
+      homeR:homeR||SPECIES[sp].homeR,members:[],t:rr(2,25),
       tx:spot.x,tz:spot.z,fleeT:0,heading:rand()*Math.PI*2};
     groups.push(g);
     return g;
@@ -11387,55 +11423,63 @@ await yieldFrame('terrestres no mapa');
     });
   }
 
-  /* Terrestres espalhados por todo o mapa (pedido do Claudio,
-     2026-12-18): mais grupos, mais pequenos, em todos os
-     quadrantes e cantos, em vez de poucos grupos grandes.
-     Totais mantidos: 90 coelhos, 44 javalis, 38 veados e
-     14 raposas. Nenhum grupo de veados passa de 15 — o maior
-     tem 7. */
-  /* coelhos: 10 colónias de 9 junto às luras, por todo o mapa */
-  [[-950,760],[-520,900],[80,820],[620,880],[980,520],
-   [-980,80],[-760,-520],[-180,-900],[420,-820],[940,-620]]
+  /* Terrestres espalhados por todo o mapa (2026-12-18,
+     segunda correcção: o Cláudio voou pelo mapa e só viu
+     borboletas e uns 15 veados juntos). Mesmos totais —
+     90 coelhos, 44 javalis, 38 veados, 14 raposas — mas em
+     muitos mais grupos pequenos, ancorados junto aos
+     caminhos, trilhos e margens (findVisibleSpot põe cada
+     grupo numa clareira/orla a 26-75 m da rota), em vez de
+     poucos grupos grandes nos cantos e no mato fechado. */
+  /* coelhos: 18 colónias de 5 junto às luras, por todo o
+     mapa e ao longo das rotas */
+  [[-110,350],[95,300],[260,180],[-180,120],[90,-40],
+   [300,-120],[-260,-210],[520,240],[-420,420],[700,330],
+   [-650,120],[120,760],[-80,920],[880,560],[-820,-420],
+   [420,-560],[-120,-620],[980,-260]]
   .forEach(function(c){
-    var g=makeGroup('coelho',c[0],c[1],0.28,24);
-    fillGroup(g,{M:2,F:4,C:3},11);
+    var g=makeGroup('coelho',c[0],c[1],0.18,18);
+    fillGroup(g,{M:1,F:2,C:2},8);
   });
-  /* javalis: 6 varas de 6 (fêmeas e leitões) + 8 machos
-     solitários, espalhados pelos cantos e orlas */
-  [[-880,420],[-260,980],[760,700],[980,-180],[180,-980],
-   [-900,-760]].forEach(function(c){
-    var g=makeGroup('javali',c[0],c[1],0.55,70);
-    fillGroup(g,{F:3,C:3},14);
+  /* javalis: 8 varas de 4 (fêmeas e leitões) nas orlas +
+     12 machos solitários espalhados */
+  [[-260,520],[380,420],[-520,-180],[620,-180],[-760,620],
+   [820,180],[-240,-760],[760,-620]].forEach(function(c){
+    var g=makeGroup('javali',c[0],c[1],0.40,50);
+    fillGroup(g,{F:2,C:2},10);
   });
-  [[-1050,-80],[-420,-420],[520,420],[1050,900],[-80,520],
-   [880,-880],[-1020,980],[300,-360]].forEach(function(c){
-    var g=makeGroup('javali',c[0],c[1],0.60,120);
+  [[-40,560],[210,120],[-340,40],[480,80],[-620,-300],
+   [240,-380],[560,-480],[-920,240],[940,700],[-980,-700],
+   [60,-880],[1020,-80]].forEach(function(c){
+    var g=makeGroup('javali',c[0],c[1],0.42,90);
     fillGroup(g,{M:1},2);
   });
-  /* veados sika: 6 grupos pequenos (6-7, nunca mais de 15
-     juntos), macho com hastes, fêmeas e crias, um por zona */
-  [[-760,880],[-80,620],[860,300],[-980,-300],[80,-620],
-   [760,-760]].forEach(function(c,i){
-    var g=makeGroup('veado',c[0],c[1],0.42,80);
-    fillGroup(g,{M:1,F:i<2?4:3,C:2},17);
-  });
-  /* raposas: 8 territórios espaçados por todo o mapa, casais
-     com crias junto à toca e solitárias */
-  [[-620,620],[360,960],[1020,80],[-1020,560],[-520,-820],
-   [620,-420],[980,-980],[-180,-180]]
+  /* veados sika: 10 grupos de 3-4 em clareiras junto às
+     rotas — o primeiro à vista de quem arranca na planície */
+  [[-170,290],[330,330],[-80,-180],[430,-320],[-420,-300],
+   [720,470],[-620,520],[180,700],[-720,-620],[840,-420]]
   .forEach(function(c,i){
-    var g=makeGroup('raposa',c[0],c[1],0.38,110);
-    if(i===0)fillGroup(g,{M:1,F:1,C:2},9);
-    else if(i===1)fillGroup(g,{M:1,F:1,C:1},9);
-    else if(i===2)fillGroup(g,{M:1,F:1},8);
-    else fillGroup(g,{M:i%2?1:0,F:i%2?0:1},4);
+    var g=makeGroup('veado',c[0],c[1],0.25,60);
+    fillGroup(g,i<8?{M:1,F:2,C:1}:{M:1,F:1,C:1},12);
+  });
+  /* raposas: 9 territórios — uma família, três casais e
+     cinco solitárias, espaçados por todo o mapa */
+  [[-230,430],[560,300],[-120,-420],[760,-300],[-820,300],
+   [240,560],[-560,-80],[920,120],[40,-720]]
+  .forEach(function(c,i){
+    var g=makeGroup('raposa',c[0],c[1],0.28,75);
+    if(i===0)fillGroup(g,{M:1,F:1,C:1},7);
+    else if(i<4)fillGroup(g,{M:1,F:1},7);
+    else fillGroup(g,{M:i%2?1:0,F:i%2?0:1},3);
   });
   TERRESTRE_COUNT=animals.length;
   TERRESTRE_GROUPS=groups;
 
   /* vistas para o Cláudio os julgar de perto */
-  var vistaDefs=[['COELHOS','coelho',16],['JAVALIS','javali',26],
-    ['VEADOS','veado',32],['RAPOSAS','raposa',24]];
+  /* perto o bastante para se lerem no telemóvel; a graça
+     de 30 s da vista impede a fuga ao chegar */
+  var vistaDefs=[['COELHOS','coelho',14],['JAVALIS','javali',20],
+    ['VEADOS','veado',24],['RAPOSAS','raposa',18]];
   vistaDefs.forEach(function(vd){
     var g=null;
     groups.forEach(function(gr){
@@ -11651,12 +11695,22 @@ await yieldFrame('terrestres no mapa');
   var dummy=new THREE.Object3D();
   dummy.rotation.order='YXZ';
   function groupTarget(g){
+    /* deriva entre clareiras/orlas perto da rota, sem se
+       enterrar no mato fechado onde ninguém o vê */
+    var best=null,bestScore=1e9;
     for(var i=0;i<28;i++){
-      var a=rand()*Math.PI*2,d=Math.sqrt(rand())*g.homeR;
+      var a=rand()*Math.PI*2;
+      var d=g.homeR*(0.35+0.65*Math.sqrt(rand()));
       var x=g.hx+Math.cos(a)*d,z=g.hz+Math.sin(a)*d;
-      if(dryPoint(x,z))return {x:x,z:z};
+      if(!dryPoint(x,z))continue;
+      var forest=gridAt(gforest,x,z);
+      var pd=Math.min(nearestPath(x,z,170).d,
+        nearestTrail(x,z,170).d);
+      var score=forest*2.4+Math.max(0,forest-0.48)*4.0+
+        (pd>110?(pd-110)*0.01:0)+gridAt(gslope,x,z)*1.6;
+      if(score<bestScore){bestScore=score;best={x:x,z:z};}
     }
-    return {x:g.hx,z:g.hz};
+    return best||{x:g.hx,z:g.hz};
   }
   function startFlee(g,px,pz){
     g.fleeT=rr(5,9);
@@ -11671,7 +11725,7 @@ await yieldFrame('terrestres no mapa');
         var spread=rr(-0.45,0.45);
         var ca=Math.cos(spread),sa=Math.sin(spread);
         var fx=(dx/d)*ca-(dz/d)*sa,fz=(dx/d)*sa+(dz/d)*ca;
-        var dist=a.sp==='veado'?rr(90,150):rr(55,95);
+        var dist=a.sp==='veado'?rr(55,90):rr(38,65);
         a.tx=a.x+fx*dist;a.tz=a.z+fz*dist;
         if(!dryPoint(a.tx,a.tz)){a.tx=g.hx;a.tz=g.hz;}
       }
@@ -11682,6 +11736,13 @@ await yieldFrame('terrestres no mapa');
       typeof started!=='undefined'&&started&&
       !(typeof testOpen!=='undefined'&&testOpen));
     var px=hasPlayer?player.x:1e9,pz=hasPlayer?player.z:1e9;
+    /* a voar alto por cima não os levanta: o raio de fuga
+       encolhe com a altura sobre o terreno, para se verem
+       do ar antes de fugirem (antes fugiam invisíveis) */
+    var altAbove=hasPlayer?
+      player.y-terrainHeight(px,pz):0;
+    var flushFactor=clamp(1-Math.max(0,altAbove-7)/65,
+      0.16,1);
 
     groups.forEach(function(g){
       var S=SPECIES[g.sp];
@@ -11689,10 +11750,12 @@ await yieldFrame('terrestres no mapa');
       if(g.fleeT>0)g.fleeT-=dt;
       /* centro do grupo deriva devagar entre sítios de pasto */
       var gdx=g.tx-g.cx,gdz=g.tz-g.cz,gd=Math.hypot(gdx,gdz);
-      if(gd<3||g.t<=0){
+      /* só recalcula alvo quando o relógio acaba: recalcular
+         com o alvo perto do centro prendia o frame */
+      if(g.t<=0){
         var nt=groupTarget(g);g.tx=nt.x;g.tz=nt.z;
         g.t=rr(55,130);
-      }else if(g.fleeT<=0){
+      }else if(gd>=3&&g.fleeT<=0){
         var gs=Math.min(gd,S.walk*0.32*dt);
         g.cx+=gdx/gd*gs;g.cz+=gdz/gd*gs;
       }
@@ -11701,7 +11764,8 @@ await yieldFrame('terrestres no mapa');
         var pd=1e9;
         g.members.forEach(function(a){
           var d=Math.hypot(px-a.x,pz-a.z);if(d<pd)pd=d;});
-        if(pd<S.flush&&now>vistaGraceUntil)startFlee(g,px,pz);
+        if(pd<S.flush*flushFactor&&now>vistaGraceUntil)
+          startFlee(g,px,pz);
       }
     });
 
@@ -11709,7 +11773,8 @@ await yieldFrame('terrestres no mapa');
       var S=SPECIES[a.sp],g=a.group;
       a.cool=Math.max(0,a.cool-dt);
       var pd=hasPlayer?Math.hypot(px-a.x,pz-a.z):1e9;
-      var alertTarget=(hasPlayer&&pd<S.flush*1.9&&a.state!=='flee')
+      var alertTarget=(hasPlayer&&pd<S.flush*flushFactor*1.9&&
+        a.state!=='flee')
         ?1:0;
       a.alert+=(alertTarget-a.alert)*Math.min(1,dt*4);
       var wantSpeed=0,grazeTarget=0;
@@ -11750,7 +11815,7 @@ await yieldFrame('terrestres no mapa');
           var r=rand();
           if(r<0.62){
             /* novo ponto junto ao grupo; cria junto à mãe */
-            var cx2=g.cx,cz2=g.cz,rad=a.sp==='coelho'?11:17;
+            var cx2=g.cx,cz2=g.cz,rad=a.sp==='coelho'?8:11;
             if(a.sex==='C'&&a.mother){
               cx2=a.mother.x;cz2=a.mother.z;rad=4.5;
             }
@@ -11788,7 +11853,7 @@ await yieldFrame('terrestres no mapa');
       a.bank=clamp(Math.atan2(side-gy,0.7)*0.55,-0.35,0.35);
       var camD=(typeof camera!=='undefined'&&camera)
         ?Math.hypot(camera.position.x-a.x,camera.position.z-a.z):0;
-      var vis=camD<420?1:0;
+      var vis=camD<650?1:0;
       dummy.position.set(a.x,a.y,a.z);
       dummy.rotation.set(a.pitch,a.heading,a.bank);
       dummy.scale.set(a.scale*vis,a.scale*vis,a.scale*vis);
@@ -12150,9 +12215,13 @@ function drawMinimap(){
     for(var tg=0;tg<TERRESTRE_GROUPS.length;tg++){
       var grp=TERRESTRE_GROUPS[tg];
       mm.fillStyle=spCol[grp.sp]||'#fff';
-      mm.strokeStyle='rgba(30,20,10,.95)';mm.lineWidth=1.3;
+      mm.globalAlpha=0.28;
       mm.beginPath();
-      mm.arc((grp.cx+HALF)*S,(grp.cz+HALF)*S,3.4,0,Math.PI*2);
+      mm.arc((grp.cx+HALF)*S,(grp.cz+HALF)*S,7.5,0,Math.PI*2);
+      mm.fill();mm.globalAlpha=1;
+      mm.strokeStyle='rgba(30,20,10,.95)';mm.lineWidth=1.4;
+      mm.beginPath();
+      mm.arc((grp.cx+HALF)*S,(grp.cz+HALF)*S,4.4,0,Math.PI*2);
       mm.fill();mm.stroke();
     }
   }
