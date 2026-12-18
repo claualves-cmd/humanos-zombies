@@ -171,7 +171,7 @@
 <div class="hud" id="mapWrap">
   <canvas id="minimap" width="296" height="296"></canvas>
   <div id="mapCoords">—</div>
-  <div>quadrícula = 250 m · lagos a azul · ▲ acampamento · casas a branco/castanho · palanques a verde · rochedos a cinzento · pontos laranja/castanhos = grupos de animais terrestres</div>
+  <div>quadrícula = 250 m · lagos a azul · ▲ acampamento · casas a branco/castanho · palanques a verde · rochedos a cinzento</div>
 </div>
 <div class="hud" id="statusLine">Clica para olhar com o rato · WASD anda · Shift corre · V muda de vista · F voa · Esc liberta</div>
 
@@ -323,9 +323,9 @@
     branco em <b>postura alerta</b>, orelhas direitas e cauda em<br>
     escova de ponta branca, em territórios espaçados, casais<br>
     e crias junto à toca. Formas <b>arredondadas, sem arestas<br>
-    vivas</b>, estudadas nos animais reais. Os <b>pontos laranja e<br>
-    castanhos no mini-mapa</b> marcam os grupos, e as vistas<br>
-    <b>COELHOS</b>, <b>JAVALIS</b>, <b>VEADOS</b> e <b>RAPOSAS</b> na tecla <b>V</b><br>
+    vivas</b>, estudadas nos animais reais. <b>Não estão marcados<br>
+    no mini-mapa</b> — encontrá-los é trabalho de quem caça. As<br>
+    vistas <b>COELHOS</b>, <b>JAVALIS</b>, <b>VEADOS</b> e <b>RAPOSAS</b> na tecla <b>V</b><br>
     apontam ao grupo onde ele está, com tempo para os ver<br>
     antes de fugirem. E ainda <b>borboletas</b><br>
     de várias cores sobre os prados e margens, e <b>libelinhas</b><br>
@@ -12208,23 +12208,8 @@ function drawMinimap(){
       Math.max(4.2,ROCHEDO_SITES[rd].r*S*1.7),0,Math.PI*2);
     mm.fill();mm.stroke();
   }
-  /* grupos de animais terrestres: pontos para os encontrar */
-  if(typeof TERRESTRE_GROUPS!=='undefined'){
-    var spCol={coelho:'#e8dcc0',javali:'#a06a3c',
-      veado:'#e8a858',raposa:'#ff7a30'};
-    for(var tg=0;tg<TERRESTRE_GROUPS.length;tg++){
-      var grp=TERRESTRE_GROUPS[tg];
-      mm.fillStyle=spCol[grp.sp]||'#fff';
-      mm.globalAlpha=0.28;
-      mm.beginPath();
-      mm.arc((grp.cx+HALF)*S,(grp.cz+HALF)*S,7.5,0,Math.PI*2);
-      mm.fill();mm.globalAlpha=1;
-      mm.strokeStyle='rgba(30,20,10,.95)';mm.lineWidth=1.4;
-      mm.beginPath();
-      mm.arc((grp.cx+HALF)*S,(grp.cz+HALF)*S,4.4,0,Math.PI*2);
-      mm.fill();mm.stroke();
-    }
-  }
+  /* animais NÃO são marcados no mini-mapa: localizá-los é trabalho
+     de quem caça, não do mapa (decisão do Cláudio, 2026-12-18) */
   /* quadrícula onde o jogador está, destacada a dourado */
   mm.fillStyle='rgba(255,217,104,.20)';
   mm.fillRect(cellCol(player.x)*cell,cellRow(player.z)*cell,cell,cell);
