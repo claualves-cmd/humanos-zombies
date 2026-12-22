@@ -66,9 +66,36 @@
   #statusLine{left:50%;transform:translateX(-50%);
     bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     font-family:system-ui,sans-serif;font-size:11.5px;font-weight:600;text-align:center;
-    background:rgba(6,32,21,.62);border:1px solid rgba(216,178,90,.4);border-radius:999px;
-    padding:6px 16px;display:none;white-space:nowrap;max-width:96vw;overflow:hidden;
-    text-overflow:ellipsis}
+    background:rgba(6,32,21,.72);border:1px solid rgba(216,178,90,.45);border-radius:14px;
+    padding:6px 14px;display:none;white-space:normal;line-height:1.35;
+    width:min(620px,calc(100vw - 430px));min-width:280px;max-width:96vw}
+  @media (max-width:1100px){#statusLine{width:min(520px,72vw)}}
+  /* pausa a serio: menu por cima do mundo congelado */
+  #pauseOverlay{position:fixed;inset:0;z-index:30;display:none;
+    align-items:center;justify-content:center;padding:16px;
+    background:radial-gradient(ellipse at 50% 42%,rgba(8,30,20,.38),rgba(4,18,12,.78));
+    backdrop-filter:blur(3px)}
+  body.paused #pauseOverlay{display:flex}
+  #pauseCard{background:rgba(6,34,22,.96);border:1px solid rgba(216,178,90,.7);
+    border-radius:18px;padding:24px 28px 22px;max-width:640px;width:min(640px,94vw);
+    max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;
+    box-shadow:0 22px 60px rgba(0,0,0,.55)}
+  #pauseCard h2{margin:0;font-size:30px;letter-spacing:.18em;color:#e8c877}
+  #pauseCard .pauseSub{font-family:system-ui,sans-serif;font-size:12.5px;
+    font-weight:700;color:#cfe0c8;margin:6px 0 16px}
+  .pauseBtns{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+  .pauseBtn{border:1px solid rgba(216,178,90,.65);border-radius:12px;
+    background:#0d3d28;color:#f3e9cf;font-size:15px;font-weight:800;
+    letter-spacing:.04em;padding:13px 18px;min-height:50px}
+  .pauseBtn.main{background:#b97f24;border-color:#ffe9a8;color:#fff;font-size:17px}
+  .pauseBtn:active{transform:scale(.98)}
+  #pauseHelp{display:none;text-align:left;font-family:system-ui,sans-serif;
+    font-size:13px;line-height:1.75;color:#e6eeda;margin-top:16px;
+    border-top:1px solid rgba(216,178,90,.35);padding-top:14px}
+  #pauseHelp b{color:#ffe9a8}
+  #pauseHelp .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+  @media (max-width:560px){#pauseHelp .cols{grid-template-columns:1fr}
+    #pauseCard{padding:18px 16px}#pauseCard h2{font-size:24px}}
   body.started #statusLine{display:block}
   body.testOpen #statusLine{display:none}
 
@@ -224,15 +251,17 @@
   .modeBtn:disabled{opacity:.72;cursor:wait}
   .modeBtn.alt{background:#0d3d28;border-color:rgba(216,178,90,.7);font-size:14px;padding:15px 26px}
   #err{position:fixed;z-index:50;left:10px;right:10px;top:60px;display:none;
-    background:rgba(120,20,10,.92);color:#fff;font-family:system-ui,sans-serif;
-    font-size:13px;padding:10px 12px;border-radius:8px}
+    background:rgba(120,20,10,.94);color:#fff;font-family:system-ui,sans-serif;
+    font-size:13px;padding:10px 12px;border-radius:10px;line-height:1.45}
+  #err button{font:inherit;font-weight:800;padding:5px 13px;border-radius:999px;
+    border:0;cursor:pointer;margin-left:8px;background:#fff;color:#6d1408}
   @media (max-width:640px){
     #mapWrap{width:124px}
     #minimap{width:124px;height:124px}
     #mapCoords{font-size:11.5px}
     #infoBox{min-width:0;padding:7px 10px 8px}
     #coords{font-size:11px}
-    #perf{display:none}
+    #perf{font-size:9px;line-height:1.35}
     #compassWrap{width:46vw;top:calc(96px + env(safe-area-inset-top,0px))}
     #mapWrap div{font-size:9.5px;line-height:1.3}
     #topBtns{max-width:44vw}
@@ -267,6 +296,7 @@
   <button class="btn" id="flyBtn" type="button">VOAR (F)</button>
   <button class="btn" id="shotBtn" type="button">FOTOGRAFAR</button>
   <button class="btn on" id="soundBtn" type="button">SOM ♪</button>
+  <button class="btn" id="pauseBtn" type="button">PAUSA (Esc)</button>
   <button class="btn" id="testBtn" type="button">CAMPO DE TESTES</button>
 </div>
 <div class="hud" id="mapWrap">
@@ -274,7 +304,7 @@
   <div id="mapCoords">—</div>
   <div>quadrícula = 250 m · lagos a azul · ▲ acampamento · casas a branco/castanho · palanques a verde · rochedos a cinzento</div>
 </div>
-<div class="hud" id="statusLine">1/2/3 armas · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra · WASD anda · Shift corre · Ctrl abaixa · V vista · F voa</div>
+<div class="hud" id="statusLine">1/2/3 armas · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra · WASD anda · Shift corre · Z abaixa · V vista · F voa · Esc pausa</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
   <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho PSX (amostra grátis) aprovado e já no mapa repintado de coelho-bravo, corvo PSX em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · 3 armas a nordeste (também no mapa: teclas 1/2/3), botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · NPC homem e mulher Quaternius CC0 a este, junto às armas, à escala real, ainda fora do mapa: botão NPC ▶ vê um de cada vez e cicla parado de arma baixa / andar / apontar / disparar · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span><span id="npcStatus"></span></span></div>
@@ -331,9 +361,43 @@
   <button class="btn" id="touchReloadBtn" type="button">RECARREGAR</button>
   <button class="btn" id="touchCollectBtn" type="button">COBRAR (E)</button>
   <button class="btn" id="touchCartBtn" type="button">CARTUCHO (C)</button>
+  <button class="btn" id="touchCrouchBtn" type="button">ABAIXAR</button>
+  <button class="btn" id="touchPauseBtn" type="button">PAUSA</button>
 </div>
 
 <div id="joyBase"><div id="joyKnob"></div></div>
+
+<div id="pauseOverlay" role="dialog" aria-label="Pausa">
+  <div id="pauseCard">
+    <h2>PAUSA</h2>
+    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também.</p>
+    <div class="pauseBtns">
+      <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
+      <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
+      <button class="pauseBtn" id="pauseTestBtn" type="button">CAMPO DE TESTES</button>
+      <button class="pauseBtn" id="pauseRestartBtn" type="button">RECOMEÇAR A CAÇADA</button>
+    </div>
+    <div id="pauseHelp">
+      <div class="cols">
+        <div><b>WASD</b> anda · <b>rato</b> olha<br>
+        <b>Shift</b> corre · <b>Z</b> abaixa (segurar)<br>
+        <b>Botão direito</b> aponta · <b>esquerdo</b> dispara<br>
+        <b>1 / 2 / 3</b> armas · <b>Q</b> ou roda troca<br>
+        <b>C</b> cartucho · <b>R</b> recarrega · <b>E</b> cobra</div>
+        <div><b>V</b> vista · <b>F</b> voa · <b>T</b> Campo<br>
+        <b>Esc</b> pausa / continua<br>
+        Pontinho <b>vermelho</b> = tiro bom já; branco<br>
+        também dispara (no tordo, não esperes).<br>
+        <b>Patos só nas passagens</b>, nunca junto ao lago.</div>
+      </div>
+      <p style="margin:12px 0 0">Cartuchos: <b>9/10</b> tordo · <b>7/8</b> coelho ·
+      <b>6/7</b> torcaz · <b>aço 4/5</b> pato. Cartucho errado fere sem derrubar —
+      e diz-se no ecrã. Fêmea com cria, cria e pisco não contam / não se caçam.
+      Abaixado com <b>Z</b> e parado na cobertura, a caça deixa aproximar.
+      Os animais não estão no mini-mapa: ouve-os e segue as ondas de direção.</p>
+    </div>
+  </div>
+</div>
 
 <div id="start">
   <div id="startCard">
@@ -396,7 +460,7 @@
     (<b>X −320 · Z +408</b>, à beira da floresta) e <b>C5</b><br>
     (<b>X −625 · Z −185</b>, a poente do lago) — marcados a verde<br>
     no mini-mapa, vistas <b>PALANQUE</b> na tecla <b>V</b>.<br>
-    <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>Ctrl</b> abaixa · <b>V</b> muda de vista · <b>F</b> voa.<br>
+    <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>Z</b> abaixa · <b>V</b> muda de vista · <b>F</b> voa · <b>Esc</b> pausa e ajuda.<br>
     No <b>Campo de Testes</b>, ainda em aprovação:<br>
     <b>10 casas de aldeia caiadas e a igreja</b>, telha de barro — térreas, alpendre,<br>
     sobrado de esquina, fileira de quatro, geminadas e monte de taipa —<br>
@@ -533,7 +597,7 @@
     palanques. <b>Todos os animais são assustadiços</b>: alerta<br>
     de cabeça levantada antes da fuga, sentinelas, e quem<br>
     corre exposto levanta tudo de longe — <b>parado, abaixado<br>
-    com Ctrl e encostado à cobertura</b> deixa aproximar.<br>
+    com Z e encostado à cobertura</b> deixa aproximar.<br>
     O <b>pontinho fica vermelho vivo</b> quando disparar já é<br>
     tiro bom: alvo válido, cartucho certo e alcance útil —<br>
     ave alta/longe <b>não acende</b>, para não gastares o tiro.<br>
@@ -642,6 +706,7 @@
     Tiros — espingarda calibre 12 e carabina Winchester<br>
     Magnum XTR, Joseph Sardin, BigSoundBank, CC0.</p>
     <div class="modeRow">
+      <div id="buildInfo" style="flex-basis:100%;text-align:center;font-family:system-ui,sans-serif;font-size:10.5px;opacity:.85;line-height:1.4"></div>
       <button class="modeBtn" id="enterBtn" type="button" disabled>A CONSTRUIR O TERRENO…</button>
       <button class="modeBtn alt" id="enterTestBtn" type="button" disabled>CAMPO DE TESTES</button>
     </div>
@@ -671,15 +736,38 @@ var UNDER_BLOB='QOgMgCTRBesCgDbO0e03ueXOQOgMgCTR0e03ueXOlutKuT3RBesCgDbOBesFgFrI
 var errBox=document.getElementById('err');
 var enterBtnEl=document.getElementById('enterBtn');
 var enterTestBtnEl=document.getElementById('enterTestBtn');
+var BUILD_T0=performance.now(),BUILD_STAGES=[],_stageName=null,_stageT=BUILD_T0;
+window.__MB_PERF={stages:BUILD_STAGES};
 function yieldFrame(stage){
-  if(stage)enterBtnEl.textContent='A CONSTRUIR: '+stage+'…';
+  var _now=performance.now();
+  if(_stageName)BUILD_STAGES.push([_stageName,Math.round(_now-_stageT)]);
+  _stageName=stage;_stageT=_now;
+  if(stage)enterBtnEl.textContent='A CONSTRUIR: '+stage+'… '+
+    Math.round((_now-BUILD_T0)/1000)+'s';
   return new Promise(function(resolve){
     requestAnimationFrame(function(){setTimeout(resolve,0);});
   });
 }
 await yieldFrame('terreno');
+function showErr(msg,retryFn){
+  if(!errBox)return;
+  errBox.style.display='block';
+  errBox.textContent=msg;
+  if(retryFn){
+    var rb=document.createElement('button');rb.type='button';
+    rb.textContent='TENTAR OUTRA VEZ';
+    rb.addEventListener('click',function(){
+      errBox.style.display='none';retryFn();});
+    errBox.appendChild(rb);
+  }
+  var cb=document.createElement('button');cb.type='button';
+  cb.textContent='FECHAR';
+  cb.addEventListener('click',function(){
+    errBox.style.display='none';});
+  errBox.appendChild(cb);
+}
 window.addEventListener('error',function(e){
-  errBox.style.display='block';errBox.textContent='Erro: '+(e.message||e.type);
+  showErr('Erro: '+((e&&e.message)||(e&&e.type)||'desconhecido'));
 });
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function lerp(a,b,t){return a+(b-a)*t;}
@@ -687,7 +775,7 @@ function smoothstep(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
 /* ---------- deteção: todos os animais assustadiços ----------
    Um só fator de ameaça para aves e terrestres: correr e
    andar exposto no caminho assusta de longe; parado,
-   abaixado (Ctrl) e encostado a árvores/mato/rochas deixa
+   abaixado (Z) e encostado a árvores/mato/rochas deixa
    aproximar muito mais — sem blind nesta fase. O fator
    multiplica a distância de fuga de cada espécie; quem
    está de costas para o caçador vê menos, mas ouve a
@@ -698,8 +786,8 @@ function playerThreatBase(){
      typeof started==='undefined'||!started||
      (typeof testOpen!=='undefined'&&testOpen))return 1;
   var speed=Math.hypot(player.vx||0,player.vz||0);
-  var crouch=(typeof keys!=='undefined'&&keys&&
-    (keys.ControlLeft||keys.ControlRight))?1:0;
+  var crouch=((typeof keys!=='undefined'&&keys&&keys.KeyZ)||
+    player.crouchTouch)?1:0;
   var bucket=Math.round(speed*2)*2+crouch;
   if(Math.hypot(player.x-_threatCache.x,
        player.z-_threatCache.z)<2.5&&
@@ -1360,13 +1448,32 @@ await yieldFrame('céu e luz');
 var canvas=document.getElementById('scene');
 var IS_TOUCH=!!(window.matchMedia&&
   window.matchMedia('(pointer:coarse)').matches);
-var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,
-  powerPreference:'high-performance'});
+/* GL por software (SwiftShader/llvmpipe: verificadores, VM e PC
+   sem GPU) nao aguenta o perfil do PC a serio: um so frame da
+   floresta fechada bloqueava a thread principal >30 s e o
+   clique em ENTRAR nunca respondia. Deteta-se antes de criar o
+   renderer e baixa-se o perfil so ai — resolucao, antialias,
+   raios de LOD e detalhe de shader. Em GPU real nada muda. */
+var SOFT_GL=false,GL_NAME='';
+try{
+  var _tc=document.createElement('canvas');
+  var _tg=_tc.getContext('webgl2')||_tc.getContext('webgl');
+  var _ext=_tg&&_tg.getExtension('WEBGL_debug_renderer_info');
+  if(_ext)GL_NAME=String(_tg.getParameter(_ext.UNMASKED_RENDERER_WEBGL)||'');
+  SOFT_GL=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GL_NAME);
+}catch(e){}
+window.__MB_PERF.gl=GL_NAME;window.__MB_PERF.softGL=SOFT_GL;
+window.__MB_PERF.touch=IS_TOUCH;
+var renderer=new THREE.WebGLRenderer({canvas:canvas,
+  antialias:!SOFT_GL,powerPreference:'high-performance'});
 /* telemovel: resolucao mais contida desde o arranque — o
    adaptativo sobe se houver folga, em vez de nascer no maximo
    e ir abaixo antes de conseguir descer */
-var PIXEL_CAP=Math.min(window.devicePixelRatio||1,IS_TOUCH?1.05:1.3);
-var PIXEL_RATIO=PIXEL_CAP;
+var PIXEL_CAP=SOFT_GL?0.55:Math.min(window.devicePixelRatio||1,
+  IS_TOUCH?1.05:1.6);
+/* nasce contido e o governador sobe se houver folga: entrar no
+   terreno nunca paga o frame mais caro logo no clique */
+var PIXEL_RATIO=SOFT_GL?0.45:Math.min(PIXEL_CAP,IS_TOUCH?0.9:1.0);
 renderer.setPixelRatio(PIXEL_RATIO);
 renderer.setSize(window.innerWidth,window.innerHeight);
 /* se a GPU deitar o contexto abaixo (memoria/pressao termica),
@@ -1380,17 +1487,22 @@ canvas.addEventListener('webglcontextlost',function(e){
     'border:0;cursor:pointer">RECARREGAR</button>';
   var b=document.getElementById('ctxReload');
   if(b)b.addEventListener('click',function(){location.reload();});
+  var cb=document.createElement('button');cb.type='button';
+  cb.textContent='FECHAR';
+  cb.addEventListener('click',function(){
+    errBox.style.display='none';});
+  errBox.appendChild(cb);
 });
 canvas.addEventListener('webglcontextrestored',function(){
   location.reload();
 });
 if('outputColorSpace' in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.26;
+renderer.toneMappingExposure=1.17;
 
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xe9c4a6,1250,5200);
-var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,9000);
+scene.fog=new THREE.Fog(0xe6b894,SOFT_GL?520:780,SOFT_GL?3000:4300);
+var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,9000); /* far curto cortava o ceu e as serras */
 
 var sunDir=new THREE.Vector3(-0.80,0.33,0.24).normalize(); /* sol baixo a poente */
 var sky=new THREE.Mesh(
@@ -1409,10 +1521,10 @@ var sky=new THREE.Mesh(
       'void main(){',
       ' vec3 dir=normalize(vDir);',
       ' float h=clamp(dir.y,-0.08,1.0);',
-      ' vec3 zen=vec3(0.16,0.30,0.58);',
-      ' vec3 mid=vec3(0.55,0.52,0.72);',
-      ' vec3 rose=vec3(0.98,0.58,0.46);',
-      ' vec3 hor=vec3(1.05,0.74,0.46);',
+      ' vec3 zen=vec3(0.10,0.24,0.52);',
+      ' vec3 mid=vec3(0.42,0.44,0.68);',
+      ' vec3 rose=vec3(0.96,0.52,0.40);',
+      ' vec3 hor=vec3(1.08,0.70,0.40);',
       ' vec3 col=mix(hor,rose,smoothstep(0.0,0.10,h));',
       ' col=mix(col,mid,smoothstep(0.07,0.34,h));',
       ' col=mix(col,zen,smoothstep(0.30,0.78,h));',
@@ -1426,30 +1538,145 @@ var sky=new THREE.Mesh(
       ' vec2 cuv=dir.xz/(abs(dir.y)+0.22);',
       ' float cl=noise(cuv*1.35+vec2(3.7,8.1))*0.62+noise(cuv*3.4+vec2(9.2,1.3))*0.38;',
       ' float band=smoothstep(0.03,0.16,h)*(1.0-smoothstep(0.34,0.62,h));',
-      ' float cloud=smoothstep(0.56,0.80,cl)*band;',
-      ' vec3 cloudCol=mix(vec3(0.62,0.46,0.58),vec3(1.05,0.66,0.48),pow(az,2.0)*0.85+0.12);',
-      ' col=mix(col,cloudCol,cloud*0.55);',
+      ' float cloud=smoothstep(0.52,0.82,cl)*band;',
+      ' float cloudShade=smoothstep(0.35,0.95,noise(cuv*2.2+vec2(7.0,2.0)));',
+      ' vec3 cloudCol=mix(vec3(0.40,0.34,0.50),vec3(1.06,0.64,0.44),pow(az,2.0)*0.85+0.10);',
+      ' cloudCol*=0.72+0.45*cloudShade;',
+      ' col=mix(col,cloudCol,cloud*0.62);',
       ' col+=vec3(1.0,0.60,0.30)*cloud*pow(s,3.0)*0.30;',
       ' gl_FragColor=vec4(col,1.0);}'
     ].join('\n')
   }));
 scene.add(sky);
 
-var hemi=new THREE.HemisphereLight(0xffd9bd,0x66703c,0.96);
+var hemi=new THREE.HemisphereLight(0xffe0c2,0x556636,0.88);
 scene.add(hemi);
-var sun=new THREE.DirectionalLight(0xffb066,2.75);
+var sun=new THREE.DirectionalLight(0xffa95e,3.05);
 sun.position.copy(sunDir).multiplyScalar(1000);
 scene.add(sun);
 /* enchimento frio de nascente: o lado da sombra fica azul-violeta,
    como ao entardecer, em vez de preto */
-var fill=new THREE.DirectionalLight(0x8aa2d8,0.58);
+var fill=new THREE.DirectionalLight(0x7e97cc,0.46);
 fill.position.set(700,420,-260);
 scene.add(fill);
 
+/* ---------- detalhe procedural nos materiais ----------
+   Sair do low-poly basico sem modelos pesados: normais
+   suaves + microtextura no shader (grao, folha, pedra com
+   liquenes, estratos, casca/madeira, prado). Custo: uma
+   passagem de fragmento, zero texturas novas, zero draw
+   calls novos. No telemovel a amplitude baixa. */
+var DETAIL_AMP=SOFT_GL?0:(IS_TOUCH?0.55:1.0);
+function addDetail(mat,kind){
+  if(!DETAIL_AMP)return mat; /* sem custo de shader no perfil leve */
+  var prev=mat.onBeforeCompile;
+  mat.onBeforeCompile=function(shader){
+    if(prev)prev(shader);
+    shader.uniforms.uDetailAmp={value:DETAIL_AMP};
+    shader.vertexShader=('varying vec3 vWPos;varying vec3 vONorm;\n'+
+      shader.vertexShader).replace('#include <begin_vertex>',
+      ['#include <begin_vertex>',
+       'vONorm = normal;',
+       '#ifdef USE_INSTANCING',
+       ' vWPos = (modelMatrix * instanceMatrix * vec4(transformed,1.0)).xyz;',
+       '#else',
+       ' vWPos = (modelMatrix * vec4(transformed,1.0)).xyz;',
+       '#endif'].join('\n'));
+    var body='';
+    if(kind==='terrain')body=[
+      ' float dN1=dNoise(vWPos.xz*0.55);',
+      ' float dN2=dNoise(vWPos.xz*2.6);',
+      ' float dN3=dNoise(vWPos.xz*11.0);',
+      ' float dSlope=1.0-clamp(vONorm.y,0.0,1.0);',
+      ' float dGrass=smoothstep(0.55,0.15,dSlope);',
+      ' diffuseColor.rgb*=1.0+(dN1-0.5)*0.20*uDetailAmp;',
+      ' diffuseColor.rgb*=1.0+(dN2-0.5)*0.16*uDetailAmp;',
+      ' diffuseColor.rgb=mix(diffuseColor.rgb,',
+      '   diffuseColor.rgb*vec3(0.82,1.10,0.72),',
+      '   dGrass*smoothstep(0.62,0.92,dN3)*0.55*uDetailAmp);',
+      ' diffuseColor.rgb=mix(diffuseColor.rgb,',
+      '   diffuseColor.rgb*vec3(1.16,1.05,0.70),',
+      '   dGrass*smoothstep(0.70,0.96,dNoise(vWPos.xz*1.4+31.0))*0.45*uDetailAmp);',
+      ' float dStrata=0.5+0.5*sin(vWPos.y*1.35+dN1*5.0);',
+      ' diffuseColor.rgb*=1.0+(dStrata-0.5)*0.22*',
+      '   smoothstep(0.25,0.65,dSlope)*uDetailAmp;',
+      ' diffuseColor.rgb*=1.0+(dN3-0.5)*0.10*uDetailAmp;'
+    ].join('\n');
+    else if(kind==='rock')body=[
+      ' float dN1=dNoise(vWPos.xz*1.8+vWPos.y*1.2);',
+      ' float dN2=dNoise(vWPos.xz*7.0-vWPos.y*4.0);',
+      ' diffuseColor.rgb*=1.0+(dN1-0.5)*0.30*uDetailAmp;',
+      ' diffuseColor.rgb*=1.0+(dN2-0.5)*0.18*uDetailAmp;',
+      ' float dLich=smoothstep(0.68,0.92,dNoise(vWPos.xz*3.4+17.0))',
+      '   *smoothstep(0.15,0.65,vONorm.y);',
+      ' diffuseColor.rgb=mix(diffuseColor.rgb,',
+      '   vec3(0.36,0.48,0.22),dLich*0.55*uDetailAmp);',
+      ' float dStrata=0.5+0.5*sin(vWPos.y*2.6+dN1*4.0);',
+      ' diffuseColor.rgb*=1.0+(dStrata-0.5)*0.16*uDetailAmp;'
+    ].join('\n');
+    else if(kind==='foliage')body=[
+      ' float dN1=dNoise(vWPos.xz*2.2+vWPos.y*1.6);',
+      ' float dN2=dNoise(vWPos.xz*9.0-vWPos.y*6.0);',
+      ' diffuseColor.rgb*=0.86+dN1*0.30*uDetailAmp;',
+      ' diffuseColor.rgb*=1.0+(dN2-0.5)*0.24*uDetailAmp;',
+      ' diffuseColor.rgb=mix(diffuseColor.rgb,',
+      '   diffuseColor.rgb*vec3(1.14,1.06,0.78),',
+      '   smoothstep(0.66,0.95,dN2)*0.40*uDetailAmp);'
+    ].join('\n');
+    else body=[ /* wood / generic: veio e grao */
+      ' float dVein=dNoise(vec2((vWPos.x+vWPos.z)*5.5,vWPos.y*0.7));',
+      ' float dN2=dNoise(vWPos.xz*8.0+vWPos.y*5.0);',
+      ' diffuseColor.rgb*=1.0+(dVein-0.5)*0.20*uDetailAmp;',
+      ' diffuseColor.rgb*=1.0+(dN2-0.5)*0.12*uDetailAmp;'
+    ].join('\n');
+    shader.fragmentShader=('varying vec3 vWPos;varying vec3 vONorm;'+
+      'uniform float uDetailAmp;\n'+
+      'float dHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
+      'float dNoise(vec2 p){vec2 i=floor(p),f=fract(p);'+
+      'f=f*f*(3.0-2.0*f);return mix(mix(dHash(i),dHash(i+vec2(1,0)),f.x),'+
+      'mix(dHash(i+vec2(0,1)),dHash(i+vec2(1,1)),f.x),f.y);}\n'+
+      shader.fragmentShader).replace('#include <color_fragment>',
+      '#include <color_fragment>\n{\n'+body+'\n}');
+  };
+  mat.customProgramCacheKey=function(){return 'detail-'+kind;};
+  return mat;
+}
+/* normais suaves por posicao partilhada: copas e pedras
+   arredondam sem subdividir geometria */
+function smoothNormals(geo){
+  var pos=geo.attributes.position;
+  var map={},norms=new Float32Array(pos.count*3);
+  function key(i){
+    return Math.round(pos.getX(i)*400)+','+
+      Math.round(pos.getY(i)*400)+','+Math.round(pos.getZ(i)*400);
+  }
+  for(var f=0;f+2<pos.count;f+=3){
+    var ax=pos.getX(f),ay=pos.getY(f),az=pos.getZ(f);
+    var bx=pos.getX(f+1),by=pos.getY(f+1),bz=pos.getZ(f+1);
+    var cx=pos.getX(f+2),cy=pos.getY(f+2),cz=pos.getZ(f+2);
+    var ux=bx-ax,uy=by-ay,uz=bz-az;
+    var vx=cx-ax,vy=cy-ay,vz=cz-az;
+    var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    for(var k=0;k<3;k++){
+      var kk=key(f+k);
+      if(!map[kk])map[kk]=[0,0,0];
+      map[kk][0]+=nx;map[kk][1]+=ny;map[kk][2]+=nz;
+    }
+  }
+  for(var i=0;i<pos.count;i++){
+    var m=map[key(i)]||[0,1,0];
+    var l=Math.hypot(m[0],m[1],m[2])||1;
+    norms[i*3]=m[0]/l;norms[i*3+1]=m[1]/l;norms[i*3+2]=m[2]/l;
+  }
+  geo.setAttribute('normal',new THREE.BufferAttribute(norms,3));
+  return geo;
+}
+
 /* ================= terreno com LOD por blocos ================= */
 var CHUNK=250, NCH=SIZE/CHUNK;              // 10 x 10 blocos de 250 m
-var terrainMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,
-  metalness:0,flatShading:true});
+var terrainMat=addDetail(new THREE.MeshStandardMaterial(
+  {vertexColors:true,roughness:1,metalness:0,flatShading:false}),
+  'terrain');
 /* Paleta da referência: planaltos verdes vivos, escarpas castanhas,
    vales verde-claros, pedra cinzenta só nos picos e nas rochas. */
 var cTopA=new THREE.Color(0x5f9c34), cTopB=new THREE.Color(0xa8c93e),
@@ -1577,7 +1804,8 @@ function buildChunk(cx,cz,seg){
             heights[Math.max(j2-1,0)*(seg+1)+i2])/(step*(j2===0||j2===seg?1:2));
     var x=x0+i2*step,z=z0+j2*step;
     pos[idx2*3]=x;pos[idx2*3+1]=heights[idx2];pos[idx2*3+2]=z;
-    nor[idx2*3]=0;nor[idx2*3+1]=1;nor[idx2*3+2]=0; /* flatShading trata das normais */
+    var nl=Math.sqrt(gx*gx+1+gz*gz);
+    nor[idx2*3]=-gx/nl;nor[idx2*3+1]=1/nl;nor[idx2*3+2]=-gz/nl;
     vertexColor(x,z,heights[idx2],Math.sqrt(gx*gx+gz*gz),vfs[idx2],rfs[idx2],c3,seg<28);
     col[idx2*3]=c3[0];col[idx2*3+1]=c3[1];col[idx2*3+2]=c3[2];
   }
@@ -1623,8 +1851,19 @@ for(var cz=0;cz<NCH;cz++)for(var cx=0;cx<NCH;cx++){
 }
 var LOD_CAP=10; /* arranque: todos os blocos em detalhe baixo já,
                    o detalhe fino refina depois, perto da câmara */
+/* raios de LOD por perfil: PC a serio manda; telemovel leve;
+   GL por software muito mais curto para o frame nao bloquear */
+var TREE_R0=SOFT_GL?55:(IS_TOUCH?110:125),
+    TREE_R1=SOFT_GL?135:(IS_TOUCH?360:430),
+    TREE_R2=SOFT_GL?270:(IS_TOUCH?760:920),
+    UNDER_R0=SOFT_GL?24:(IS_TOUCH?45:55),
+    UNDER_R1=SOFT_GL?85:(IS_TOUCH?180:230),
+    GRASS_R=SOFT_GL?38:(IS_TOUCH?75:95),
+    FLOWER_R=SOFT_GL?42:(IS_TOUCH?80:100),
+    ROCK_R=SOFT_GL?170:(IS_TOUCH?420:650);
 function lodSeg(dist){
-  var seg=dist<320?48:(dist<680?28:(dist<1150?14:10));
+  var seg=SOFT_GL?(dist<320?24:(dist<680?16:10))
+    :(dist<320?(IS_TOUCH?48:64):(dist<680?32:(dist<1150?16:10)));
   return Math.min(seg,LOD_CAP);
 }
 var lodTimer=0;
@@ -1744,6 +1983,7 @@ function mulberry(seed){
   };
 }
 var ROCK_COLLIDERS=[],ROCK_GRID={},ROCK_COUNT=0,ROCK_GEOS=[],ROCK_MAT=null;
+var updateRockLOD=function(){};
 var PENEDO_SITES=[],PENEDO_PIECES=0;
 /* Rochedos mesmo enormes aprovados pelo Cláudio (2026-12-17:
    "gostom de todos" — colocar aleatoriamente). Os mesmos 4
@@ -2222,19 +2462,19 @@ await yieldFrame('pedras');
       col[j*3+2]=lerp(shade*0.94,0.22*shade,mossF*0.96);
     }
     geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-    geo.computeVertexNormals();
-    return geo;
+    return smoothNormals(geo);
   }
   ROCK_GEOS=[
-    rockGeometry(7101,0.66,0.10,0),   /* 0 seixo/pedra pequena */
-    rockGeometry(9203,0.36,0.38,0),   /* 1 laje baixa */
+    rockGeometry(7101,0.66,0.10,1),   /* 0 seixo/pedra pequena */
+    rockGeometry(9203,0.36,0.38,1),   /* 1 laje baixa */
     rockGeometry(3307,0.80,0.06,1),   /* 2 pedregulho cinzento */
     rockGeometry(4511,0.74,1.00,1),   /* 3 pedregulho com musgo */
     rockGeometry(6023,1.02,0.06,1),   /* 4 bloco erguido */
     rockGeometry(7817,0.88,1.00,1)    /* 5 bloco grande com musgo */
   ];
-  ROCK_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,
-    metalness:0,flatShading:true});
+  ROCK_MAT=addDetail(new THREE.MeshStandardMaterial(
+    {vertexColors:true,roughness:0.96,metalness:0,flatShading:false}),
+    'rock');
   function variantFor(sp){
     if(sp.size<0.95)return sp.slab?1:0;
     if(sp.size<2.6)return sp.moss?3:2;
@@ -2244,26 +2484,26 @@ await yieldFrame('pedras');
   var m4=new THREE.Matrix4(),quat=new THREE.Quaternion(),eul=new THREE.Euler(),
       vec=new THREE.Vector3(),scl=new THREE.Vector3(),col=new THREE.Color();
   var shadowSpots=[];
+  /* LOD por distancia, como arvores/sub-bosque: eram 7,5 mil
+     pedras x 80 triangulos desenhadas sempre, ate atras da
+     camara e do outro lado do mapa (~600k triangulos mortos).
+     Agora so as do raio do perfil entram; penedos grandes
+     leem-se de mais longe. Reconstroi so quando se anda. */
+  var rockMeshes=[],rockLists=[];
   for(var g=0;g<ROCK_GEOS.length;g++){
     var mine=spots.filter(function(sp){return variantFor(sp)===g;});
-    if(!mine.length)continue;
+    rockLists.push(mine);
+    if(!mine.length){rockMeshes.push(null);continue;}
     var inst=new THREE.InstancedMesh(ROCK_GEOS[g],ROCK_MAT,mine.length);
-    for(var i2=0;i2<mine.length;i2++){
-      var sp=mine[i2];
-      eul.set(sp.tx,sp.rot,sp.tz);quat.setFromEuler(eul);
-      vec.set(sp.x,sp.y,sp.z);
-      scl.set(sp.size*sp.sx,sp.size*sp.sy,sp.size*sp.sz);
-      m4.compose(vec,quat,scl);
-      inst.setMatrixAt(i2,m4);
-      if(sp.moss&&sp.size<0.95)col.setHSL(0.26,0.20,sp.grey);
-      else col.setHSL(0.09,0.05+((i2*37)%10)*0.006,sp.grey);
-      inst.setColorAt(i2,col);
-      if(sp.shadow||(sp.size>=1.3&&!sp.penedo))shadowSpots.push(sp);
-    }
-    inst.instanceMatrix.needsUpdate=true;
-    if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+    inst.count=0;
+    inst.setColorAt(0,new THREE.Color(1,1,1));
     inst.frustumCulled=false;
     scene.add(inst);
+    rockMeshes.push(inst);
+    for(var i2=0;i2<mine.length;i2++){
+      var sp=mine[i2];
+      if(sp.shadow||(sp.size>=1.3&&!sp.penedo))shadowSpots.push(sp);
+    }
   }
   /* sombra de contacto suave (o sol não projeta sombras no terreno):
      disco escuro deslocado para nascente, como a luz quente pede */
@@ -2271,19 +2511,53 @@ await yieldFrame('pedras');
   discGeo.rotateX(-Math.PI/2);
   var disc=new THREE.InstancedMesh(discGeo,new THREE.MeshBasicMaterial({
     color:0x241a20,transparent:true,opacity:0.34,depthWrite:false}),
-    shadowSpots.length);
-  for(var si=0;si<shadowSpots.length;si++){
-    var ssp=shadowSpots[si];
-    eul.set(0,ssp.rot,0);quat.setFromEuler(eul);
-    vec.set(ssp.x+ssp.size*0.85,ssp.h+0.07+ssp.size*0.012,ssp.z-ssp.size*0.26);
-    scl.set(ssp.size*1.95*ssp.sx,1,ssp.size*1.25*ssp.sz);
-    m4.compose(vec,quat,scl);
-    disc.setMatrixAt(si,m4);
-  }
-  disc.instanceMatrix.needsUpdate=true;
+    Math.max(shadowSpots.length,1));
+  disc.count=0;
   disc.frustumCulled=false;
   disc.renderOrder=1;
   scene.add(disc);
+  var rockLast={x:1e9,z:1e9};
+  updateRockLOD=function(px,pz,force){
+    var dx=px-rockLast.x,dz=pz-rockLast.z;
+    if(!force&&dx*dx+dz*dz<35*35)return;
+    rockLast.x=px;rockLast.z=pz;
+    for(var g2=0;g2<rockMeshes.length;g2++){
+      var mesh=rockMeshes[g2];if(!mesh)continue;
+      var list=rockLists[g2],n=0;
+      for(var i3=0;i3<list.length;i3++){
+        var sp2=list[i3];
+        var rr=ROCK_R*(sp2.size>2.6?2.4:(sp2.size>0.95?1.5:1));
+        var ddx=sp2.x-px,ddz=sp2.z-pz;
+        if(ddx*ddx+ddz*ddz>rr*rr)continue;
+        eul.set(sp2.tx,sp2.rot,sp2.tz);quat.setFromEuler(eul);
+        vec.set(sp2.x,sp2.y,sp2.z);
+        scl.set(sp2.size*sp2.sx,sp2.size*sp2.sy,sp2.size*sp2.sz);
+        m4.compose(vec,quat,scl);
+        mesh.setMatrixAt(n,m4);
+        if(sp2.moss&&sp2.size<0.95)col.setHSL(0.26,0.20,sp2.grey);
+        else col.setHSL(0.09,0.05+((i3*37)%10)*0.006,sp2.grey);
+        mesh.setColorAt(n,col);
+        n++;
+      }
+      mesh.count=n;
+      markInst(mesh.instanceMatrix,n,16);
+      if(mesh.instanceColor)markInst(mesh.instanceColor,n,3);
+    }
+    var dn=0,dr=ROCK_R*1.6;
+    for(var si=0;si<shadowSpots.length;si++){
+      var ssp=shadowSpots[si];
+      var sdx=ssp.x-px,sdz=ssp.z-pz;
+      if(sdx*sdx+sdz*sdz>dr*dr)continue;
+      eul.set(0,ssp.rot,0);quat.setFromEuler(eul);
+      vec.set(ssp.x+ssp.size*0.85,ssp.h+0.07+ssp.size*0.012,ssp.z-ssp.size*0.26);
+      scl.set(ssp.size*1.95*ssp.sx,1,ssp.size*1.25*ssp.sz);
+      m4.compose(vec,quat,scl);
+      disc.setMatrixAt(dn++,m4);
+    }
+    disc.count=dn;
+    markInst(disc.instanceMatrix,dn,16);
+  };
+  updateRockLOD(-160,380,true);
   ROCK_COUNT=spots.length;
 })();
 
@@ -2448,8 +2722,8 @@ await yieldFrame('caminhos e lagos');
 (function buildPaths(){
   var rand=mulberry(20261217);
   function dirtTexture(withRuts){
-    var tc=document.createElement('canvas');tc.width=256;tc.height=256;
-    var g=tc.getContext('2d');
+    var tc=document.createElement('canvas');tc.width=512;tc.height=512;
+    var g=tc.getContext('2d');g.scale(2,2);
     g.fillStyle='#b8945f';g.fillRect(0,0,256,256);
     for(var i=0;i<2600;i++){                           /* manchas de terra */
       var x=rand()*256,y=rand()*256,r=1+rand()*5;
@@ -2459,6 +2733,27 @@ await yieldFrame('caminhos e lagos');
     for(var i2=0;i2<700;i2++){                         /* gravilha */
       g.fillStyle=rand()<0.5?'rgba(90,68,40,0.5)':'rgba(228,205,160,0.55)';
       g.fillRect(rand()*256,rand()*256,1.6,1.6);
+    }
+    /* pedras, gravilha grossa e fendas secas */
+    for(var i5=0;i5<260;i5++){
+      var sx5=rand()*256,sy5=rand()*256,sr5=0.8+rand()*2.6;
+      g.fillStyle=rand()<0.5?'rgba(226,204,168,.55)':
+        'rgba(96,72,50,.50)';
+      g.beginPath();g.ellipse(sx5,sy5,sr5,sr5*0.72,rand()*3,0,7);
+      g.fill();
+      g.fillStyle='rgba(255,240,210,.28)';
+      g.beginPath();g.ellipse(sx5-sr5*0.25,sy5-sr5*0.25,
+        sr5*0.45,sr5*0.3,0,0,7);g.fill();
+    }
+    g.strokeStyle='rgba(70,50,34,.42)';g.lineWidth=0.8;
+    for(var i6=0;i6<34;i6++){
+      var cx6=rand()*256,cy6=rand()*256;
+      g.beginPath();g.moveTo(cx6,cy6);
+      for(var k6=0;k6<4;k6++){
+        cx6+=(rand()-0.5)*26;cy6+=(rand()-0.5)*14;
+        g.lineTo(cx6,cy6);
+      }
+      g.stroke();
     }
     /* erva seca e mato a invadir: mais nas bordas e no meio entre
        rodas, quase nada nos sulcos — é o que cose a berma ao terreno */
@@ -2488,7 +2783,7 @@ await yieldFrame('caminhos e lagos');
     var tex=new THREE.CanvasTexture(tc);
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
     if('colorSpace' in tex)tex.colorSpace=THREE.SRGBColorSpace;
-    tex.anisotropy=4;
+    tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     return tex;
   }
   var dirtMat=new THREE.MeshStandardMaterial({map:dirtTexture(true),
@@ -2659,10 +2954,10 @@ await yieldFrame('caminhos e lagos');
     var fa=rand()*Math.PI*2,fr2=8+rand()*4.5;
     addTuft(FORK[0]+Math.cos(fa)*fr2,FORK[1]+Math.sin(fa)*fr2);
   }
-  var tuftGeo=new THREE.IcosahedronGeometry(0.42,0);
+  var tuftGeo=smoothNormals(new THREE.IcosahedronGeometry(0.42,1));
   tuftGeo.translate(0,0.30,0);
-  var tuftMat=new THREE.MeshStandardMaterial({roughness:1,metalness:0,
-    flatShading:true});
+  var tuftMat=addDetail(new THREE.MeshStandardMaterial(
+    {roughness:1,metalness:0,flatShading:false}),'foliage');
   var tuftInst=new THREE.InstancedMesh(tuftGeo,tuftMat,tufts.length);
   var m4=new THREE.Matrix4(),quat=new THREE.Quaternion(),eul=new THREE.Euler(),
       vec=new THREE.Vector3(),scl=new THREE.Vector3(),col2=new THREE.Color();
@@ -2788,10 +3083,10 @@ var waterUniforms={value:0};
       uniforms:{
         uTime:waterUniforms,
         uSunDir:{value:sunDir},
-        uDeep:{value:new THREE.Color(0x0c4a66)},
-        uMid:{value:new THREE.Color(0x166e8c)},
-        uShallow:{value:new THREE.Color(0x3fae9c)},
-        uSky:{value:new THREE.Color(0x8fbcd4)},
+        uDeep:{value:new THREE.Color(0x09384e)},
+        uMid:{value:new THREE.Color(0x12546c)},
+        uShallow:{value:new THREE.Color(0x2c8574)},
+        uSky:{value:new THREE.Color(0x7ea6c6)},
         uSunWarm:{value:new THREE.Color(0xffa050)}
       },
       vertexShader:[
@@ -2821,13 +3116,16 @@ var waterUniforms={value:0};
         ' g+=vec2(sin(p.x*3.1-t*2.6),cos(p.y*2.7+t*2.2))*0.014;',
         ' vec3 n=normalize(vec3(g.x,1.0,g.y));',
         ' vec3 viewDir=normalize(cameraPosition-vWorld);',
-        ' float fres=pow(1.0-max(dot(viewDir,n),0.0),3.0);',
+        ' float fres=pow(1.0-max(dot(viewDir,n),0.0),2.3);',
         /* fundo: turquesa no raso, azul no meio, azul fundo no centro */
         ' vec3 col=mix(uShallow,uMid,smoothstep(0.97,0.72,vQ));',
         ' col=mix(col,uDeep,smoothstep(0.62,0.10,vQ));',
         /* reflexo do céu azul, contido: mesmo em ângulo rasante a
            superfície continua azul, nunca rosa */
-        ' col=mix(col,uSky,0.05+0.30*fres);',
+        ' vec3 skyWarm=mix(uSky,vec3(0.98,0.58,0.38),',
+        '   pow(max(dot(normalize(vec3(viewDir.x,0.0,viewDir.z)),',
+        '   normalize(vec3(-uSunDir.x,0.0,-uSunDir.z))),0.0),3.0)*0.55);',
+        ' col=mix(col,skyWarm,0.08+0.44*fres);',
         /* cristas da ondulação a apanhar luz, a deslizar */
         ' float rip=sin(p.x*2.0+p.y*1.25+t*1.7)',
         '          *sin(p.y*1.65-p.x*0.85-t*1.25);',
@@ -2846,7 +3144,10 @@ var waterUniforms={value:0};
         ' float ndh=max(dot(n,hv),0.0);',
         ' float spec=pow(ndh,420.0);',
         ' float glow=pow(ndh,36.0);',
-        ' col+=uSunWarm*(spec*3.2+glow*0.42);',
+        ' col+=uSunWarm*(spec*3.6+glow*0.50);',
+        ' float glit=pow(ndh,90.0)*smoothstep(0.55,0.95,',
+        '   sin(p.x*4.7+t*2.1)*sin(p.y*4.1-t*1.8));',
+        ' col+=uSunWarm*glit*0.85;',
         /* espuma a bater na margem, em vagas que chegam e recuam */
         ' float band=smoothstep(0.925,0.982,vQ)',
         '           *(1.0-smoothstep(0.992,1.015,vQ));',
@@ -2885,11 +3186,11 @@ var waterUniforms={value:0};
       }
     }
   }
-  var padGeo=new THREE.CircleGeometry(1,9);
+  var padGeo=new THREE.CircleGeometry(1,16);
   padGeo.rotateX(-Math.PI/2);
   var padMesh=new THREE.InstancedMesh(padGeo,
-    new THREE.MeshStandardMaterial({color:0x2e7d46,roughness:0.55,
-      metalness:0,flatShading:true}),
+    addDetail(new THREE.MeshStandardMaterial({color:0x2e7d46,
+      roughness:0.45,metalness:0,flatShading:false}),'foliage'),
     Math.max(padMats.length,1));
   var m4=new THREE.Matrix4(),qt=new THREE.Quaternion(),
       eu=new THREE.Euler(),vc=new THREE.Color();
@@ -2959,7 +3260,7 @@ var GRASS_TIME={value:0};
    folha verde — tronco, flores, bagas e cogumelos ficam. */
 function makeUnderMaterial(){
   var mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,
-    metalness:0,flatShading:true,side:THREE.DoubleSide});
+    metalness:0,flatShading:false,side:THREE.DoubleSide});
   mat.onBeforeCompile=function(shader){
     shader.vertexShader=shader.vertexShader.replace(
       '#include <color_vertex>',
@@ -2988,7 +3289,7 @@ function makeUnderMaterial(){
   };
   return mat;
 }
-UNDER_MAT=makeUnderMaterial();
+UNDER_MAT=addDetail(makeUnderMaterial(),'foliage');
 
 await yieldFrame('arbustos e sub-bosque');
 await (async function buildUndergrowth(){
@@ -3212,19 +3513,29 @@ await (async function buildUndergrowth(){
   /* ---------- erva e flores dos prados (procedural, leve) ---------- */
   function bladeGeo(){
     var pos=[],col=[],idx=[];
-    var dark=new THREE.Color(0x2e5c22),light=new THREE.Color(0x9cc24a);
-    var blades=7;
+    var dark=new THREE.Color(0x2e5c22),
+        mid=new THREE.Color(0x5d9436),
+        light=new THREE.Color(0xa8cc52);
+    var blades=IS_TOUCH?7:13;
     for(var b=0;b<blades;b++){
-      var a=b/blades*Math.PI*2+0.4;
-      var bx=Math.cos(a)*0.16,bz=Math.sin(a)*0.16;
-      var lean=0.24+((b*37)%10)*0.03;
+      var a=b/blades*Math.PI*2+0.4+((b*29)%7)*0.06;
+      var bx=Math.cos(a)*0.17,bz=Math.sin(a)*0.17;
+      var lean=0.22+((b*37)%10)*0.035;
+      var hgt=0.58+((b*53)%10)*0.04;
+      var mx=bx+Math.cos(a)*lean*0.45,mz=bz+Math.sin(a)*lean*0.45;
       var tx=bx+Math.cos(a)*lean,tz=bz+Math.sin(a)*lean;
-      var px=-Math.sin(a)*0.045,pz=Math.cos(a)*0.045;
+      var px=-Math.sin(a)*0.042,pz=Math.cos(a)*0.042;
       var base=pos.length/3;
-      pos.push(bx-px,0,bz-pz, bx+px,0,bz+pz, tx,0.62+((b*53)%10)*0.035,tz);
+      /* lamina dobrada em dois trocos, ponta fina */
+      pos.push(bx-px,0,bz-pz, bx+px,0,bz+pz,
+               mx-px*0.7,hgt*0.55,mz-pz*0.7,
+               mx+px*0.7,hgt*0.55,mz+pz*0.7,
+               tx,hgt,tz);
       col.push(dark.r,dark.g,dark.b, dark.r,dark.g,dark.b,
+               mid.r,mid.g,mid.b, mid.r,mid.g,mid.b,
                light.r,light.g,light.b);
-      idx.push(base,base+1,base+2);
+      idx.push(base,base+1,base+2, base+1,base+3,base+2,
+               base+2,base+3,base+4);
     }
     var geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
@@ -3365,9 +3676,9 @@ await (async function buildUndergrowth(){
   var stemGeo=new THREE.CylinderGeometry(0.014,0.022,0.5,4);
   stemGeo.translate(0,0.25,0);
   var stemMat=new THREE.MeshStandardMaterial({color:0x3a6e2a,roughness:1});
-  var headGeo=new THREE.IcosahedronGeometry(0.115,0);
+  var headGeo=smoothNormals(new THREE.IcosahedronGeometry(0.115,1));
   headGeo.scale(1,0.72,1);headGeo.translate(0,0.54,0);
-  var headMat=new THREE.MeshStandardMaterial({roughness:0.85,flatShading:true});
+  var headMat=new THREE.MeshStandardMaterial({roughness:0.8,flatShading:false});
   var stemMesh=makeInst(stemGeo,flowerItems.length,stemMat);
   var headMesh=makeInst(headGeo,flowerItems.length,headMat);
 
@@ -3413,8 +3724,9 @@ await (async function buildUndergrowth(){
     lastLOD.x=px;lastLOD.z=pz;
     var counts={},shadowCount=0;
     for(var mid2 in meshes)counts[mid2]=meshes[mid2].map(function(){return 0;});
-    var cMinX=Math.floor((px-320)/CELL),cMaxX=Math.floor((px+320)/CELL);
-    var cMinZ=Math.floor((pz-320)/CELL),cMaxZ=Math.floor((pz+320)/CELL);
+    var _ur=UNDER_R1+90;
+    var cMinX=Math.floor((px-_ur)/CELL),cMaxX=Math.floor((px+_ur)/CELL);
+    var cMinZ=Math.floor((pz-_ur)/CELL),cMaxZ=Math.floor((pz+_ur)/CELL);
     for(var cz3=cMinZ;cz3<=cMaxZ;cz3++)for(var cx4=cMinX;cx4<=cMaxX;cx4++){
       var cell=cells[cx4+','+cz3];
       if(!cell)continue;
@@ -3422,8 +3734,8 @@ await (async function buildUndergrowth(){
         var it=cell[i];
         var ddx=it.x-px,ddz=it.z-pz,d2=ddx*ddx+ddz*ddz;
         var level;
-        if(d2<55*55)level=0;
-        else if(d2<230*230)level=1;
+        if(d2<UNDER_R0*UNDER_R0)level=0;
+        else if(d2<UNDER_R1*UNDER_R1)level=1;
         else continue;
         var mesh=meshes[it.model][level];
         var idx=counts[it.model][level]++;
@@ -3464,7 +3776,7 @@ await (async function buildUndergrowth(){
       if(gcell)for(var gi2=0;gi2<gcell.length;gi2++){
         var g=gcell[gi2];
         var gdx=g.x-px,gdz=g.z-pz;
-        if(gdx*gdx+gdz*gdz>95*95)continue;
+        if(gdx*gdx+gdz*gdz>GRASS_R*GRASS_R)continue;
         eul.set(0,g.rot,0);quat.setFromEuler(eul);
         vec.set(g.x,g.h-0.03,g.z);
         scl.set(g.s,g.s*g.sy,g.s);
@@ -3478,7 +3790,7 @@ await (async function buildUndergrowth(){
       if(fcell)for(var fi2=0;fi2<fcell.length;fi2++){
         var f=fcell[fi2];
         var fdx=f.x-px,fdz=f.z-pz;
-        if(fdx*fdx+fdz*fdz>100*100)continue;
+        if(fdx*fdx+fdz*fdz>FLOWER_R*FLOWER_R)continue;
         eul.set(0,0,0);quat.setFromEuler(eul);
         vec.set(f.x,f.h-0.02,f.z);
         scl.set(f.s,f.s,f.s);
@@ -3498,7 +3810,7 @@ await (async function buildUndergrowth(){
     markInst(headMesh.instanceMatrix,fCount,16);
     markInst(headMesh.instanceColor,fCount,3);
   };
-  updateUnderLOD(-400,300,true);
+  updateUnderLOD(-160,380,true);
 })();
 
 /* ================= árvores: espécies e variações =================
@@ -3511,8 +3823,9 @@ await (async function buildUndergrowth(){
    uma direita ao centro) e no mapa entram em manchas por
    espécie, misturando cor, tamanho e inclinação para não haver
    duas árvores iguais, com clareiras e prados entre manchas. */
-var specMat=new THREE.MeshStandardMaterial({vertexColors:true,
-  roughness:0.95,metalness:0,flatShading:true,side:THREE.DoubleSide});
+var specMat=addDetail(new THREE.MeshStandardMaterial(
+  {vertexColors:true,roughness:0.92,metalness:0,flatShading:false,
+   side:SOFT_GL?THREE.FrontSide:THREE.DoubleSide}),'foliage');
 function vHash(x,y,z,seed){
   var n=Math.sin(x*127.1+y*311.7+z*74.7+seed*19.19)*43758.5453;
   return n-Math.floor(n);
@@ -3590,15 +3903,15 @@ function addBall(parts,x,y,z,r,hex,seed,squash){
 /* conífera em camadas: saias facetadas empilhadas e ponta */
 function buildConifer(parts,o){
   addLimb(parts,[[0,0,0],[0.10,o.baseY*0.55,0.05],[0.02,o.baseY+0.5,0]],
-    0.30,0.16,7,0.35,o.trunk||0x6b4630,o.seed);
+    0.30,0.16,IS_TOUCH?7:9,0.35,o.trunk||0x6b4630,o.seed);
   for(var i=0;i<o.tiers;i++){
     var t=o.tiers>1?i/(o.tiers-1):0;
     var r=lerp(o.rBase,o.rTop,Math.pow(t,0.82));
-    addPart(parts,new THREE.CylinderGeometry(r*0.40,r,o.tierH,7),o.cols[i%o.cols.length],
+    addPart(parts,new THREE.CylinderGeometry(r*0.40,r,o.tierH,IS_TOUCH?7:11),o.cols[i%o.cols.length],
       (vHash(i,3,o.seed,5)-0.5)*0.22,o.baseY+i*o.gap,(vHash(i,8,o.seed,6)-0.5)*0.22,
       i*0.45+o.seed,1,1,1,0.10,o.seed+i*3);
   }
-  addPart(parts,new THREE.ConeGeometry(o.topR,o.topH,7),o.topCol,
+  addPart(parts,new THREE.ConeGeometry(o.topR,o.topH,IS_TOUCH?7:11),o.topCol,
     0,o.topY,0,o.seed+1,1,1,1,0.08,o.seed+40);
 }
 /* folhosa de copa em bolas: tronco torcido, ramos à vista até
@@ -3747,8 +4060,7 @@ await (async function buildForest(){
       new THREE.BufferAttribute(new Float32Array(parts.pos),3));
     geo.setAttribute('color',
       new THREE.BufferAttribute(new Float32Array(parts.col),3));
-    geo.computeVertexNormals();
-    return geo;
+    return smoothNormals(geo);
   }
   function detailGeo(sp,v){
     var parts={pos:[],col:[]};
@@ -4213,8 +4525,8 @@ await (async function buildForest(){
     lastLOD.x=px;lastLOD.z=pz;
     var mcounts=meshes.map(function(){return 0;});
     var shadowCount=0;
-    var cMinX=Math.floor((px-920)/CELL),cMaxX=Math.floor((px+920)/CELL);
-    var cMinZ=Math.floor((pz-920)/CELL),cMaxZ=Math.floor((pz+920)/CELL);
+    var cMinX=Math.floor((px-TREE_R2)/CELL),cMaxX=Math.floor((px+TREE_R2)/CELL);
+    var cMinZ=Math.floor((pz-TREE_R2)/CELL),cMaxZ=Math.floor((pz+TREE_R2)/CELL);
     for(var cz=cMinZ;cz<=cMaxZ;cz++)for(var cx=cMinX;cx<=cMaxX;cx++){
       var cell=cells[cx+','+cz];
       if(!cell)continue;
@@ -4222,9 +4534,9 @@ await (async function buildForest(){
         var it=cell[i];
         var ddx=it.x-px,ddz=it.z-pz,d2=ddx*ddx+ddz*ddz;
         var level,farScale=1;
-        if(d2<125*125)level=0;
-        else if(d2<430*430)level=1;
-        else if(d2<920*920&&it.farKeep){level=1;farScale=1.38;}
+        if(d2<TREE_R0*TREE_R0)level=0;
+        else if(d2<TREE_R1*TREE_R1)level=1;
+        else if(d2<TREE_R2*TREE_R2&&it.farKeep){level=1;farScale=1.38;}
         else continue;
         var meshIdx=(it.sp*3+it.vi)*2+level;
         var idx=mcounts[meshIdx]++;
@@ -4257,7 +4569,7 @@ await (async function buildForest(){
     shadowMesh.count=shadowCount;
     markInst(shadowMesh.instanceMatrix,shadowCount,16);
   };
-  updateTreeLOD(-40,430,true);
+  updateTreeLOD(-160,380,true);
 })();
 
 /* ================= casas e tendas em aprovação =================
@@ -7104,9 +7416,14 @@ function loadAnimalSpecimens(){
   function fail(entry,err){
     if(window.console)console.warn('animal',entry.spec.id,err);
     animalStatus(' · erro a carregar '+entry.spec.name);
-    errBox.style.display='block';
-    errBox.textContent='Erro a carregar o animal '+entry.spec.name+
-      ': '+((err&&err.message)||err||'desconhecido');
+    showErr('Erro a carregar o animal '+entry.spec.name+
+      ': '+((err&&err.message)||err||'desconhecido'),
+      function(){
+        loader.load(entry.spec.file,
+          function(gltf){placeBird(entry,gltf);},
+          undefined,
+          function(e2){fail(entry,e2);});
+      });
   }
   var dataScripts={}; /* src -> true depois de pedido */
   function loadOne(i){
@@ -7338,9 +7655,14 @@ function loadNpcSpecimens(){
   function fail(spec,err){
     if(window.console)console.warn('npc',spec.id,err);
     npcStatus(' · erro a carregar '+spec.name);
-    errBox.style.display='block';
-    errBox.textContent='Erro a carregar o '+spec.name+
-      ': '+((err&&err.message)||err||'desconhecido');
+    showErr('Erro a carregar o '+spec.name+
+      ': '+((err&&err.message)||err||'desconhecido'),
+      function(){
+        loader.load(spec.file,
+          function(gltf){place(spec,gltf);},
+          undefined,
+          function(e2){fail(spec,e2);});
+      });
   }
   function loadOne(i){
     if(i>=NPC_SPECS.length)return;
@@ -9459,10 +9781,12 @@ await yieldFrame('campo de testes');
   (function buildWeaponSpecimens(){
     function canvasTex(draw){
       var tc=document.createElement('canvas');
-      tc.width=256;tc.height=256;
-      draw(tc.getContext('2d'));
+      tc.width=512;tc.height=512;
+      var g2=tc.getContext('2d');g2.scale(2,2);
+      draw(g2);
       var tex=new THREE.CanvasTexture(tc);
       tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+      tex.anisotropy=8;
       if('colorSpace' in tex)tex.colorSpace=THREE.SRGBColorSpace;
       return tex;
     }
@@ -9991,24 +10315,36 @@ await yieldFrame('campo de testes');
         (reloadT>=0?'recarga':(aimOn?'apontada':'repouso'))+
         ' · arrasta para olhar';
     }
+    /* cache das 3 armas nas maos: trocar 1/2/3/roda nao
+       reconstroi geometria nem materiais — sem fuga de
+       memoria GPU em sessoes longas */
+    var fpCache=[null,null,null];
     function setFPWeapon(i){
       fpIndex=((i%WEAPON_SPECS.length)+WEAPON_SPECS.length)%
         WEAPON_SPECS.length;
       while(fpGroup.children.length)
         fpGroup.remove(fpGroup.children[0]);
-      fpWeapon=buildWeapon(WEAPON_SPECS[fpIndex].arma);
-      fpGroup.add(fpWeapon.g);
-      fpHands=buildHands(fpWeapon);
-      fpGroup.add(fpHands.g);
-      fpMats=[];
-      fpGroup.traverse(function(o){
-        if(o.isMesh&&o.material){
-          o.material=o.material.clone();
-          o.material.transparent=true;
-          fpMats.push(o.material);
-        }
-      });
-      reloadT=-1;
+      if(!fpCache[fpIndex]){
+        var w=buildWeapon(WEAPON_SPECS[fpIndex].arma);
+        var hands=buildHands(w);
+        var holder=new THREE.Group();
+        holder.add(w.g);holder.add(hands.g);
+        var mats=[];
+        holder.traverse(function(o){
+          if(o.isMesh&&o.material){
+            o.material=o.material.clone();
+            o.material.transparent=true;
+            mats.push(o.material);
+          }
+        });
+        fpCache[fpIndex]={weapon:w,hands:hands,holder:holder,mats:mats};
+      }
+      var entry=fpCache[fpIndex];
+      fpWeapon=entry.weapon;fpHands=entry.hands;fpMats=entry.mats;
+      fpGroup.add(entry.holder);
+      /* recarga visual nao se apaga ao trocar: quem manda
+         no estado e a cacada, por arma (reloadUntil) */
+      if(reloadT<0)applyMechanism(fpWeapon,0);
       updateFpLabel();
     }
     setFPWeapon(0);
@@ -10058,6 +10394,14 @@ await yieldFrame('campo de testes');
         if(reloadT<0){reloadT=0;aimOn=false;return true;}
         return false;
       },
+      reloadVisual:function(k){
+        reloadT=(k===null||k===undefined||k<0)?-1:
+          Math.min(0.999,Math.max(0,k));
+        if(reloadT<0&&fpWeapon)applyMechanism(fpWeapon,0);
+        aimOn=false;
+      },
+      cacheSize:function(){
+        return fpCache.filter(Boolean).length;},
       fireCycle:function(dur){
         cycleT=0;cycleDur=dur||0.5;
       },
@@ -11344,20 +11688,28 @@ await yieldFrame('animais no mapa');
      voo (altBand): maioria baixa/média ao alcance de quem
      está bem posto, minoria alta fora do tiro. */
   var TORCAZ_CORRIDORS=[
-    /* [comida A, dormida/comida B, peso] — corredores
-       centrais, onde o Cláudio anda, levam mais partidas */
-    [[-180,120],[300,120],5],     /* planície, margem do lago */
-    [[170,310],[470,300],4],      /* aleia do Caminho do Este */
-    [[30,-345],[430,-320],4],     /* bifurcação e portela NE */
-    [[-60,330],[115,745],3],      /* vale sul, margem do lago SW */
-    [[-420,-60],[-180,-215],3],   /* vale noroeste */
-    [[-520,430],[-120,690],3],    /* sudoeste, entre lagos */
-    [[430,-320],[700,90],3],      /* portela este */
-    [[-650,-290],[-330,-430],3],  /* margem sul do lago NW */
-    [[470,300],[620,-110],3],     /* orla este */
-    [[-300,560],[170,310],3],     /* dormida SW para a planície */
+    /* [comida A, dormida/comida B, peso] — ritmo 2026-12-22:
+       centro deixa de ser metralhadora (pesos baixam),
+       cantos e NE ganham corredores proprios */
+    [[-180,120],[300,120],3],     /* planície, margem do lago */
+    [[170,310],[470,300],3],      /* aleia do Caminho do Este */
+    [[30,-345],[430,-320],3],     /* bifurcação e portela NE */
+    [[-60,330],[115,745],2],      /* vale sul, margem do lago SW */
+    [[-420,-60],[-180,-215],2],   /* vale noroeste */
+    [[-520,430],[-120,690],2],    /* sudoeste, entre lagos */
+    [[430,-320],[700,90],2],      /* portela este */
+    [[-650,-290],[-330,-430],2],  /* margem sul do lago NW */
+    [[470,300],[620,-110],2],     /* orla este */
+    [[-300,560],[170,310],2],     /* dormida SW para a planície */
     [[620,-110],[700,330],2],
-    [[-770,-70],[-420,-60],2]
+    [[-770,-70],[-420,-60],2],
+    [[650,-480],[930,-760],2],    /* acampamento NE p/ planalto */
+    [[250,-760],[650,-480],2],    /* norte p/ acampamento */
+    [[700,90],[980,430],2],       /* este p/ lago este */
+    [[700,330],[980,700],2],      /* sudeste */
+    [[-900,-650],[-520,-430],2],  /* noroeste alto */
+    [[-850,650],[-520,430],2],    /* sudoeste */
+    [[-120,690],[250,980],2]      /* sul */
   ];
   var TORCAZ_SIZES=[];
   (function(){
@@ -11383,17 +11735,29 @@ await yieldFrame('animais no mapa');
       trees:base.trees};
   }
   TORCAZ_SIZES.forEach(function(n,pi){
-    var ci=corridorBag[(pi*13+5)%corridorBag.length];
+    /* stride 17: com 13 e 39 entradas so 3 indices eram
+       usados e corredores inteiros ficavam sem partidas */
+    var ci=corridorBag[(pi*17+5)%corridorBag.length];
     var corr=TORCAZ_CORRIDORS[ci];
+    /* terceiro sitio a serio: ponto afastado da linha A-B
+       (perpendicular), nao uma copia de A ou B — a partida
+       tem tres destinos e o ping-pong eterno acaba */
+    var mx3=(corr[0][0]+corr[1][0])/2,mz3=(corr[0][1]+corr[1][1])/2;
+    var dx3=corr[1][0]-corr[0][0],dz3=corr[1][1]-corr[0][1];
+    var dl3=Math.hypot(dx3,dz3)||1;
+    var side3=rand()<0.5?-1:1,off3=rr(130,240);
+    var third=[clamp(mx3-dz3/dl3*off3*side3+rr(-60,60),-1050,1050),
+               clamp(mz3+dx3/dl3*off3*side3+rr(-60,60),-1050,1050)];
     var sites=[torcazSite(corr[0]),torcazSite(corr[1]),
-               torcazSite(rand()<0.5?corr[0]:corr[1])];
+               torcazSite(third)];
     var startIdx=pi%2;
-    /* ritmo por tamanho: singular mexe-se muito, bando
-       grande quase não — é o fluxo que se vê na passagem */
-    var feedT=n===1?rr(16,42):n===2?rr(24,58):
-      n<=4?rr(34,78):n<=8?rr(70,140):rr(130,230);
+    /* ritmo espacado mas generoso (2026-12-22): paragens
+       ~2,6x mais longas e irregulares; maior vazio numa
+       boa passagem na casa dos ~60 s, sem esvaziar a sessao */
+    var feedT=n===1?rr(32,72):n===2?rr(40,86):
+      n<=4?rr(52,108):n<=8?rr(86,158):rr(148,235);
     var flock={birds:[],sites:sites,idx:startIdx,
-      mode:'feed',t:rr(3,10)+pi*rr(1.2,2.6),
+      mode:'feed',t:rr(14,62)+pi*rr(1.4,3.4),
       cx:sites[startIdx].x,cz:sites[startIdx].z,
       cy:terrainHeight(sites[startIdx].x,sites[startIdx].z)+2,
       heading:rand()*Math.PI*2,speed:8,cruise:20,
@@ -11426,7 +11790,7 @@ await yieldFrame('animais no mapa');
           rr(0.60,0.82));
         b.x=p.x;b.y=p.y;b.z=p.z;b.perchY=p.y;b.state='perch';
       });
-    }else if(roll<0.52){
+    }else if(roll<0.40){
       /* já no ar a meio do corredor */
       var destIdx=1-startIdx;
       var ab=altBand('torcaz',false);
@@ -11463,7 +11827,7 @@ await yieldFrame('animais no mapa');
   var DUCK_COUNTS=[14,12,10,12,14,16]; /* NW, Norte, Este, Sul, SW, Planície */
   var COVE_PATTERN=[0,1,0,2,0,3,1,2];
   LAKES.forEach(function(L,li){
-    var group={lake:L,birds:[],t:rr(9,42)+li*8,coves:duckCoves(L)};
+    var group={lake:L,birds:[],t:rr(40,120)+li*14,coves:duckCoves(L)};
     var n=DUCK_COUNTS[li];
     for(var pi2=0;pi2<n/2;pi2++){
       var cove=group.coves[COVE_PATTERN[pi2%COVE_PATTERN.length]];
@@ -11653,8 +12017,8 @@ await yieldFrame('animais no mapa');
     party.mode=mode;
     var n=party.birds.length;
     party.t=mode==='feed'?
-      (n===1?rr(38,85):n===2?rr(48,105):rr(65,140)):
-      (n===1?rr(30,70):n===2?rr(40,90):rr(55,120));
+      (n===1?rr(65,140):n===2?rr(80,170):rr(105,225)):
+      (n===1?rr(52,118):n===2?rr(68,150):rr(92,200));
     if(mode==='feed')party.feed=pick(party.feedSites);
     party.birds.forEach(function(b,i){
       if(b.huntState)return;
@@ -11704,13 +12068,13 @@ await yieldFrame('animais no mapa');
       return Math.hypot(a.x-roost.x,a.z-roost.z)
             -Math.hypot(b.x-roost.x,b.z-roost.z);
     }).slice(0,Math.min(3,oliveSites.length));
-    var party={birds:[],mode:'feed',t:rr(14,80)+pi*2.2,alarmCool:0,
+    var party={birds:[],mode:'feed',t:rr(30,130)+pi*3.4,alarmCool:0,
       roost:roost,feed:feed,feedSites:feedSites};
     /* arranque: maioria a comer nas oliveiras, alguns na
        dormida, e umas seguidas a levantar pouco depois de
        entrar, para se ver o vai-e-vem logo */
-    if(pi%5===3){party.mode='roost';party.t=rr(35,90);}
-    else if(pi%5===4)party.t=rr(6,16);
+    if(pi%5===3){party.mode='roost';party.t=rr(60,150);}
+    else if(pi%5===4)party.t=rr(18,45);
     for(var i=0;i<n;i++){
       var b=addBird('tordo','tordo',feed.x,
         terrainHeight(feed.x,feed.z),feed.z);
@@ -12067,6 +12431,11 @@ await yieldFrame('animais no mapa');
         }catch(e){setTimeout(function(){next(i+1);},30);}
       })(0);
     };
+    s.onerror=function(){
+      soundsRequested=false;
+      showErr('Os sons reais não carregaram.',function(){
+        ensureAudio();loadRealSounds();});
+    };
     document.head.appendChild(s);
   }
   function startAmbience(){
@@ -12139,7 +12508,7 @@ await yieldFrame('animais no mapa');
     var nowS=AC.currentTime;
     activeEvents=activeEvents.filter(function(e){
       return e.until>nowS;});
-    if(activeEvents.length>=3&&!opts.alarm)return false;
+    if(activeEvents.length>=(opts.alarm?5:3))return false;
     var ref=opts.ref||16;
     var gain=(opts.gain||0.9)*Math.pow(ref/(ref+dist),1.15);
     if(gain<0.012)return false;
@@ -12268,9 +12637,19 @@ await yieldFrame('animais no mapa');
       noise.start(t0);noise.stop(t0+dur+0.03);
     }
   };
+  var pendingAmbient=null;
   function ambientAnimalSound(dt,now,hasPlayer,px,pz){
     if(!AC||!soundOn||!hasPlayer)return;
     updateAmbience(dt,px,pz);
+    if(pendingAmbient&&now>=pendingAmbient.at){
+      var pa=pendingAmbient;pendingAmbient=null;
+      if(pa.sp==='tordo')tordoAlarm(pa.b.x,pa.b.y,pa.b.z,1,0.08);
+      else if(pa.sp==='pisco')realEvent('pisco',pa.b.x,
+        pa.b.y+0.2,pa.b.z,{maxDist:120,ref:11,gain:0.8});
+      else if(pa.sp==='pato')duckCall(pa.b,false,true);
+      else pigeonCoo(pa.b);
+      lastAmbient[pa.sp]=now;
+    }
     nextAmbient-=dt;
     if(nextAmbient>0)return;
     /* candidatos dentro da distância máxima de cada evento;
@@ -12293,12 +12672,12 @@ await yieldFrame('animais no mapa');
     });
     Object.keys(best).forEach(function(sp){
       var c=best[sp];
-      var cool=sp==='pisco'?16:(sp==='tordo'?13:15);
+      var cool=sp==='pisco'?34:(sp==='tordo'?28:32);
       if(now-lastAmbient[sp]<cool)return;
       cand.push({sp:sp,b:c.b,
         score:(c.d/c.maxD)*(0.7+rand()*0.6)});
     });
-    if(!cand.length){nextAmbient=rr(3,6);return;}
+    if(!cand.length){nextAmbient=rr(6,12);return;}
     cand.sort(function(a,c){return a.score-c.score;});
     var pickC=cand[0];
     if(pickC.sp==='tordo'){
@@ -12318,7 +12697,14 @@ await yieldFrame('animais no mapa');
       pigeonCoo(pickC.b);
     }
     lastAmbient[pickC.sp]=now;
-    nextAmbient=rr(6,15); /* espaçado, silêncio entre eventos */
+    /* cadencia irregular e espacada: silencio a serio entre
+       eventos, as vezes outra especie responde passado um
+       bocado — paisagem, nao relogio */
+    if(cand.length>1&&rand()<0.32&&!pendingAmbient){
+      var second=cand[1];
+      pendingAmbient={sp:second.sp,b:second.b,at:now+rr(4,10)};
+    }
+    nextAmbient=rr(15,34)+Math.pow(rand(),2)*22;
   }
   /* ----- patos: levantar alto e mudar de lago, como na natureza -----
      Assustados, os patos-reais não pousam outra vez no mesmo lago:
@@ -12702,7 +13088,7 @@ await yieldFrame('animais no mapa');
       /* rota a sério pelo corredor; assustado, prefere o
          sítio longe de quem o levantou */
       var score=Math.hypot(site.x-flock.cx,site.z-flock.cz)*
-        rr(0.7,1.3);
+        rr(0.45,1.65);
       if(playerNear)score+=Math.hypot(site.x-px,site.z-pz)*0.6;
       if(score>bestScore){bestScore=score;best=i;}
     });
@@ -12737,8 +13123,8 @@ await yieldFrame('animais no mapa');
        fica. Sem relógio do jogo (luz fixa de fim de tarde),
        o fluxo é o das horas boas, irregular. */
     var n=flock.birds.length;
-    flock.t=(n===1?rr(16,42):n===2?rr(24,58):
-      n<=4?rr(34,78):n<=8?rr(70,140):rr(130,230));
+    flock.t=(n===1?rr(32,72):n===2?rr(40,86):
+      n<=4?rr(52,108):n<=8?rr(86,158):rr(148,235));
     flock.feedHeading=rand()*Math.PI*2;
     flock.cx=site.x;flock.cz=site.z;flock.route=null;
     flock.birds.forEach(function(b){
@@ -12893,7 +13279,7 @@ await yieldFrame('animais no mapa');
     DUCK_GROUPS.forEach(function(group){
       group.t-=dt;
       if(group.t<=0){
-        group.t=rr(45,95);
+        group.t=rr(80,150);
         var here=group.birds.filter(function(b){
           return !b.huntState&&b.lake===group.lake&&
             (b.state==='swim'||b.state==='shore');});
@@ -14365,6 +14751,34 @@ await yieldFrame('terrestres no mapa');
 
   /* bocas das covas: monte de terra remexida + boca escura
      inclinada na encosta + pedrinhas — 3 draw calls */
+  var burrowMeshes=null;
+  function refreshBurrows(){
+    if(!burrowMeshes)return;
+    var dummyB=new THREE.Object3D();dummyB.rotation.order='YXZ';
+    BURROWS.forEach(function(bw,i){
+      var fx=Math.sin(bw.heading),fz=Math.cos(bw.heading);
+      dummyB.position.set(bw.x+fx*0.55*bw.scale,bw.y-0.06,
+        bw.z+fz*0.55*bw.scale);
+      dummyB.rotation.set(0,bw.heading,0);
+      dummyB.scale.set(0.85*bw.scale,0.30*bw.scale,1.15*bw.scale);
+      dummyB.updateMatrix();burrowMeshes.mound.setMatrixAt(i,dummyB.matrix);
+      dummyB.position.set(bw.x,bw.y+0.20*bw.scale,bw.z);
+      dummyB.rotation.set(-0.62,bw.heading,0);
+      dummyB.scale.set(0.34*bw.scale,0.30*bw.scale,1);
+      dummyB.updateMatrix();burrowMeshes.hole.setMatrixAt(i,dummyB.matrix);
+      (bw.stones||[]).forEach(function(st,si){
+        var sx=bw.x+st.dx,sz=bw.z+st.dz;
+        dummyB.position.set(sx,terrainHeight(sx,sz)+0.05,sz);
+        dummyB.rotation.set(st.rx,st.ry,st.rz);
+        dummyB.scale.set(st.s,st.s*0.75,st.s);
+        dummyB.updateMatrix();
+        burrowMeshes.stones.setMatrixAt(i*3+si,dummyB.matrix);
+      });
+    });
+    burrowMeshes.mound.instanceMatrix.needsUpdate=true;
+    burrowMeshes.hole.instanceMatrix.needsUpdate=true;
+    burrowMeshes.stones.instanceMatrix.needsUpdate=true;
+  }
   (function buildBurrows(){
     if(!BURROWS.length)return;
     var dummyB=new THREE.Object3D();
@@ -14397,13 +14811,17 @@ await yieldFrame('terrestres no mapa');
       dummyB.scale.set(0.34*bw.scale,0.30*bw.scale,1);
       dummyB.updateMatrix();
       hole.setMatrixAt(i,dummyB.matrix);
+      bw.stones=[];
       for(var si=0;si<3;si++){
         var sa=bw.heading+rr(-1.5,1.5);
         var sd=rr(0.45,0.95)*bw.scale;
         var sx=bw.x+Math.sin(sa)*sd,sz=bw.z+Math.cos(sa)*sd;
-        dummyB.position.set(sx,terrainHeight(sx,sz)+0.05,sz);
-        dummyB.rotation.set(rand()*3,rand()*3,rand()*3);
         var ss=rr(0.10,0.24)*bw.scale;
+        bw.stones.push({dx:sx-bw.x,dz:sz-bw.z,s:ss,
+          rx:rand()*3,ry:rand()*3,rz:rand()*3});
+        dummyB.position.set(sx,terrainHeight(sx,sz)+0.05,sz);
+        dummyB.rotation.set(bw.stones[si].rx,bw.stones[si].ry,
+          bw.stones[si].rz);
         dummyB.scale.set(ss,ss*0.75,ss);
         dummyB.updateMatrix();
         stones.setMatrixAt(i*3+si,dummyB.matrix);
@@ -14411,6 +14829,7 @@ await yieldFrame('terrestres no mapa');
     });
     mound.frustumCulled=false;hole.frustumCulled=false;
     stones.frustumCulled=false;
+    burrowMeshes={mound:mound,hole:hole,stones:stones};
     scene.add(mound);scene.add(hole);scene.add(stones);
   })();
 
@@ -15069,6 +15488,15 @@ await yieldFrame('terrestres no mapa');
   window.HUNT_TER_API={
     animals:animals,groups:groups,dryPoint:dryPoint,
     burrows:BURROWS,
+    moveGroup:function(g,mx,mz){
+      var dx=mx-g.hx,dz=mz-g.hz;
+      g.hx=mx;g.hz=mz;g.cx=mx;g.cz=mz;g.tx=mx;g.tz=mz;
+      /* covas acompanham a colonia, malha incluida */
+      (g.burrows||[]).forEach(function(bw){
+        bw.x+=dx;bw.z+=dz;bw.y=terrainHeight(bw.x,bw.z);
+      });
+      refreshBurrows();
+    },
     fleeGroup:function(g,px,pz){startFlee(g,px,pz,false);},
     scareShot:function(px,pz,power){
       power=power||1;
@@ -15092,9 +15520,11 @@ await yieldFrame('terrestres no mapa');
 
 await yieldFrame('controlos');
 /* ================= jogador e controlos ================= */
-var player={x:-40,z:430,y:0,yaw:0,pitch:0.01,fly:false,dist:0,crouchK:0,
+var player={x:-160,z:380,y:0,yaw:0.18,pitch:0.01,fly:false,dist:0,crouchK:0,crouchTouch:false,
   vx:0,vz:0,bobPhase:0,bobAmp:0,roll:0,yawVel:0,lastYaw:0,fov:66};
 var started=false,testOpen=false,keys={};
+var paused=false,gameNow=0,suppressLockPauseUntil=0;
+function isCrouching(){return !!(keys.KeyZ||player.crouchTouch);}
 var savedPose=null;
 function eyeHeight(){
   var eye=terrainHeight(player.x,player.z)+1.7;
@@ -15186,14 +15616,16 @@ function buildRelief(){
   return cv;
 }
 function drawMinimap(){
-  if(!reliefCanvas)reliefCanvas=buildRelief();
+  /* relevo do mini-mapa fora do frame de entrada: 25 mil
+     amostras de terreno pagam-se ja com o jogo a correr */
+  if(!reliefCanvas&&gameNow>2.5)reliefCanvas=buildRelief();
   /* Margem à esquerda e no topo para os números/linhas e letras/colunas
      das coordenadas; o mapa em si fica quadrado no resto do canvas. */
   var M=32,W2=minimap.width-M,S=W2/SIZE,cell=250*S;
   mm.fillStyle='#0a2a1a';mm.fillRect(0,0,minimap.width,minimap.height);
   mm.save();mm.translate(M,M);
   mm.imageSmoothingEnabled=true;
-  mm.drawImage(reliefCanvas,0,0,W2,W2);
+  if(reliefCanvas)mm.drawImage(reliefCanvas,0,0,W2,W2);
   /* grelha de coordenadas: linhas de 250 m, mais fortes de 500 em 500 */
   mm.lineWidth=1;
   for(var g=0;g<=SIZE;g+=250){
@@ -15500,7 +15932,10 @@ function enterTerrain(withLock){
     document.getElementById('start').style.display='none';
   }
   if(testOpen)exitTest();
-  if(withLock&&!isTouch&&canvas.requestPointerLock)canvas.requestPointerLock();
+  if(withLock&&!isTouch&&canvas.requestPointerLock){
+    var lp=canvas.requestPointerLock();
+    if(lp&&lp.catch)lp.catch(function(){});
+  }
 }
 function enterTest(){
   if(window.HUNT_API)HUNT_API.suspend();
@@ -15509,17 +15944,22 @@ function enterTest(){
     document.body.classList.add('started');
     document.getElementById('start').style.display='none';
   }
+  suppressLockPauseUntil=performance.now()+800;
   if(document.pointerLockElement)document.exitPointerLock();
   savedPose={x:player.x,z:player.z,y:player.y,yaw:player.yaw,pitch:player.pitch,fly:player.fly};
   testOpen=true;testGroup.visible=true;
-  loadAnimalSpecimens();
-  loadNpcSpecimens();
+  /* especimes GLB depois do primeiro frame do campo, e os NPC
+     ainda depois: analisar MB de modelos ao mesmo tempo que se
+     desenha o campo pela primeira vez prendia a entrada aqui */
+  setTimeout(loadAnimalSpecimens,350);
+  setTimeout(loadNpcSpecimens,1400);
   document.body.classList.add('testOpen');
   setSpecFocus(-1);
   setTestView('tres');
   updateLOD(0,0,false);
   updateUnderLOD(0,0,true);
   updateTreeLOD(0,0,true);
+  updateRockLOD(0,0,true);
 }
 function exitTest(){
   if(FP_API)FP_API.exit();
@@ -15533,6 +15973,7 @@ function exitTest(){
   updateLOD(player.x,player.z,false);
   updateUnderLOD(player.x,player.z,true);
   updateTreeLOD(player.x,player.z,true);
+  updateRockLOD(player.x,player.z,true);
 }
 
 /* Vistas para julgar o relevo: planície, planalto, vale, subida e serra */
@@ -15617,7 +16058,7 @@ function goVista(i){
     /* inclinação para a altura real do grupo */
     v.pitch=Math.atan2((ty+0.8)-
       (terrainHeight(v.x,v.z)+1.7),v.dist);
-    vistaGraceUntil=performance.now()/1000+30;
+    vistaGraceUntil=gameNow+30;
   }
   player.x=v.x;player.z=v.z;player.fly=false;syncFlyBtn();
   player.vx=0;player.vz=0;player.lastYaw=player.yaw;
@@ -15628,6 +16069,7 @@ function goVista(i){
   updateLOD(player.x,player.z,false);
   updateUnderLOD(player.x,player.z,true);
   updateTreeLOD(player.x,player.z,true);
+  updateRockLOD(player.x,player.z,true);
 }
 vistaBtn.addEventListener('click',function(){goVista(vistaIdx+1);});
 
@@ -15773,6 +16215,61 @@ function toggleFly(){
   if(!player.fly)player.y=eyeHeight();
   syncFlyBtn();
 }
+/* ---------- pausa a serio (Esc) ----------
+   Relogio do jogo proprio (gameNow): em pausa e com o
+   separador escondido, dt=0 e gameNow nao anda — animais,
+   feridos, repovoamentos, recargas, sons ambiente e agua
+   congelam juntos. Esc no pointer lock sai do lock no
+   Chrome: e esse evento que abre a pausa. */
+var pauseRendered=false;
+function pauseGame(on){
+  if(!started||testOpen)return;
+  paused=!!on;
+  if(paused)pauseRendered=false;
+  document.body.classList.toggle('paused',paused);
+  keys={};
+  if(window.HUNT_API&&paused)HUNT_API.pauseAim();
+  if(paused){
+    suppressLockPauseUntil=performance.now()+800;
+    if(document.pointerLockElement)document.exitPointerLock();
+  }
+}
+function resumeGame(){
+  pauseGame(false);
+  if(!isTouch&&canvas.requestPointerLock){
+    var lp=canvas.requestPointerLock();
+    if(lp&&lp.catch)lp.catch(function(){});
+  }
+}
+document.getElementById('pauseBtn').addEventListener('click',function(){pauseGame(true);});
+document.getElementById('pauseResumeBtn').addEventListener('click',resumeGame);
+document.getElementById('pauseHelpBtn').addEventListener('click',function(){
+  var h=document.getElementById('pauseHelp');
+  h.style.display=h.style.display==='block'?'none':'block';
+});
+document.getElementById('pauseTestBtn').addEventListener('click',function(){
+  paused=false;document.body.classList.remove('paused');enterTest();
+});
+var restartArmed=false;
+document.getElementById('pauseRestartBtn').addEventListener('click',function(){
+  if(!restartArmed){restartArmed=true;
+    this.textContent='TENS A CERTEZA? SACO E POSIÇÃO PERDEM-SE — TOCA OUTRA VEZ';
+    return;}
+  location.reload();
+});
+document.addEventListener('pointerlockchange',function(){
+  if(!document.pointerLockElement&&started&&!testOpen&&!paused&&
+     performance.now()>suppressLockPauseUntil&&!isTouch)
+    pauseGame(true);
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&started&&!testOpen)pauseGame(true);
+});
+/* botao com foco + Espaco nao reativa: blur apos clique */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('button'):null;
+  if(b)b.blur();
+});
 document.getElementById('enterBtn').addEventListener('click',function(){enterTerrain(true);});
 document.getElementById('enterTestBtn').addEventListener('click',enterTest);
 document.getElementById('testBtn').addEventListener('click',enterTest);
@@ -15791,8 +16288,13 @@ document.querySelectorAll('.viewBtn').forEach(function(b){
 });
 
 window.addEventListener('keydown',function(e){
+  if(e.code==='Space')e.preventDefault();
+  if(e.code==='Escape'&&started&&!testOpen){
+    if(paused)resumeGame();else pauseGame(true);
+    return;
+  }
   keys[e.code]=true;
-  if(!started)return;
+  if(!started||paused||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='KeyF'&&!testOpen)toggleFly();
   if(e.code==='KeyV'&&!testOpen)goVista(vistaIdx+1);
   if(e.code==='KeyT'){testOpen?exitTest():enterTest();}
@@ -15802,11 +16304,13 @@ window.addEventListener('keyup',function(e){keys[e.code]=false;});
 window.addEventListener('blur',function(){keys={};});
 
 canvas.addEventListener('click',function(){
-  if(started&&!testOpen&&!isTouch&&document.pointerLockElement!==canvas)
-    canvas.requestPointerLock();
+  if(started&&!testOpen&&!paused&&!isTouch&&document.pointerLockElement!==canvas){
+    var lp=canvas.requestPointerLock();
+    if(lp&&lp.catch)lp.catch(function(){});
+  }
 });
 document.addEventListener('mousemove',function(e){
-  if(document.pointerLockElement===canvas&&!testOpen){
+  if(document.pointerLockElement===canvas&&!testOpen&&!paused){
     var sens=0.0021*(window.HUNT_SENS||1);
     player.yaw-=e.movementX*sens;
     player.pitch=clamp(player.pitch-e.movementY*sens,-1.45,1.45);
@@ -15848,7 +16352,7 @@ window.addEventListener('pointermove',function(e){
   if(testOpen){
     orbit.az-=dx*0.006;
     orbit.el=clamp(orbit.el+dy*0.006,0.02,1.52);
-  }else if(started&&e.pointerType!=='touch'){
+  }else if(started&&!paused&&e.pointerType!=='touch'){
     player.yaw-=dx*0.004;
     player.pitch=clamp(player.pitch-dy*0.004,-1.45,1.45);
   }
@@ -15884,7 +16388,7 @@ canvas.addEventListener('pointermove',function(e){
     lookTouch.x=e.clientX;lookTouch.y=e.clientY;
     if(testOpen){
       orbit.az-=lx*0.007;orbit.el=clamp(orbit.el+ly*0.007,0.02,1.52);
-    }else if(started){
+    }else if(started&&!paused){
       player.yaw-=lx*0.005;
       player.pitch=clamp(player.pitch-ly*0.005,-1.45,1.45);
     }
@@ -15895,7 +16399,7 @@ window.addEventListener('touchstart',function(){
 },{passive:true});
 
 window.addEventListener('resize',function(){
-  previewDone=false;
+  previewDone=false;pauseRendered=false;
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth,window.innerHeight);
@@ -16061,18 +16565,22 @@ window.HUNT_SENS=1;
 
   var cur=0;                       /* arma na mão: 0,1,2 */
   var ammo=[2,3,4];
-  /* começa com 6/7 de torcaz carregado: é a caça das
-     passagens e um só C chega ao aço 4/5 do pato (antes
-     começava em 7/8 de coelho e a mira vermelha nem acendia
-     para pato/torcaz sem trocar) */
-  var cartIdx=2;
-  var loadedCart=2;
+  /* estado POR ARMA: cartucho carregado, cartucho escolhido
+     e recarga em curso de cada espingarda. Trocar de arma
+     durante a recarga nao enche nada — a recarga acaba
+     quando o tempo dela passar, esteja a arma na mao ou
+     na mochila. Comeca com 6/7 de torcaz nas duas
+     espingardas: um so C chega ao aco 4/5 do pato. */
+  var cartSel=[2,2,2];
+  var loadedCarts=[2,2,2];
+  var RELOAD_DUR_H=[2.8,2.6,4.2];
+  var reloadUntil=[0,0,0];
   var aimHeld=false,touchAim=false;
   var cooldownUntil=0,switchUntil=0;
-  var wasReloading=false;
+  function reloadingWeapon(i){return nowS<reloadUntil[i];}
   var bag={},bagTotal=0,noCreditCount=0;
   var carcasses=[],wounded=[],respawns=[];
-  var msgUntil=0,lastHintAt=0;
+  var msgUntil=0,lastHintAt=0,msgPrio=0,msgQueue=null;
   var nowS=0;
 
   var huntBar=document.getElementById('huntBar');
@@ -16086,15 +16594,23 @@ window.HUNT_SENS=1;
   function active(){
     return started&&!testOpen&&FP_API&&FP_API.isHunt();
   }
-  function showMsg(text,dur){
+  /* prioridade: 2 proibicao/aviso serio, 1 resultado,
+     0 informacao. Uma proibicao nunca e tapada por uma
+     troca de arma; o que fica atras mostra-se depois. */
+  function showMsg(text,dur,prio){
     if(!huntMsg)return;
+    prio=prio||0;
+    if(nowS<msgUntil&&prio<msgPrio){
+      msgQueue={text:text,dur:dur||3.2,prio:prio};
+      return;
+    }
     huntMsg.textContent=text;
     huntMsg.style.display='block';
-    msgUntil=nowS+(dur||3.2);
+    msgUntil=nowS+(dur||3.2);msgPrio=prio;
   }
-  function hint(text){
-    if(nowS-lastHintAt<2.4)return;
-    lastHintAt=nowS;showMsg(text,2.6);
+  function hint(text,prio){
+    if(nowS-lastHintAt<2.4&&(prio||0)<2)return;
+    lastHintAt=nowS;showMsg(text,2.6,prio||1);
   }
   function bagText(){
     var parts=[];
@@ -16120,11 +16636,13 @@ window.HUNT_SENS=1;
     });
     if(cartChip){
       if(cur===2)cartChip.innerHTML=
-        'Cartucho: <b>Bala de carabina</b> · javali, raposa, veado';
+        'Cartucho: <b>Bala de carabina</b> · javali, raposa, veado'+
+        (reloadingWeapon(2)?' · a recarregar…':'');
       else{
-        var c=CARTS[cartIdx];
+        var c=CARTS[cartSel[cur]];
         cartChip.innerHTML='Cartucho: <b>'+c.name+'</b> · '+c.sub+
-          ' (C trocar)'+(loadedCart!==cartIdx?' · a trocar…':'');
+          ' (C trocar)'+(reloadingWeapon(cur)?' · a recarregar…':
+          (loadedCarts[cur]!==cartSel[cur]?' · por carregar (R)':''));
       }
     }
     if(bagChip)bagChip.innerHTML='Saco: <b>'+bagText()+'</b>'+
@@ -16238,11 +16756,26 @@ window.HUNT_SENS=1;
   function freeMarker(){
     for(var i=0;i<markers.length;i++)
       if(!markers[i].visible)return markers[i];
+    /* reciclagem: o caido mais antigo perde o semicirculo
+       (continua cobravel de perto), nunca fica sem marcador
+       o caido novo */
+    for(var j=0;j<carcasses.length;j++){
+      if(carcasses[j].marker){
+        var m=carcasses[j].marker;carcasses[j].marker=null;
+        return m;
+      }
+    }
     return null;
   }
   function freeBeam(){
     for(var i=0;i<beams.length;i++)
       if(!beams[i].visible)return beams[i];
+    for(var j=0;j<carcasses.length;j++){
+      if(carcasses[j].beam){
+        var b=carcasses[j].beam;carcasses[j].beam=null;
+        return b;
+      }
+    }
     return null;
   }
   function placeBeam(beam,x,z,t,seed){
@@ -16469,7 +17002,7 @@ window.HUNT_SENS=1;
       var px2=dx-dir.x*along,py2=dy-dir.y*along,
           pz2=dz-dir.z*along;
       var perp=Math.sqrt(px2*px2+py2*py2+pz2*pz2);
-      if(perp<2.6)return t;
+      if(along<95&&perp<Math.max(0.95,t.r*1.7))return t;
     }
     return null;
   }
@@ -16482,7 +17015,8 @@ window.HUNT_SENS=1;
   }
   function addCarcass(a,kind,sp,noCredit,reason){
     var c={a:a,kind:kind,sp:sp,at:nowS,noCredit:!!noCredit,
-      reason:reason||'',marker:freeMarker(),beam:freeBeam()};
+      reason:reason||'',marker:freeMarker(),beam:freeBeam(),
+      expiresAt:nowS+270}; /* 4,5 min para cobrar */
     if(a.huntBeam){a.huntBeam.visible=false;a.huntBeam=null;}
     if(c.beam)c.beam.visible=true;
     if(c.marker){
@@ -16535,6 +17069,17 @@ window.HUNT_SENS=1;
     a.huntPitch=rr(-0.05,0.14);
     addCarcass(a,'ter',sp,opts.noCredit,opts.reason);
     showMsg(SPECIES[sp].name+' caído!',3.0);
+  }
+  var CART_FACTOR={
+    tordo:{'78':0.52,'67':0.34,'aco':0.26},
+    coelho:{'910':0.50,'67':0.60,'aco':0.34},
+    pato:{'910':0.12,'78':0.12,'67':0.12},
+    torcaz:{'910':0.50,'78':0.68,'aco':0.92},
+    raposa:{'910':0.45,'78':0.65}
+  };
+  function cartFactor(sp,cartId){
+    var m=CART_FACTOR[sp];
+    return (m&&m[cartId]!==undefined)?m[cartId]:1;
   }
   function woundReaction(t,dmg,dist,opts){
     var a=t.a,sp=t.sp,S=SPECIES[sp];
@@ -16603,32 +17148,41 @@ window.HUNT_SENS=1;
     if(sp==='pisco'){
       if(window.HUNT_BIRD_API)
         window.HUNT_BIRD_API.flushOne(a,player.x,player.z);
-      hint('Pisco não se caça — é vida no mato.');
+      hint('Pisco não se caça — é vida no mato.',2);
       return 'protected';
     }
     if(t.kind==='ter'&&a.sex==='C'){
       if(window.HUNT_TER_API&&a.group)
         window.HUNT_TER_API.fleeGroup(a.group,player.x,player.z);
-      hint('Cria não se caça.');
+      hint('Cria não se caça.',2);
       return 'protected';
     }
     if(sp==='pato'&&duckProtectedHunt(a)&&
        a.huntState!=='glide'&&a.huntState!=='down'){
-      hint('Patos só nas passagens — proibido junto ao lago');
+      hint('Patos só nas passagens — proibido junto ao lago',2);
       return 'protected';
     }
-    /* cartucho errado paga-se E diz-se no ecrã: antes o aviso
-       do pato era tapado no mesmo instante pela mensagem de
-       ferido e o Cláudio só via a ave não cair */
+    /* cartucho errado paga-se E diz-se no ecra. Fatores por
+       especie x cartucho (simulacao 2026-12-22, mediano):
+       6/7 deixa de ser universal — tordo a 40 m cai 84%->35%
+       com 6/7 contra 56% com 9/10 (9/10 intocado); coelho
+       com aco 97%->34% a 32 m contra 78% com 7/8; pato com
+       chumbo 95%->29% a 32 m e ~0% a 40 m; torcaz com 9/10
+       95%->72% a 32 m e 75%->15% a 40 m. Cartucho certo de
+       pato/torcaz/tordo/coelho sem qualquer alteracao. */
     var warn='';
-    if(sp==='pato'&&opts.shotgun&&!opts.steel){
-      /* pato pede aço 4/5; chumbo fere pouco */
-      dmg*=0.30;
-      warn=' · pato pede aço 4/5 (C)';
-    }else if(sp==='torcaz'&&opts.shotgun&&opts.cartId==='910'){
-      warn=' · torcaz pede 6/7 (C) — 9/10 fere sem derrubar';
+    if(opts.shotgun){
+      var cf=cartFactor(sp,opts.cartId);
+      if(cf<1){
+        dmg*=cf;
+        var want={pato:'aço 4/5',torcaz:'6/7',tordo:'9/10',
+          coelho:'7/8',raposa:'6/7 ou aço'}[sp];
+        if(want)warn=' · '+S.name.toLowerCase()+' pede '+
+          want+' (C) — este fere sem derrubar';
+      }
     }
     opts.warn=warn;
+    if(dmg<=0.001)return 'miss'; /* energia zero nao raspa */
     ensureHp(a,sp);
     var hpBefore=a.huntHp;
     /* acerto lê-se no animal: penas a sair, estremecimento
@@ -16641,20 +17195,26 @@ window.HUNT_SENS=1;
     if(bigHit&&t.kind==='bird')a.huntWingUntil=nowS+0.7;
     if(window.__huntAudio&&window.__huntAudio.hit)
       window.__huntAudio.hit(dist);
-    /* chumbo miúdo não derruba javali/veado: fere e assusta */
-    if(opts.shotgun&&(sp==='javali'||sp==='veado'))
-      dmg=Math.min(dmg,S.hp*0.34);
+    /* espingarda nao derruba javali/veado: fere e assusta,
+       teto por tiro baixo — 3 tiros de aco ja nao chegam */
+    if(opts.shotgun&&(sp==='javali'||sp==='veado')){
+      dmg=Math.min(dmg,S.hp*0.18);
+      opts.warn=' · '+S.name.toLowerCase()+' pede carabina (3)';
+    }
     a.huntHp-=dmg;
     a.huntLastHit=nowS;
     /* dano acumula e fica: fração de vida guardada no
        animal (lenta/baixa em voo) até cobrar ou recuperar
        muito depois, longe do perigo */
     a.huntFrac=Math.max(0,a.huntHp/S.hp);
-    var noCredit=false,reason='';
+    var noCredit=!!a.huntNoCredit,reason=a.huntNoCreditReason||'';
     if(t.kind==='ter'&&a.sex==='F'&&motherWithCria(a)){
       noCredit=true;reason='fêmea com cria';
     }
     if(opts.estragado){noCredit=true;reason='estragado';}
+    /* fica gravado no animal: ferida que cai depois, ou
+       cobrada viva, continua a nao contar */
+    if(noCredit){a.huntNoCredit=true;a.huntNoCreditReason=reason;}
     if(a.huntHp<=0){
       puff(t.cx,t.cy,t.cz,bigHit?48:32,S.feather,
         bigHit?2.0:1.6,bigHit?1.9:1.6,
@@ -16732,16 +17292,27 @@ window.HUNT_SENS=1;
     for(var i=0;i<STRUCTURES.length;i++){
       var st=STRUCTURES[i];
       var pd=Math.hypot(player.x-st.x,player.z-st.z);
-      if(pd<st.r+9)
-        return 'Demasiado perto de '+st.name+' para disparar.';
-      /* raio contra o cilindro da estrutura */
+      var isCampo=st.r>40;
+      if(isCampo&&pd<st.r)
+        return 'Dentro do Campo de Testes não se dispara.';
+      /* perto de uma casa, so bloqueia disparar PARA ela —
+         de costas para a casa o tiro sai */
+      if(!isCampo&&pd<st.r+3){
+        var toCx=(st.x-player.x)/Math.max(pd,0.1);
+        var toCz=(st.z-player.z)/Math.max(pd,0.1);
+        if(dir.x*toCx+dir.z*toCz>0.15)
+          return 'Demasiado perto de '+st.name+' para disparar nessa direção.';
+        continue;
+      }
+      /* raio contra o cilindro da estrutura, tambem ao longe
+         (carabina nao atravessa casa a 200 m) */
       var ox=origin.x-st.x,oz=origin.z-st.z;
       var b=ox*dir.x+oz*dir.z;
       var c=ox*ox+oz*oz-st.r*st.r;
       var disc=b*b-c;
       if(disc<0)continue;
       var t=-b-Math.sqrt(disc);
-      if(t<2||t>150)continue;
+      if(t<2||t>320)continue;
       var y=origin.y+dir.y*t;
       var top=terrainHeight(st.x,st.z)+st.top;
       if(y<top)
@@ -16751,9 +17322,8 @@ window.HUNT_SENS=1;
   }
   function wetlandBlock(origin,dir,cart){
     if(cart.steel)return null;
-    var li=lakeInfo(player.x,player.z);
-    if(li&&li.q<1.45)
-      return 'Zona húmida: usa aço 4/5 (C para trocar).';
+    /* so a agua: estar na margem com chumbo nao bloqueia
+       tiro para terra; tiro que cai na agua pede aco */
     var imp=groundImpact(origin,dir,75);
     if(imp&&imp.water)
       return 'Tiro para a água: usa aço 4/5 (C para trocar).';
@@ -16781,10 +17351,13 @@ window.HUNT_SENS=1;
   var scopeCrossEl=document.getElementById('scopeCross');
   var aimHotState={hot:false,sp:null,dist:0,expDmg:0};
   var CART_OK={torcaz:['67','aco'],pato:['aco'],
-    tordo:['910'],coelho:['78','67'],raposa:['67','aco'],
+    tordo:['910'],coelho:['78'],raposa:['67','aco'],
     javali:[],veado:[],pisco:[]};
-  var RANGE_OK={torcaz:54,pato:56,tordo:42,coelho:44,
-    raposa:44};
+  /* falésias alinhadas com a queda real: pato ainda cai
+     bem a 54 m e some a 60; torcaz a 50-53; coelho com
+     7/8 ja so fere a 40 — vermelho ate 38, nao 44 */
+  var RANGE_OK={torcaz:53,pato:55,tordo:42,coelho:38,
+    raposa:36};
   function setAimHot(hot,sp,dist,expDmg){
     aimHotState={hot:!!hot,sp:sp||null,
       dist:dist||0,expDmg:expDmg||0};
@@ -16797,15 +17370,17 @@ window.HUNT_SENS=1;
     /* fresca a cada frame: a 40 ms a ave a cruzar já andou
        ~0,6 m e o vermelho prometia um tiro que já passou */
     aimHotNext=nowS+0.016;
-    if(!active()||player.fly||FP_API.aimK()<0.55||
-       FP_API.reloading()||ammo[cur]<=0){
+    if(!active()||paused||player.fly||FP_API.aimK()<0.55||
+       reloadingWeapon(cur)||ammo[cur]<=0||
+       nowS<cooldownUntil||nowS<switchUntil){
       if(aimHotState.hot)setAimHot(false);
       return;
     }
     var dir=aimBasis().clone();
     var origin=camera.position.clone();
-    if(safetyBlock(origin,dir)){setAimHot(false);return;}
-    var cart=CARTS[loadedCart];
+    if(safetyBlock(origin,dir)||protectedDuckAim(origin,dir)){
+      setAimHot(false);return;}
+    var cart=CARTS[loadedCarts[cur]];
     if(cur!==2&&wetlandBlock(origin,dir,cart)){
       setAimHot(false);return;
     }
@@ -16815,6 +17390,8 @@ window.HUNT_SENS=1;
       var t=targets[i],a=t.a,sp=t.sp;
       if(sp==='pisco')continue;
       if(t.kind==='ter'&&a.sex==='C')continue;
+      if(a.huntNoCredit)continue;
+      if(t.kind==='ter'&&a.sex==='F'&&motherWithCria(a))continue;
       if(sp==='pato'&&duckProtectedHunt(a)&&
          a.huntState!=='glide'&&a.huntState!=='down')continue;
       /* onde estará quando o tiro chegar: é aí que o centro
@@ -16833,10 +17410,25 @@ window.HUNT_SENS=1;
       if(cur===2){
         if(sp!=='javali'&&sp!=='veado'&&sp!=='raposa'&&
            sp!=='coelho')continue;
-        if(along>280)continue;
+        var maxR=(sp==='javali'||sp==='veado')?230:170;
+        if(along>maxR)continue;
+        /* vermelho so com zona vital provavel: pontinho
+           junto ao centro vital (a frente do centro do
+           corpo, na direcao da cabeca), nao em qualquer
+           parte do corpo. Simulacao: falso positivo
+           41-58% -> 0-1% a 40-180 m. */
+        var fwdX=Math.sin(a.heading),fwdZ=Math.cos(a.heading);
+        var bodyLen=SPECIES[sp].r*2.1*(a.scale||1);
+        var vx2=px+fwdX*bodyLen*0.16-origin.x;
+        var vy2=py+0.02-origin.y;
+        var vz2=pz+fwdZ*bodyLen*0.16-origin.z;
+        var vAlong=vx2*dir.x+vy2*dir.y+vz2*dir.z;
+        var vqx=vx2-dir.x*vAlong,vqy=vy2-dir.y*vAlong,
+            vqz=vz2-dir.z*vAlong;
         var drop=4.9*Math.pow(along/800,2);
-        var perpDrop=Math.sqrt(qx*qx+(qy+drop)*(qy+drop)+qz*qz);
-        good=perpDrop<t.r*0.72;
+        var perpVital=Math.sqrt(vqx*vqx+
+          (vqy+drop)*(vqy+drop)+vqz*vqz);
+        good=perpVital<t.r*0.38&&hpLeft<=78;
         expDmg=good?78:0;
       }else{
         var bigAim=sp==='pato'||sp==='torcaz';
@@ -16844,9 +17436,14 @@ window.HUNT_SENS=1;
            distância como o erro humano e o desconto, para
            acender de forma legível dentro do alcance novo
            (tordo com a tolerância de sempre) */
+        /* tolerancia maior: vermelho acende em ~75-82%
+           dos tiros bons a 32-50 m (era 53-62%), com
+           queda de quem disparou a vermelho >=98% nas
+           aves grandes e >=72% no tordo a 40 m */
         var perpMax=bigAim
-          ?Math.min(0.62,Math.max(0.45,along*0.013))
-          :Math.max(0.34,t.r*0.92);
+          ?Math.min(0.87,Math.max(0.63,along*0.0182))
+          :(sp==='tordo'?Math.max(0.48,t.r*1.29)
+            :Math.max(0.40,t.r*1.10));
         if(CART_OK[sp].indexOf(cart.id)<0){
           /* ave grande na mira com cartucho errado: branca,
              mas diz-se porquê, para não parecer avaria */
@@ -16872,11 +17469,15 @@ window.HUNT_SENS=1;
         if(SPECIES[sp].coreMul)
           expDmg*=1+(SPECIES[sp].coreMul-1)*0.4;
         if(bigAim)expDmg*=0.82;
+        expDmg*=cartFactor(sp,cart.id);
+        /* calibracao terrestre: a formula sobrestimava
+           coelho/raposa e o vermelho mentia por excesso */
+        if(sp==='coelho'||sp==='raposa')expDmg*=0.70;
         /* vermelho só com margem sobre o limiar que falta:
            tiro bom a sério, não raspão com sorte — mas com a
            ave na mira dentro do alcance acende (ver números
            junto a SPECIES) e a 60 m/alto continua branca */
-        good=expDmg>=hpLeft*(bigAim?1.35:1.15);
+        good=expDmg>=hpLeft*(bigAim?0.92:0.95);
       }
       if(!good)continue;
       if(terrainBlocks(origin,dir,along))continue;
@@ -16897,7 +17498,7 @@ window.HUNT_SENS=1;
     if(player.fly){hint('A voar não se caça — F para pousar.');
       return;}
     if(nowS<cooldownUntil||nowS<switchUntil)return;
-    if(FP_API.reloading())return;
+    if(reloadingWeapon(cur)||paused)return;
     if(FP_API.aimK()<0.55){
       hint('Aponta com o botão direito premido.');
       return;
@@ -16911,12 +17512,12 @@ window.HUNT_SENS=1;
     }
     var dir=aimBasis().clone();
     var origin=camera.position.clone();
-    var cart=CARTS[loadedCart];
+    var cart=CARTS[loadedCarts[cur]];
     var block=safetyBlock(origin,dir);
     if(!block&&protectedDuckAim(origin,dir))
       block='Patos só nas passagens — proibido junto ao lago';
     if(!block&&cur!==2)block=wetlandBlock(origin,dir,cart);
-    if(block){showMsg(block,3.4);cooldownUntil=nowS+0.4;return;}
+    if(block){showMsg(block,3.4,2);cooldownUntil=nowS+0.4;return;}
 
     ammo[cur]--;
     cooldownUntil=nowS+w.cooldown;
@@ -16933,8 +17534,13 @@ window.HUNT_SENS=1;
     if(cur===2){
       /* bala única com queda: ou acerta no sítio certo, ou não */
       var targets=collectTargets(origin,dir,420);
-      var best=null;
+      var best=null,protectedNear=false;
       targets.forEach(function(t){
+        /* pisco/cria nao sao escudo: a bala passa */
+        if(t.sp==='pisco'||(t.kind==='ter'&&t.a.sex==='C')){
+          if(raySphere(origin,dir,t)>=0)protectedNear=true;
+          return;
+        }
         if(terrainBlocks(origin,dir,t.dist))return;
         var hit=raySphere(origin,dir,t);
         if(hit<0){
@@ -16961,11 +17567,16 @@ window.HUNT_SENS=1;
         var dmg=zone==='head'?130:(zone==='vital'?78:30);
         if(t.sp==='raposa'||t.sp==='coelho')dmg=Math.max(dmg,42);
         if(t.kind==='bird')dmg=Math.max(dmg,42);
-        results.push(applyDamage(t,dmg,t.dist,{}));
+        /* energia cai com a distancia: javali a 350 m ja
+           nao morre de um tiro de corpo com sorte */
+        if(t.dist>150)dmg*=Math.exp(-(t.dist-150)/190);
+        var estragadoCar=t.kind==='bird'||t.sp==='coelho';
+        results.push(applyDamage(t,dmg,t.dist,
+          {estragado:estragadoCar}));
         if(zone!=='body'&&results[0]==='dead'&&
           (t.sp==='javali'||t.sp==='veado'))
           showMsg(SPECIES[t.sp].name+' caído — tiro na zona '+
-            (zone==='head'?'da cabeça':'vital')+'.',3.4);
+            (zone==='head'?'da cabeça':'vital')+'.',3.4,1);
       }else{
         var imp=groundImpact(origin,dir,320);
         if(imp)puff(imp.x,imp.y,imp.z,9,
@@ -17016,6 +17627,12 @@ window.HUNT_SENS=1;
           var tt=targets2[ti];
           var hit2=raySphere(origin,pd,
             {cx:tt.ax,cy:tt.ay,cz:tt.az,r:tt.r});
+          /* pisco/cria nao absorvem bagos nem servem de
+             escudo ao alvo atras; contam so para o aviso */
+          if(tt.sp==='pisco'||(tt.kind==='ter'&&tt.a.sex==='C')){
+            if(hit2>0)tt.protectedHits=(tt.protectedHits||0)+1;
+            continue;
+          }
           if(hit2>0&&hit2<bestHit){bestHit=hit2;bestT=tt;}
         }
         if(bestT&&bestHit<105&&
@@ -17051,15 +17668,21 @@ window.HUNT_SENS=1;
           imp2.water?[0xe4f4f2,0x9fd4e8]:[0xc9b083,0x9a7c58],
           0.85,0.65,3.0);
       }
+      var protectedWarn=null;
       targets2.forEach(function(t){
+        if((t.protectedHits||0)>2)protectedWarn=t;
         if(t.hits<=0)return;
         var estragado=(t.sp==='tordo'||t.sp==='coelho')&&
-          cart.e0>=2.6&&t.hitDist<17&&
-          t.dmg>SPECIES[t.sp].hp*3;
+          (cart.id==='67'||cart.id==='aco')&&t.hitDist<20&&
+          t.dmg*cartFactor(t.sp,cart.id)>SPECIES[t.sp].hp*2.2;
         results.push(applyDamage(t,t.dmg,t.hitDist,
           {shotgun:true,steel:cart.steel,cartId:cart.id,
            estragado:estragado}));
       });
+      if(protectedWarn&&!results.length)
+        hint(protectedWarn.sp==='pisco'
+          ?'Pisco não se caça — é vida no mato.'
+          :'Cria não se caça.',2);
       /* leitura do tiro: leque junto ao animal mais
          relevante, onde o centro passou em relação a ele;
          falhanço perto assusta-o e mostra o lado do erro */
@@ -17107,35 +17730,63 @@ window.HUNT_SENS=1;
     if(i===cur&&FP_API.isHunt())return;
     cur=i;switchUntil=nowS+0.42;
     FP_API.setWeapon(i);
+    /* visual de recarga da arma que entra, se estiver a meio */
+    if(reloadingWeapon(i))
+      FP_API.reloadVisual(1-(reloadUntil[i]-nowS)/RELOAD_DUR_H[i]);
+    else FP_API.reloadVisual(-1);
     if(window.__huntAudio)window.__huntAudio.dryClick();
     showMsg((i+1)+' · '+WEAPONS[i].name+
       (i===2?' — javali, raposa e veado':
-        ' — '+CARTS[cartIdx].name),2.2);
+        ' — '+CARTS[loadedCarts[i]].name+
+        (reloadingWeapon(i)?' · a recarregar…':'')),2.2,0);
     refreshHUD();
   }
   function cycleCart(){
     if(cur===2){
-      hint('A carabina leva bala — cartucho é nas espingardas.');
+      hint('A carabina leva bala — cartucho é nas espingardas.',1);
       return;
     }
-    cartIdx=(cartIdx+1)%CARTS.length;
-    showMsg('Cartucho: '+CARTS[cartIdx].name+' · '+
-      CARTS[cartIdx].sub,2.4);
-    if(ammo[cur]>0&&loadedCart!==cartIdx)startReload();
+    cartSel[cur]=(cartSel[cur]+1)%CARTS.length;
+    showMsg('Cartucho: '+CARTS[cartSel[cur]].name+' · '+
+      CARTS[cartSel[cur]].sub,2.4,0);
+    if(reloadingWeapon(cur)){
+      /* trocar a meio recomeca a recarga: sem atalhos */
+      reloadUntil[cur]=nowS+RELOAD_DUR_H[cur];
+      FP_API.reloadVisual(0);
+    }else if(ammo[cur]>0&&loadedCarts[cur]!==cartSel[cur])
+      startReload();
     refreshHUD();
   }
   function startReload(){
-    if(!active()||player.fly)return;
-    if(FP_API.reloading())return;
-    if(ammo[cur]>=WEAPONS[cur].cap&&loadedCart===cartIdx){
-      hint(WEAPONS[cur].name+' já está cheia.');
+    if(!active()||player.fly||paused)return;
+    if(reloadingWeapon(cur))return;
+    if(ammo[cur]>=WEAPONS[cur].cap&&
+       loadedCarts[cur]===cartSel[cur]){
+      hint(WEAPONS[cur].name+' já está cheia.',1);
       return;
     }
     aimHeld=false;touchAim=false;
     FP_API.setAim(false);
-    if(FP_API.startReload()&&window.__huntAudio)
+    reloadUntil[cur]=nowS+RELOAD_DUR_H[cur];
+    FP_API.reloadVisual(0);
+    if(window.__huntAudio)
       window.__huntAudio.mech(WEAPONS[cur].kind);
     refreshHUD();
+  }
+  function completeReloads(){
+    for(var i=0;i<3;i++){
+      if(reloadUntil[i]&&nowS>=reloadUntil[i]){
+        reloadUntil[i]=0;
+        ammo[i]=WEAPONS[i].cap;
+        loadedCarts[i]=cartSel[i];
+        if(i===cur){
+          FP_API.reloadVisual(-1);
+          showMsg(WEAPONS[i].name+' carregada — '+
+            ammo[i]+' tiros · reserva ∞.',2.4,0);
+        }
+        refreshHUD();
+      }
+    }
   }
 
   /* ---------- cobrar e repovoar ---------- */
@@ -17143,6 +17794,11 @@ window.HUNT_SENS=1;
     var best=null,bestD=1e9;
     carcasses.forEach(function(c){
       var d=Math.hypot(player.x-c.a.x,player.z-c.a.z);
+      /* altura conta: nao se cobra atraves de escarpa */
+      var gy=terrainHeight(c.a.x,c.a.z);
+      var li=lakeInfo(c.a.x,c.a.z);
+      if(li&&li.q<1.0)gy=Math.max(gy,li.lake.level);
+      if(Math.abs((player.y-1.7)-gy)>3.2)return;
       if(d<bestD){bestD=d;best=c;}
     });
     /* ferido caído vivo também se cobra de perto */
@@ -17154,7 +17810,11 @@ window.HUNT_SENS=1;
         bestD=d;
         best={a:a,kind:a.sp==='coelho'||a.sp==='javali'||
           a.sp==='veado'||a.sp==='raposa'?'ter':'bird',
-          sp:a.sp,alive:true};
+          sp:a.sp,alive:true,
+          noCredit:!!a.huntNoCredit||
+            (a.sex==='F'&&motherWithCria(a)),
+          reason:a.huntNoCreditReason||
+            (a.sex==='F'&&motherWithCria(a)?'fêmea com cria':'')};
       }
     });
     return best&&bestD<3.6?{c:best,d:bestD}:null;
@@ -17198,21 +17858,37 @@ window.HUNT_SENS=1;
     if(r.kind==='bird'&&window.HUNT_BIRD_API){
       var api=HUNT_BIRD_API;
       if(sp==='torcaz'&&a.group&&a.group.sites){
-        var site=null,bestD=-1;
-        a.group.sites.forEach(function(s){
-          var d=Math.hypot(s.x-player.x,s.z-player.z);
-          if(d>bestD){bestD=d;site=s;}
-        });
+        /* junto a partida: sitio atual/destino do grupo se
+           estiver longe do cacador; senao o sitio mais longe */
+        var curSite=a.group.sites[a.group.idx];
+        var site=curSite,bestD=Math.hypot(curSite.x-player.x,
+          curSite.z-player.z);
+        if(bestD<240){
+          a.group.sites.forEach(function(s){
+            var d=Math.hypot(s.x-player.x,s.z-player.z);
+            if(d>bestD){bestD=d;site=s;}
+          });
+        }
         if(!site||(bestD<240&&!force))return false;
         a.x=site.x+rr(-9,9);a.z=site.z+rr(-9,9);
         a.y=terrainHeight(a.x,a.z);a.gy=a.y;
         a.homeX=a.x;a.homeZ=a.z;a.state='ground';
       }else if(sp==='pato'){
+        /* junto ao casal: lago do par se estiver longe;
+           senao lago longe e o par muda-se com ele (longe
+           do cacador), sem partir casais */
         var lake=null,bestD2=-1;
-        LAKES.forEach(function(L){
-          var d=Math.hypot(L.x-player.x,L.z-player.z);
-          if(d>bestD2){bestD2=d;lake=L;}
-        });
+        if(a.pair&&!a.pair.huntState&&a.pair.lake){
+          var pdPair=Math.hypot(a.pair.lake.x-player.x,
+            a.pair.lake.z-player.z);
+          if(pdPair>=300){lake=a.pair.lake;bestD2=pdPair;}
+        }
+        if(!lake){
+          LAKES.forEach(function(L){
+            var d=Math.hypot(L.x-player.x,L.z-player.z);
+            if(d>bestD2){bestD2=d;lake=L;}
+          });
+        }
         if(!lake||(bestD2<300&&!force))return false;
         var grp=null;
         api.duckGroups.forEach(function(g){
@@ -17223,6 +17899,23 @@ window.HUNT_SENS=1;
           if(grp)grp.birds.push(a);
         }
         a.group=grp;a.lake=lake;
+        if(a.pair&&!a.pair.huntState&&a.pair.lake!==lake&&
+           Math.hypot(a.pair.x-player.x,a.pair.z-player.z)>240){
+          var oldGrp=a.pair.group;
+          if(oldGrp&&oldGrp!==grp){
+            var pgi=oldGrp.birds.indexOf(a.pair);
+            if(pgi>=0)oldGrp.birds.splice(pgi,1);
+            if(grp)grp.birds.push(a.pair);
+          }
+          a.pair.group=grp;a.pair.lake=lake;
+          var pang=rand()*Math.PI*2;
+          var ppt=api.lakePoint(lake,rr(0.45,0.70),pang);
+          a.pair.x=ppt.x;a.pair.z=ppt.z;
+          a.pair.y=lake.level-0.12*a.pair.scale;
+          a.pair.gy=lake.level;a.pair.state='swim';
+          var ptp=api.duckSwimTarget(a.pair);
+          a.pair.tx=ptp.x;a.pair.tz=ptp.z;
+        }
         var ang=rand()*Math.PI*2;
         var pt=api.lakePoint(lake,rr(0.45,0.75),ang);
         a.x=pt.x;a.z=pt.z;a.y=lake.level-0.12*a.scale;
@@ -17261,7 +17954,9 @@ window.HUNT_SENS=1;
           if(Math.abs(mx)>HALF-90||Math.abs(mz)>HALF-90)
             continue;
           if(!window.HUNT_TER_API.dryPoint(mx,mz))continue;
-          g.hx=mx;g.hz=mz;g.cx=mx;g.cz=mz;g.tx=mx;g.tz=mz;
+          if(window.HUNT_TER_API.moveGroup)
+            window.HUNT_TER_API.moveGroup(g,mx,mz);
+          else{g.hx=mx;g.hz=mz;g.cx=mx;g.cz=mz;g.tx=mx;g.tz=mz;}
           moved=true;
         }
         if(!moved)return false;
@@ -17273,6 +17968,7 @@ window.HUNT_SENS=1;
       a.pitch=0;a.bank=0;
     }else return false;
     a.huntState=null;a.huntHp=SPECIES[sp].hp;
+    a.huntNoCredit=false;a.huntNoCreditReason='';
     a.huntFrac=undefined;a.huntVelX=0;a.huntVelY=0;a.huntVelZ=0;
     a.huntScaleMul=1;a.huntStay=false;a.huntSpeedMul=1;
     a.huntWoundT=0;a.cool=0;a.hideK=1;a.huntFallK=0;
@@ -17297,14 +17993,31 @@ window.HUNT_SENS=1;
         if(a.huntHp<S.hp*0.45&&downFor>4){
           a.huntState='dead';a.huntDownSince=0;
           a.huntBank=(rand()<0.5?-1:1)*rr(0.85,1.25);
-          addCarcass(a,'bird',sp,false,'');
+          addCarcass(a,'bird',sp,!!a.huntNoCredit,
+            a.huntNoCreditReason||'');
           if(Math.hypot(player.x-a.x,player.z-a.z)<150)
             showMsg(S.name+' ferido acabou por cair.',3.4);
           wounded.splice(i,1);
           continue;
         }
-        /* caída viva fica caída e cobrável com E, com feixe:
-           nunca levanta e desaparece sem dar para apanhar */
+        /* caida viva resolve-se: muito ferida morre, pouco
+           ferida recupera e levanta ao fim de ~45 s longe
+           de cobranca — nunca fica caida para sempre nem
+           bloqueia o repovoamento */
+        if(downFor>38&&a.huntHp<S.hp*0.70){
+          a.huntState='dead';a.huntDownSince=0;
+          a.huntBank=(rand()<0.5?-1:1)*rr(0.85,1.25);
+          addCarcass(a,'bird',sp,!!a.huntNoCredit,
+            a.huntNoCreditReason||'');
+          wounded.splice(i,1);continue;
+        }
+        if(downFor>48){
+          a.huntState=null;a.huntDownSince=0;
+          if(a.huntBeam){a.huntBeam.visible=false;a.huntBeam=null;}
+          if(window.HUNT_BIRD_API)
+            window.HUNT_BIRD_API.flushOne(a,player.x,player.z);
+          continue;
+        }
         continue;
       }
       /* terrestre muito ferido corre e cai depois, vivo */
@@ -17322,7 +18035,8 @@ window.HUNT_SENS=1;
         if(nowS>(a.huntDieAt||nowS+26)){
           a.huntState='dead';a.huntFallK=0.4;
           a.huntBank=(rand()<0.5?-1:1)*rr(1.0,1.25);
-          addCarcass(a,'ter',sp,false,'');
+          addCarcass(a,'ter',sp,!!a.huntNoCredit,
+            a.huntNoCreditReason||'');
           wounded.splice(i,1);
           continue;
         }
@@ -17356,7 +18070,8 @@ window.HUNT_SENS=1;
 
   /* ---------- entrada do jogador ---------- */
   window.addEventListener('keydown',function(e){
-    if(!started||testOpen||e.repeat)return;
+    if(!started||testOpen||paused||e.repeat||
+       e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.code==='Digit1')setWeapon(0);
     else if(e.code==='Digit2')setWeapon(1);
     else if(e.code==='Digit3')setWeapon(2);
@@ -17379,9 +18094,12 @@ window.HUNT_SENS=1;
   canvas.addEventListener('contextmenu',function(e){
     if(started&&!testOpen)e.preventDefault();
   });
+  var lastWheelAt=0;
   canvas.addEventListener('wheel',function(e){
-    if(!active())return;
+    if(!active()||paused)return;
     e.preventDefault();
+    if(nowS-lastWheelAt<0.22)return; /* um entalhe, uma arma */
+    lastWheelAt=nowS;
     setWeapon(cur+(e.deltaY>0?1:-1));
   },{passive:false});
   slotEls.forEach(function(el,i){
@@ -17403,8 +18121,19 @@ window.HUNT_SENS=1;
   bindTouch('touchReloadBtn',function(){startReload();});
   bindTouch('touchCollectBtn',function(){collect();});
   bindTouch('touchCartBtn',function(){cycleCart();});
+  bindTouch('touchCrouchBtn',function(el){
+    player.crouchTouch=!player.crouchTouch;
+    el.classList.toggle('on',player.crouchTouch);
+  });
+  var tp=document.getElementById('touchPauseBtn');
+  if(tp)tp.addEventListener('click',function(){pauseGame(true);});
 
   window.HUNT_API={
+    pauseAim:function(){
+      aimHeld=false;touchAim=false;
+      if(FP_API)FP_API.setAim(false);
+      setAimHot(false);
+    },
     suspend:function(){
       aimHeld=false;touchAim=false;
       if(FP_API)FP_API.huntExit();
@@ -17416,8 +18145,12 @@ window.HUNT_SENS=1;
   /* ganchos de teste adversarial (consola/probe) */
   window.HUNT_DEBUG={
     state:function(){
-      return {weapon:cur,ammo:ammo.slice(),cart:CARTS[cartIdx].id,
-        loaded:CARTS[loadedCart].id,bag:Object.assign({},bag),
+      return {weapon:cur,ammo:ammo.slice(),
+        cart:CARTS[cartSel[cur]].id,
+        loaded:CARTS[loadedCarts[cur]].id,
+        cartSel:cartSel.slice(),loadedCarts:loadedCarts.slice(),
+        reloadUntil:reloadUntil.slice(),now:nowS,paused:paused,
+        bag:Object.assign({},bag),
         bagTotal:bagTotal,noCredit:noCreditCount,
         carcasses:carcasses.length,wounded:wounded.length,
         respawns:respawns.length,aimK:FP_API?FP_API.aimK():0};
@@ -17425,8 +18158,8 @@ window.HUNT_SENS=1;
     setWeapon:setWeapon,cycleCart:cycleCart,
     setCart:function(id){
       for(var i=0;i<CARTS.length;i++)
-        if(CARTS[i].id===id){cartIdx=i;loadedCart=i;}
-      refreshHUD();return CARTS[cartIdx].id;},
+        if(CARTS[i].id===id){cartSel[cur]=i;loadedCarts[cur]=i;}
+      refreshHUD();return CARTS[cartSel[cur]].id;},
     shotModel:function(){
       var sp={};Object.keys(SPECIES).forEach(function(k){
         sp[k]={hp:SPECIES[k].hp,r:SPECIES[k].r,
@@ -17530,25 +18263,17 @@ window.HUNT_SENS=1;
       refreshHUD();
       showMsg('Caçada nas passagens: 1/2/3 armas · direito '+
         'aponta · esquerdo dispara · C cartucho · R recarrega '+
-        '· E cobra · Ctrl abaixa · patos só nas passagens',
+        '· E cobra · Z abaixa · Esc pausa · patos só nas passagens',
         5.0);
     }
-    var wantAim=(aimHeld||touchAim)&&!player.fly&&
-      !FP_API.reloading();
+    completeReloads();
+    var wantAim=(aimHeld||touchAim)&&!player.fly&&!paused&&
+      !reloadingWeapon(cur);
     FP_API.setAim(wantAim);
     if(WEAPON_UPDATE)WEAPON_UPDATE(dt,t);
     var aimK=FP_API.aimK();
     window.HUNT_AIM_FACTOR=aimK>0.5?0.38:1;
     window.HUNT_SENS=aimK>0.5?(cur===2?0.16:0.50):1;
-    var reloading=FP_API.reloading();
-    if(wasReloading&&!reloading){
-      ammo[cur]=WEAPONS[cur].cap;
-      loadedCart=cartIdx;
-      showMsg(WEAPONS[cur].name+' carregada — '+
-        ammo[cur]+' tiros · reserva ∞.',2.4);
-      refreshHUD();
-    }
-    wasReloading=reloading;
     updatePatterns();
     updateAimHot();
     /* estremecimento do acerto, por cima do voo normal */
@@ -17583,8 +18308,23 @@ window.HUNT_SENS=1;
        por cobrar há muito tempo somem e repovoam */
     for(var ci=carcasses.length-1;ci>=0;ci--){
       var c=carcasses[ci];
-      /* caído fica até cobrar: semicírculo+feixe sempre,
-         nunca desaparece nem recicla antes do E */
+      /* caido nao cobrado expira devagar e repovoa: matar
+         sem cobrar ja nao esvazia o mapa para sempre.
+         Perto do cacador, o prazo estende-se. */
+      if(nowS>c.expiresAt){
+        var pdC=Math.hypot(player.x-c.a.x,player.z-c.a.z);
+        if(pdC<70){c.expiresAt=nowS+75;}
+        else{
+          if(c.marker){c.marker.visible=false;c.marker=null;}
+          if(c.beam){c.beam.visible=false;c.beam=null;}
+          carcasses.splice(ci,1);
+          c.a.huntState='gone';c.a.state='hunt';
+          c.a.huntScaleMul=0;c.a.y=-60;c.a.gy=-60;
+          c.a.huntStay=false;
+          scheduleRespawn(c.a,c.kind,c.sp);
+          continue;
+        }
+      }
       if(c.marker){
         var li=lakeInfo(c.a.x,c.a.z);
         var my=(li&&li.q<1.0?li.lake.level:
@@ -17626,7 +18366,11 @@ window.HUNT_SENS=1;
         collectPrompt.style.display='block';
       }else collectPrompt.style.display='none';
     }
-    if(huntMsg&&nowS>msgUntil)huntMsg.style.display='none';
+    if(huntMsg&&nowS>msgUntil){
+      if(msgQueue){var q=msgQueue;msgQueue=null;msgPrio=0;
+        showMsg(q.text,q.dur,q.prio);}
+      else{huntMsg.style.display='none';msgPrio=0;}
+    }
     hudT+=dt;
     if(hudT>0.25){hudT=0;refreshHUD();}
   };
@@ -17638,17 +18382,32 @@ window.HUNT_SENS=1;
    o refinamento para detalhe fino corre nos frames seguintes */
 await yieldFrame('primeira vista');
 updateLOD(-400,300,true);
-LOD_CAP=48;
+LOD_CAP=SOFT_GL?16:(IS_TOUCH?40:48);
+var lastFps=0;
 var lastT=performance.now(),fpsAcc=0,fpsN=0,fpsT=0,previewT=0,previewDone=false;
 function step(now){
   requestAnimationFrame(step);
   if(!started&&previewDone)return; /* um frame atrás do cartão, chega */
-  var rawDt=(now-lastT)/1000;
-  var dt=Math.min(rawDt,0.05);lastT=now;
-  updateWorldAnimals(dt,now/1000);
-  updateTerrestres(dt,now/1000);
+  /* em pausa desenha-se um frame e para-se: renderizar a
+     floresta inteira a 60 fps atras do cartao de pausa era
+     custo puro — e em GL fraco bloqueava o Esc/retoma */
+  if(paused&&pauseRendered){lastT=now;return;}
+  var rawDt=(now-lastT)/1000;lastT=now;
+  /* pausa / separador escondido: relogio do jogo parado.
+     rawDt grande ao voltar nao entra em lado nenhum —
+     nem resolucao adaptativa, nem feridos, nem respawns. */
+  var frozen=paused||document.hidden;
+  var dt=frozen?0:Math.min(rawDt,0.05);
+  if(!frozen)gameNow+=dt;
+  var nowS=gameNow;
+  /* detalhe fino do terreno (64) so com folga provada de FPS:
+     subir por relogio, sem olhar ao frame, foi parte do bloqueio */
+  if(started&&!IS_TOUCH&&!SOFT_GL&&LOD_CAP<64&&gameNow>12&&lastFps>=45)
+    LOD_CAP=64;
+  updateWorldAnimals(dt,nowS);
+  updateTerrestres(dt,nowS);
   if(campFlame&&campFireLight){
-    var cft=now/1000,cbs=campFlame.userData.baseScale;
+    var cft=nowS,cbs=campFlame.userData.baseScale;
     campFlame.scale.set(cbs[0]*(1+Math.sin(cft*11+2)*0.06),
       cbs[1]*(1+Math.sin(cft*13.7+1)*0.13),
       cbs[2]*(1+Math.cos(cft*9.3)*0.06));
@@ -17662,7 +18421,7 @@ function step(now){
     var px=-360+Math.sin(previewT*0.025)*90,pz=260+Math.cos(previewT*0.018)*45;
     camera.position.set(px,terrainHeight(px,pz)+38,pz);
     camera.lookAt(-620,35,40);
-    lodTimer+=rawDt;
+    lodTimer+=dt;
     if(lodTimer>0.30){lodTimer=0;updateLOD(px,pz,false,1);}
   }else if(testOpen){
     /* animais rigados: ciclo de clips com crossfade */
@@ -17681,11 +18440,11 @@ function step(now){
         aa.idx=nextIdx;
       }
     }
-    if(FROG_UPDATE)FROG_UPDATE(dt,now/1000);
-    if(WEAPON_UPDATE)WEAPON_UPDATE(dt,now/1000);
+    if(FROG_UPDATE)FROG_UPDATE(dt,nowS);
+    if(WEAPON_UPDATE)WEAPON_UPDATE(dt,nowS);
     NPC_UPDATE(dt);
     if(testFlame&&testFireLight){
-      var ft=now/1000,bs=testFlame.userData.baseScale;
+      var ft=nowS,bs=testFlame.userData.baseScale;
       testFlame.scale.set(bs[0]*(1+Math.sin(ft*11)*0.06),
         bs[1]*(1+Math.sin(ft*13.7)*0.13),
         bs[2]*(1+Math.cos(ft*9.3)*0.06));
@@ -17726,9 +18485,10 @@ function step(now){
       if(joy.active&&joyMag>0.93&&!player.fly)speed=12.6;
       /* a apontar anda-se devagar e nao se corre */
       if(window.HUNT_AIM_FACTOR)speed*=window.HUNT_AIM_FACTOR;
-      /* abaixado (Ctrl): passo curto e silhueta baixa —
-         os animais deixam aproximar mais */
-      if(!player.fly&&(keys.ControlLeft||keys.ControlRight))
+      /* abaixado (Z): passo curto e silhueta baixa —
+         os animais deixam aproximar mais. Ctrl saiu:
+         Ctrl+W fechava o separador no Chrome. */
+      if(!player.fly&&isCrouching())
         speed*=0.42;
       fwd/=Math.max(m,1);str/=Math.max(m,1);
     }
@@ -17774,7 +18534,7 @@ function step(now){
     }else{
       /* olho com mola suave + balanço de passo proporcional à
          velocidade: os degraus do planalto não sacodem a câmara */
-      var crouchWant=(keys.ControlLeft||keys.ControlRight)?1:0;
+      var crouchWant=isCrouching()?1:0;
       player.crouchK+=(crouchWant-player.crouchK)*
         Math.min(1,dt*7);
       var targetY=eyeHeight()-player.crouchK*0.55;
@@ -17801,39 +18561,73 @@ function step(now){
     camera.position.set(player.x,player.y+bobY,player.z);
     camera.rotation.order='YXZ';
     camera.rotation.set(player.pitch,player.yaw,player.roll);
-    if(HUNT_UPDATE)HUNT_UPDATE(dt,now/1000);
-    lodTimer+=rawDt;
-    if(lodTimer>0.18){lodTimer=0;updateLOD(player.x,player.z,false,3);}
+    if(HUNT_UPDATE)HUNT_UPDATE(dt,nowS);
+    lodTimer+=dt;
+    if(lodTimer>0.18){lodTimer=0;updateLOD(player.x,player.z,false,gameNow<4?1:2);}
     updateUnderLOD(player.x,player.z);
     updateTreeLOD(player.x,player.z);
+    updateRockLOD(player.x,player.z);
     updateHUD(dt);
   }
 
-  waterUniforms.value=now/1000;
-  GRASS_TIME.value=now/1000;
+  waterUniforms.value=nowS;
+  GRASS_TIME.value=nowS;
   sky.position.copy(camera.position);
+  var _rt0=performance.now();
   renderer.render(scene,camera);
+  window.__MB_PERF.frameMs=Math.round(performance.now()-_rt0);
+  window.__MB_PERF.calls=renderer.info.render.calls;
+  window.__MB_PERF.tris=renderer.info.render.triangles;
   if(!started)previewDone=true;
+  if(paused)pauseRendered=true;
 
-  fpsAcc+=rawDt;fpsN++;fpsT+=rawDt;
-  if(fpsT>0.8&&started){
+  if(!frozen){fpsAcc+=rawDt;fpsN++;fpsT+=rawDt;}
+  if(fpsT>0.8&&started&&!frozen){
     var fps=Math.round(fpsN/Math.max(fpsAcc,0.001));
+    lastFps=fps;window.__MB_PERF.fps=fps;
     /* resolução adaptativa: a floresta fechada mantém-se fluida
        em aparelhos fracos, sem perder nitidez onde há folga */
-    if(fps<28&&PIXEL_RATIO>0.6){
-      PIXEL_RATIO=Math.max(0.6,
-        PIXEL_RATIO-(fps<18?0.28:0.14));
+    var _prFloor=SOFT_GL?0.35:0.5;
+    if(fps<28&&PIXEL_RATIO>_prFloor){
+      PIXEL_RATIO=Math.max(_prFloor,
+        PIXEL_RATIO-(fps<12?0.40:(fps<18?0.28:0.14)));
       renderer.setPixelRatio(PIXEL_RATIO);
       renderer.setSize(window.innerWidth,window.innerHeight);
-    }else if(fps>58&&PIXEL_RATIO<PIXEL_CAP){
+    }else if(fps>55&&PIXEL_RATIO<PIXEL_CAP){
       PIXEL_RATIO=Math.min(PIXEL_CAP,PIXEL_RATIO+0.09);
       renderer.setPixelRatio(PIXEL_RATIO);
       renderer.setSize(window.innerWidth,window.innerHeight);
     }
-    perfEl.textContent=fps+' fps · '+Math.round(renderer.info.render.triangles/1000)+'k triângulos · '+UNDER_COUNT+' arbustos/sub-bosque · '+GRASS_COUNT+' erva · '+FLOWER_COUNT+' flores · '+ROCK_COUNT+' pedras · '+ROCHEDO_SITES.length+' rochedos · '+(WORLD_ANIMAL_COUNT+TERRESTRE_COUNT+INSECT_COUNT)+' animais · '+TREE_COUNT+' árvores ('+AVENUE_COUNT+' nas aleias)';
+    perfEl.textContent=fps+' fps · '+renderer.info.render.calls+' draw calls · '+Math.round(renderer.info.render.triangles/1000)+'k triângulos · '+UNDER_COUNT+' arbustos/sub-bosque · '+GRASS_COUNT+' erva · '+FLOWER_COUNT+' flores · '+ROCK_COUNT+' pedras · '+ROCHEDO_SITES.length+' rochedos · '+(WORLD_ANIMAL_COUNT+TERRESTRE_COUNT+INSECT_COUNT)+' animais · '+TREE_COUNT+' árvores ('+AVENUE_COUNT+' nas aleias)';
     fpsAcc=0;fpsN=0;fpsT=0;
   }
 }
+/* pre-aquecimento antes de ativar os botoes: compilar shaders e
+   subir buffers a partir do ponto de partida, para o clique em
+   ENTRAR nao pagar a compilacao toda de uma vez (era ai que a
+   thread principal ficava bloqueada). Com teto de tempo. */
+try{
+  camera.position.set(player.x,player.y,player.z);
+  camera.rotation.order='YXZ';
+  camera.rotation.set(player.pitch,player.yaw,0);
+  updateLOD(player.x,player.z,false,6);
+  updateUnderLOD(player.x,player.z,true);
+  updateTreeLOD(player.x,player.z,true);
+  updateRockLOD(player.x,player.z,true);
+  if(renderer.compileAsync){
+    await Promise.race([renderer.compileAsync(scene,camera),
+      new Promise(function(r){setTimeout(r,SOFT_GL?9000:5000);})]);
+  }
+}catch(e){}
+var BUILD_MS=Math.round(performance.now()-BUILD_T0);
+window.__MB_PERF.buildMs=BUILD_MS;
+var _bi=document.getElementById('buildInfo');
+if(_bi)_bi.textContent='Terreno construído em '+
+  (BUILD_MS/1000).toFixed(1).replace('.',',')+' s · '+
+  TREE_COUNT.toLocaleString('pt-PT')+' árvores · '+
+  (WORLD_ANIMAL_COUNT+TERRESTRE_COUNT+INSECT_COUNT)+' animais'+
+  (SOFT_GL?' · gráfico por software: modo leve ligado'
+    :(IS_TOUCH?' · modo leve de telemóvel':''));
 enterBtnEl.disabled=false;
 enterBtnEl.textContent='ENTRAR NO TERRENO';
 enterTestBtnEl.disabled=false;
