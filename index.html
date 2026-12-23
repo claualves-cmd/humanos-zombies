@@ -34,7 +34,8 @@
     right:max(12px,env(safe-area-inset-right,0px));display:none;gap:7px;flex-wrap:wrap;
     justify-content:flex-end;max-width:46vw}
   body.started #topBtns{display:flex}
-  .btn{pointer-events:auto;background:#0a2e1f;border:1px solid rgba(216,178,90,.6);
+  #moreBtn{display:none;min-width:44px}
+  .btn{pointer-events:auto;background:rgba(8,42,27,.82);border:1px solid rgba(216,178,90,.6);
     border-radius:10px;color:#f3e9cf;font-size:11.5px;font-weight:800;letter-spacing:.03em;
     padding:9px 13px;min-height:38px}
   .btn:active,.btn.on{background:#b97f24;border-color:#ffe9a8;color:#fff}
@@ -255,17 +256,35 @@
     font-size:13px;padding:10px 12px;border-radius:10px;line-height:1.45}
   #err button{font:inherit;font-weight:800;padding:5px 13px;border-radius:999px;
     border:0;cursor:pointer;margin-left:8px;background:#fff;color:#6d1408}
+  @media (max-width:760px){
+    /* telemóvel: HUD compacto e translúcido, sem tapar o mundo;
+       info técnica escondida, controlos secundários atrás do ··· */
+    #perf{display:none}
+    body.touch #moreBtn{display:block}
+    body.touch #topBtns:not(.open) .secondary{display:none}
+    #topBtns{max-width:52vw;gap:5px}
+    #infoBox{max-width:54vw;background:rgba(6,32,21,.55)}
+    #huntTouch{right:max(8px,env(safe-area-inset-right,0px));top:27%;gap:6px}
+    #huntTouch .btn{min-width:82px;min-height:40px;font-size:11px;
+      padding:7px 8px;background:rgba(8,42,27,.72)}
+    #huntTouch .btn.fire{min-height:52px;background:rgba(140,58,28,.85)}
+    #joyBase{width:96px;height:96px;left:14px}
+    #joyKnob{width:44px;height:44px}
+    body.touch #huntBar{bottom:calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.touch #huntMsg{bottom:calc(252px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #mapWrap .mapLegend{display:none}
+  }
   @media (max-width:640px){
-    #mapWrap{width:124px}
-    #minimap{width:124px;height:124px}
-    #mapCoords{font-size:11.5px}
-    #infoBox{min-width:0;padding:7px 10px 8px}
-    #coords{font-size:11px}
-    #perf{font-size:9px;line-height:1.35}
-    #compassWrap{width:46vw;top:calc(96px + env(safe-area-inset-top,0px))}
+    #mapWrap{width:96px}
+    #minimap{width:96px;height:96px}
+    #mapCoords{font-size:10.5px}
+    #infoBox{min-width:0;padding:6px 9px 7px}
+    #infoBox .brand{font-size:10px}
+    #coords{font-size:10.5px;line-height:1.35}
+    #coords small{font-size:9.5px}
+    #compassWrap{width:40vw;height:28px;top:calc(88px + env(safe-area-inset-top,0px))}
     #mapWrap div{font-size:9.5px;line-height:1.3}
-    #topBtns{max-width:44vw}
-    .btn{padding:8px 10px;font-size:10.5px;min-height:34px}
+    .btn{padding:7px 9px;font-size:10.5px;min-height:34px}
     #startCard{padding:10px 14px 12px}
     #startCard .clube{font-size:9px;margin-bottom:1px}
     #startCard h1{font-size:28px}
@@ -292,17 +311,18 @@
 <div class="hud" id="compassWrap" aria-hidden="true"><div id="compassStrip"></div></div>
 <div class="hud" id="topBtns">
   <button class="btn" id="vistaBtn" type="button">VISTA: PLANÍCIE ▸</button>
-  <button class="btn" id="gridBtn" type="button">GRELHA 250 m</button>
-  <button class="btn" id="flyBtn" type="button">VOAR (F)</button>
-  <button class="btn" id="shotBtn" type="button">FOTOGRAFAR</button>
-  <button class="btn on" id="soundBtn" type="button">SOM ♪</button>
-  <button class="btn" id="pauseBtn" type="button">PAUSA (Esc)</button>
-  <button class="btn" id="testBtn" type="button">CAMPO DE TESTES</button>
+  <button class="btn secondary" id="gridBtn" type="button">GRELHA 250 m</button>
+  <button class="btn secondary" id="flyBtn" type="button">VOAR (F)</button>
+  <button class="btn secondary" id="shotBtn" type="button">FOTOGRAFAR</button>
+  <button class="btn on secondary" id="soundBtn" type="button">SOM ♪</button>
+  <button class="btn secondary" id="pauseBtn" type="button">PAUSA (Esc)</button>
+  <button class="btn secondary" id="testBtn" type="button">CAMPO DE TESTES</button>
+  <button class="btn" id="moreBtn" type="button" aria-label="Mais controlos">···</button>
 </div>
 <div class="hud" id="mapWrap">
   <canvas id="minimap" width="296" height="296"></canvas>
   <div id="mapCoords">—</div>
-  <div>quadrícula = 250 m · lagos a azul · ▲ acampamento · casas a branco/castanho · palanques a verde · rochedos a cinzento</div>
+  <div class="mapLegend">quadrícula = 250 m · lagos a azul · ▲ acampamento · casas a branco/castanho · palanques a verde · rochedos a cinzento</div>
 </div>
 <div class="hud" id="statusLine">1/2/3 armas · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra · WASD anda · Shift corre · Z abaixa · V vista · F voa · Esc pausa</div>
 
@@ -370,7 +390,7 @@
 <div id="pauseOverlay" role="dialog" aria-label="Pausa">
   <div id="pauseCard">
     <h2>PAUSA</h2>
-    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também.</p>
+    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · árvores de todas as cores v97</p>
     <div class="pauseBtns">
       <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
       <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
@@ -713,9 +733,9 @@
   </div>
 </div>
 
-<script src="assets/three.js"></script>
+<script src="assets/three.min.js"></script>
 <script src="assets/GLTFLoader.js"></script>
-<script src="assets/coelho-psx-data.js"></script>
+<script src="assets/psx-coelho-mapa.js"></script>
 <script>
 /* Modelos de sub-bosque CC0 1.0 (Dense Temperate Forest Flora, 3dassets.dev),
    convertidos e simplificados para o jogo: posicoes quantizadas + cores
@@ -1462,6 +1482,10 @@ try{
   if(_ext)GL_NAME=String(_tg.getParameter(_ext.UNMASKED_RENDERER_WEBGL)||'');
   SOFT_GL=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GL_NAME);
 }catch(e){}
+/* ?mbdetail=1: prova de paleta no caminho gráfico do telemóvel
+   (shader de detalhe, DoubleSide, raios de LOD de toque) mesmo
+   em GL por software — sem isto o verificador mede outro jogo */
+var MB_DETAIL=/mbdetail/.test(location.search);
 window.__MB_PERF.gl=GL_NAME;window.__MB_PERF.softGL=SOFT_GL;
 window.__MB_PERF.touch=IS_TOUCH;
 var renderer=new THREE.WebGLRenderer({canvas:canvas,
@@ -1497,11 +1521,15 @@ canvas.addEventListener('webglcontextrestored',function(){
   location.reload();
 });
 if('outputColorSpace' in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.17;
+/* cor-viva-v96: Neutral preserva os verdes sem o banho laranja
+   do ACES; calor só no sol lateral e junto ao horizonte */
+renderer.toneMapping=(THREE.NeutralToneMapping!==undefined
+  ?THREE.NeutralToneMapping:THREE.ACESFilmicToneMapping);
+renderer.toneMappingExposure=1.12;
 
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xe6b894,SOFT_GL?520:780,SOFT_GL?3000:4300);
+scene.fog=new THREE.Fog(0xc4d4dc,(SOFT_GL&&!MB_DETAIL)?620:920,
+  (SOFT_GL&&!MB_DETAIL)?3200:4700);
 var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,9000); /* far curto cortava o ceu e as serras */
 
 var sunDir=new THREE.Vector3(-0.80,0.33,0.24).normalize(); /* sol baixo a poente */
@@ -1521,18 +1549,18 @@ var sky=new THREE.Mesh(
       'void main(){',
       ' vec3 dir=normalize(vDir);',
       ' float h=clamp(dir.y,-0.08,1.0);',
-      ' vec3 zen=vec3(0.10,0.24,0.52);',
-      ' vec3 mid=vec3(0.42,0.44,0.68);',
-      ' vec3 rose=vec3(0.96,0.52,0.40);',
-      ' vec3 hor=vec3(1.08,0.70,0.40);',
-      ' vec3 col=mix(hor,rose,smoothstep(0.0,0.10,h));',
-      ' col=mix(col,mid,smoothstep(0.07,0.34,h));',
-      ' col=mix(col,zen,smoothstep(0.30,0.78,h));',
+      ' vec3 zen=vec3(0.12,0.33,0.68);',
+      ' vec3 mid=vec3(0.36,0.55,0.80);',
+      ' vec3 rose=vec3(0.94,0.63,0.49);',
+      ' vec3 hor=vec3(1.02,0.73,0.46);',
+      ' vec3 col=mix(hor,rose,smoothstep(0.0,0.045,h));',
+      ' col=mix(col,mid,smoothstep(0.035,0.20,h));',
+      ' col=mix(col,zen,smoothstep(0.17,0.60,h));',
       ' float s=max(dot(dir,sunDir),0.0);',
       ' float az=max(dot(normalize(vec3(dir.x,0.0,dir.z)),',
       '              normalize(vec3(sunDir.x,0.0,sunDir.z))),0.0);',
-      ' col+=vec3(1.0,0.55,0.22)*pow(az,3.0)*exp(-h*7.0)*0.55;',
-      ' col+=vec3(1.0,0.62,0.28)*pow(s,6.0)*0.34;',
+      ' col+=vec3(1.0,0.58,0.26)*pow(az,3.0)*exp(-h*11.0)*0.38;',
+      ' col+=vec3(1.0,0.64,0.32)*pow(s,6.0)*0.22;',
       ' col+=vec3(1.0,0.72,0.38)*pow(s,60.0)*0.85;',
       ' col+=vec3(1.05,0.80,0.48)*pow(s,700.0)*2.6;',
       ' vec2 cuv=dir.xz/(abs(dir.y)+0.22);',
@@ -1540,23 +1568,23 @@ var sky=new THREE.Mesh(
       ' float band=smoothstep(0.03,0.16,h)*(1.0-smoothstep(0.34,0.62,h));',
       ' float cloud=smoothstep(0.52,0.82,cl)*band;',
       ' float cloudShade=smoothstep(0.35,0.95,noise(cuv*2.2+vec2(7.0,2.0)));',
-      ' vec3 cloudCol=mix(vec3(0.40,0.34,0.50),vec3(1.06,0.64,0.44),pow(az,2.0)*0.85+0.10);',
+      ' vec3 cloudCol=mix(vec3(0.54,0.60,0.74),vec3(1.04,0.72,0.52),pow(az,3.0)*0.80+0.05);',
       ' cloudCol*=0.72+0.45*cloudShade;',
-      ' col=mix(col,cloudCol,cloud*0.62);',
+      ' col=mix(col,cloudCol,cloud*0.52);',
       ' col+=vec3(1.0,0.60,0.30)*cloud*pow(s,3.0)*0.30;',
       ' gl_FragColor=vec4(col,1.0);}'
     ].join('\n')
   }));
 scene.add(sky);
 
-var hemi=new THREE.HemisphereLight(0xffe0c2,0x556636,0.88);
+var hemi=new THREE.HemisphereLight(0xbcd7f2,0x4d6338,0.95);
 scene.add(hemi);
-var sun=new THREE.DirectionalLight(0xffa95e,3.05);
+var sun=new THREE.DirectionalLight(0xffc98a,2.55);
 sun.position.copy(sunDir).multiplyScalar(1000);
 scene.add(sun);
 /* enchimento frio de nascente: o lado da sombra fica azul-violeta,
    como ao entardecer, em vez de preto */
-var fill=new THREE.DirectionalLight(0x7e97cc,0.46);
+var fill=new THREE.DirectionalLight(0x8fb0e0,0.55);
 fill.position.set(700,420,-260);
 scene.add(fill);
 
@@ -1566,7 +1594,9 @@ scene.add(fill);
    liquenes, estratos, casca/madeira, prado). Custo: uma
    passagem de fragmento, zero texturas novas, zero draw
    calls novos. No telemovel a amplitude baixa. */
-var DETAIL_AMP=SOFT_GL?0:(IS_TOUCH?0.55:1.0);
+var DETAIL_AMP=(SOFT_GL&&!MB_DETAIL)?0
+  :(IS_TOUCH||MB_DETAIL?0.72:1.0);
+var DETAIL_SEQ=0;
 function addDetail(mat,kind){
   if(!DETAIL_AMP)return mat; /* sem custo de shader no perfil leve */
   var prev=mat.onBeforeCompile;
@@ -1592,11 +1622,11 @@ function addDetail(mat,kind){
       ' diffuseColor.rgb*=1.0+(dN1-0.5)*0.20*uDetailAmp;',
       ' diffuseColor.rgb*=1.0+(dN2-0.5)*0.16*uDetailAmp;',
       ' diffuseColor.rgb=mix(diffuseColor.rgb,',
-      '   diffuseColor.rgb*vec3(0.82,1.10,0.72),',
-      '   dGrass*smoothstep(0.62,0.92,dN3)*0.55*uDetailAmp);',
+      '   diffuseColor.rgb*vec3(0.78,1.14,0.70),',
+      '   dGrass*smoothstep(0.58,0.92,dN3)*0.65*uDetailAmp);',
       ' diffuseColor.rgb=mix(diffuseColor.rgb,',
-      '   diffuseColor.rgb*vec3(1.16,1.05,0.70),',
-      '   dGrass*smoothstep(0.70,0.96,dNoise(vWPos.xz*1.4+31.0))*0.45*uDetailAmp);',
+      '   diffuseColor.rgb*vec3(1.10,1.04,0.74),',
+      '   dGrass*smoothstep(0.72,0.97,dNoise(vWPos.xz*1.4+31.0))*0.30*uDetailAmp);',
       ' float dStrata=0.5+0.5*sin(vWPos.y*1.35+dN1*5.0);',
       ' diffuseColor.rgb*=1.0+(dStrata-0.5)*0.22*',
       '   smoothstep(0.25,0.65,dSlope)*uDetailAmp;',
@@ -1617,11 +1647,11 @@ function addDetail(mat,kind){
     else if(kind==='foliage')body=[
       ' float dN1=dNoise(vWPos.xz*2.2+vWPos.y*1.6);',
       ' float dN2=dNoise(vWPos.xz*9.0-vWPos.y*6.0);',
-      ' diffuseColor.rgb*=0.86+dN1*0.30*uDetailAmp;',
+      ' diffuseColor.rgb*=0.83+dN1*0.36*uDetailAmp;',
       ' diffuseColor.rgb*=1.0+(dN2-0.5)*0.24*uDetailAmp;',
       ' diffuseColor.rgb=mix(diffuseColor.rgb,',
-      '   diffuseColor.rgb*vec3(1.14,1.06,0.78),',
-      '   smoothstep(0.66,0.95,dN2)*0.40*uDetailAmp);'
+      '   diffuseColor.rgb*vec3(1.02,1.14,0.82),',
+      '   smoothstep(0.62,0.95,dN2)*0.45*uDetailAmp);'
     ].join('\n');
     else body=[ /* wood / generic: veio e grao */
       ' float dVein=dNoise(vec2((vWPos.x+vWPos.z)*5.5,vWPos.y*0.7));',
@@ -1638,7 +1668,15 @@ function addDetail(mat,kind){
       shader.fragmentShader).replace('#include <color_fragment>',
       '#include <color_fragment>\n{\n'+body+'\n}');
   };
-  mat.customProgramCacheKey=function(){return 'detail-'+kind;};
+  /* chave ÚNICA por material: partilhar 'detail-foliage' fazia o
+     three reutilizar o programa do sub-bosque (que lê
+     instanceColor.r como "quantidade de outono") nas árvores —
+     tint ~0,9-1,0 virava outono total e todas as copas ficavam
+     laranja no telemóvel/PC (2026-12-23, prints do Cláudio).
+     Em GL por software não colidia (sem detalhe, FrontSide),
+     por isso a medição anterior dizia 1% de laranja. */
+  var detailKey='detail-'+kind+'-'+(DETAIL_SEQ++);
+  mat.customProgramCacheKey=function(){return detailKey;};
   return mat;
 }
 /* normais suaves por posicao partilhada: copas e pedras
@@ -1679,18 +1717,18 @@ var terrainMat=addDetail(new THREE.MeshStandardMaterial(
   'terrain');
 /* Paleta da referência: planaltos verdes vivos, escarpas castanhas,
    vales verde-claros, pedra cinzenta só nos picos e nas rochas. */
-var cTopA=new THREE.Color(0x5f9c34), cTopB=new THREE.Color(0xa8c93e),
-    cDry=new THREE.Color(0xd9b84e), cOlive=new THREE.Color(0x6d8a38),
-    cVale=new THREE.Color(0x74b83e), cCliff=new THREE.Color(0x8a4f26),
-    cCliffDark=new THREE.Color(0x65371e), cRamp=new THREE.Color(0xb98d54),
+var cTopA=new THREE.Color(0x4f9432), cTopB=new THREE.Color(0x8fbf3e),
+    cDry=new THREE.Color(0xc9b85c), cOlive=new THREE.Color(0x5f8438),
+    cVale=new THREE.Color(0x63b23e), cCliff=new THREE.Color(0x8a5f3d),
+    cCliffDark=new THREE.Color(0x6b4a30), cRamp=new THREE.Color(0xb08a5e),
     cRock=new THREE.Color(0x8a7a6e), cPale=new THREE.Color(0xb5a86a),
     cSand=new THREE.Color(0xe8cc8f), cWetSand=new THREE.Color(0xa9854f),
     cBedDeep=new THREE.Color(0x2e6b57),
     cShoreGrass=new THREE.Color(0x5da23a),
-    cScrubA=new THREE.Color(0xb45a24), cScrubB=new THREE.Color(0xd98a2e),
-    cMeadowA=new THREE.Color(0xe3c94e), cMeadowB=new THREE.Color(0xd98aa8),
+    cScrubA=new THREE.Color(0xa86a34), cScrubB=new THREE.Color(0xc08a3e),
+    cMeadowA=new THREE.Color(0xdcc94e), cMeadowB=new THREE.Color(0xd98ab4),
     cHeather=new THREE.Color(0x8a4f8e), cTrail=new THREE.Color(0xa87f4e),
-    cForestFloor=new THREE.Color(0x4a6e2e),
+    cForestFloor=new THREE.Color(0x3f6b2c),
     tmpC=new THREE.Color(), tmpC2=new THREE.Color();
 function vertexColor(x,z,h,slope,vf,rf,out,coarse){
   var patch=gridAt(gpatch,x,z);
@@ -1701,7 +1739,7 @@ function vertexColor(x,z,h,slope,vf,rf,out,coarse){
   var grove=gridAt(ggrove,x,z)*1.24-0.62;
   /* topo verde vivo, seco dourado em manchas, oliveira em altura */
   tmpC.copy(cTopA).lerp(cTopB,smoothstep(0.15,0.9,patch));
-  tmpC.lerp(cDry,smoothstep(0.52,0.97,patch2)*(h<24?0.52:0.36));
+  tmpC.lerp(cDry,smoothstep(0.58,0.98,patch2)*(h<24?0.34:0.24));
   tmpC.lerp(cOlive,smoothstep(70,150,h)*0.5);
   tmpC.lerp(cPale,smoothstep(170,240,h)*0.42);
   /* fundo de vale fresco e saturado */
@@ -1716,7 +1754,7 @@ function vertexColor(x,z,h,slope,vf,rf,out,coarse){
   var scrub=smoothstep(0.12,0.62,autumn)*(0.35+0.65*smoothstep(0.05,0.4,slope))
             *(1-smoothstep(150,215,h));
   tmpC2.copy(cScrubA).lerp(cScrubB,patch2);
-  tmpC.lerp(tmpC2,scrub*0.30);
+  tmpC.lerp(tmpC2,scrub*0.17);
   /* prados floridos: veu amarelo e rosa nas clareiras baixas */
   var meadow=smoothstep(0.10,0.58,flower)*(1-smoothstep(0.16,0.42,slope))
              *(1-smoothstep(42,85,h))*(1-forestF*0.8);
@@ -1770,7 +1808,7 @@ function vertexColor(x,z,h,slope,vf,rf,out,coarse){
     }
   }
   var patch3=coarse?patch2:valueNoise(x/38+63.5,z/38+28.9)*0.5+0.5;
-  var shade=0.84+patch2*0.13+grain*0.09+patch3*0.11;
+  var shade=0.80+patch2*0.16+grain*0.10+patch3*0.13;
   out[0]=tmpC.r*shade;out[1]=tmpC.g*shade;out[2]=tmpC.b*shade;
 }
 var CHUNK_HAS_TRAIL=false;
@@ -1853,14 +1891,15 @@ var LOD_CAP=10; /* arranque: todos os blocos em detalhe baixo já,
                    o detalhe fino refina depois, perto da câmara */
 /* raios de LOD por perfil: PC a serio manda; telemovel leve;
    GL por software muito mais curto para o frame nao bloquear */
-var TREE_R0=SOFT_GL?55:(IS_TOUCH?110:125),
-    TREE_R1=SOFT_GL?135:(IS_TOUCH?360:430),
-    TREE_R2=SOFT_GL?270:(IS_TOUCH?760:920),
-    UNDER_R0=SOFT_GL?24:(IS_TOUCH?45:55),
-    UNDER_R1=SOFT_GL?85:(IS_TOUCH?180:230),
-    GRASS_R=SOFT_GL?38:(IS_TOUCH?75:95),
-    FLOWER_R=SOFT_GL?42:(IS_TOUCH?80:100),
-    ROCK_R=SOFT_GL?170:(IS_TOUCH?420:650);
+var SOFT_LOD=SOFT_GL&&!MB_DETAIL;
+var TREE_R0=SOFT_LOD?55:(IS_TOUCH?110:125),
+    TREE_R1=SOFT_LOD?135:(IS_TOUCH?360:430),
+    TREE_R2=SOFT_LOD?270:(IS_TOUCH?760:920),
+    UNDER_R0=SOFT_LOD?24:(IS_TOUCH?45:55),
+    UNDER_R1=SOFT_LOD?85:(IS_TOUCH?180:230),
+    GRASS_R=SOFT_LOD?38:(IS_TOUCH?75:95),
+    FLOWER_R=SOFT_LOD?42:(IS_TOUCH?80:100),
+    ROCK_R=SOFT_LOD?170:(IS_TOUCH?420:650);
 function lodSeg(dist){
   var seg=SOFT_GL?(dist<320?24:(dist<680?16:10))
     :(dist<320?(IS_TOUCH?48:64):(dist<680?32:(dist<1150?16:10)));
@@ -1983,6 +2022,7 @@ function mulberry(seed){
   };
 }
 var ROCK_COLLIDERS=[],ROCK_GRID={},ROCK_COUNT=0,ROCK_GEOS=[],ROCK_MAT=null;
+var ROCK_BY_SIZE=null; /* contagens por tamanho, p/ diagnóstico */
 var updateRockLOD=function(){};
 var PENEDO_SITES=[],PENEDO_PIECES=0;
 /* Rochedos mesmo enormes aprovados pelo Cláudio (2026-12-17:
@@ -2167,6 +2207,8 @@ await yieldFrame('pedras');
     if(distToPaths(x,z,RAMPS)<7.5+size*1.7)return false;
     if(distToPaths(x,z,VALLEYS)<6+size*1.3)return false;
     if(nearestPath(x,z,14+size*2).d<7.5+size*1.15)return false; /* caminho livre */
+    if(nearestTrail(x,z,12).d<5.5+size)return false;  /* trilho livre */
+    if(inYards(x,z,2))return false;                   /* quintais livres */
     var casaDx0=x-CASA1.x,casaDz0=z-CASA1.z,cr0=8+size;
     if(casaDx0*casaDx0+casaDz0*casaDz0<cr0*cr0)return false; /* Casa 1 livre */
     var casa2Dx0=x-CASA2.x,casa2Dz0=z-CASA2.z;
@@ -2247,7 +2289,7 @@ await yieldFrame('pedras');
   addCluster(-215,300,'planicie',2.6,0.4,6,5,false);
 
   /* --- talude ao pé das escarpas: encosta íngreme, pedras caídas --- */
-  scatter(125,7000,function(){
+  scatter(175,9000,function(){
     var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
     var h=gridHeight(x,z);
     if(h<14||gridAt(gvf,x,z)>0.65)return false;
@@ -2257,7 +2299,7 @@ await yieldFrame('pedras');
     return addCluster(x,z,'escarpa',1.6+Math.pow(rand(),1.7)*3.9,0.26,6);
   });
   /* --- vales: nas bermas, nunca no fundo por onde há de passar caminho --- */
-  scatter(70,4000,function(){
+  scatter(100,5500,function(){
     var p=pointOnPath(VALLEYS),side=rand()<0.5?-1:1;
     var off=side*(20+rand()*75);
     var x=p.x+p.px*off,z=p.z+p.pz*off;
@@ -2270,7 +2312,7 @@ await yieldFrame('pedras');
   /* --- margens dos seis lagos: anel de clusters na linha de água --- */
   for(var li2=0;li2<LAKES.length;li2++){
     (function(L){
-      scatter(26,900,function(){
+      scatter(36,1300,function(){
         var a=rand()*Math.PI*2,q=1.05+rand()*0.26;
         var sc=lakeScale(L,a)*q;
         var lx=Math.cos(a)*L.rx*sc,lz=Math.sin(a)*L.rz*sc;
@@ -2281,7 +2323,7 @@ await yieldFrame('pedras');
     })(LAKES[li2]);
   }
   /* --- planície: poucos, espaçados, alguns marcos com musgo --- */
-  scatter(70,6000,function(){
+  scatter(125,9000,function(){
     var a=rand()*Math.PI*2,r=95+Math.pow(rand(),0.8)*540;
     var x=Math.cos(a)*r,z=Math.sin(a)*r;
     var h=gridHeight(x,z);
@@ -2292,7 +2334,7 @@ await yieldFrame('pedras');
     return addCluster(x,z,'planicie',1.1+Math.pow(rand(),2.0)*2.9,0.34,7);
   });
   /* --- planaltos e serras: afloramentos maiores --- */
-  scatter(90,7000,function(){
+  scatter(130,9000,function(){
     var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
     var h=gridHeight(x,z);
     if(h<32)return false;
@@ -2301,7 +2343,7 @@ await yieldFrame('pedras');
     return addCluster(x,z,'planalto',1.9+Math.pow(rand(),1.6)*4.4,0.2,7);
   });
   /* --- encostas em geral, como na referência --- */
-  scatter(70,6000,function(){
+  scatter(125,9000,function(){
     var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
     var h=gridHeight(x,z);
     if(h<10||gridAt(gvf,x,z)>0.6)return false;
@@ -2311,7 +2353,7 @@ await yieldFrame('pedras');
     return addCluster(x,z,'encosta',1.2+Math.pow(rand(),1.9)*3.2,0.3,6);
   });
   /* --- marcos grandes isolados (colisão a sério) --- */
-  scatter(26,6000,function(){
+  scatter(32,7000,function(){
     var x=(rand()*2-1)*1180,z=(rand()*2-1)*1180;
     var h=gridHeight(x,z);
     if(h<17||gridAt(gvf,x,z)>0.5)return false;
@@ -2321,19 +2363,51 @@ await yieldFrame('pedras');
     return addCluster(x,z,'planalto',4.6+rand()*2.4,0.32,8,5);
   });
   /* --- seixos soltos espalhados + bermas das subidas/vales --- */
-  scatter(1100,8000,function(){
+  scatter(2000,14000,function(){
     var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
     var info=slopeAt(x,z);
     if(info.slope>0.9)return false;
     return addRock(x,z,0.28+Math.pow(rand(),1.5)*0.68,
       info.h<20?'planicie':'encosta',0.3,false);
   });
-  scatter(200,1600,function(){
+  scatter(340,2600,function(){
     var p=pointOnPath(rand()<0.6?RAMPS:VALLEYS);
     var side=rand()<0.5?-1:1,off=side*(8.5+rand()*8);
     return addRock(p.x+p.px*off,p.z+p.pz*off,0.3+rand()*0.85,'encosta',0.3,false);
   });
 
+
+  /* --- mais pedras e pedregulhos (Cláudio, 2026-12-23):
+         agrupamentos nas orlas da floresta e junto às cercas,
+         meio enterrados, fora de caminhos/trilhos/subidas --- */
+  scatter(110,9000,function(){
+    var x=(rand()*2-1)*1200,z=(rand()*2-1)*1200;
+    var forest=gridAt(gforest,x,z);
+    if(forest<0.30||forest>0.80)return false;   /* orla, não núcleo */
+    var h=gridHeight(x,z);
+    if(h>150)return false;
+    var li=lakeInfo(x,z);if(li&&li.q<1.25)return false;
+    var info=slopeAt(x,z);
+    if(info.slope>0.55)return false;
+    return addCluster(x,z,'orla',0.8+Math.pow(rand(),1.8)*2.4,0.45,6);
+  });
+  scatter(80,9000,function(){
+    var x=(rand()*2-1)*760,z=(rand()*2-1)*760;
+    var fd=fenceLineDist(x,z);
+    if(fd<3.2||fd>10)return false;              /* encostadas à cerca */
+    var h=gridHeight(x,z);
+    if(h>60)return false;
+    return addCluster(x,z,'cerca',0.5+Math.pow(rand(),1.7)*1.5,0.4,5);
+  });
+  /* pedras médias soltas nos vazios, para o chão não ficar liso */
+  scatter(700,9000,function(){
+    var x=(rand()*2-1)*1210,z=(rand()*2-1)*1210;
+    var info=slopeAt(x,z);
+    if(info.slope>0.7||info.h>170)return false;
+    var li=lakeInfo(x,z);if(li&&li.q<1.2)return false;
+    return addRock(x,z,0.55+Math.pow(rand(),1.6)*1.15,
+      info.h<20?'planicie':'encosta',0.38,false);
+  });
 
   /* --- penedos rochosos grandes: formações facetadas de 10–30 m ---
      Cada penedo é um afloramento de blocos sobrepostos: massa
@@ -2535,7 +2609,8 @@ await yieldFrame('pedras');
         m4.compose(vec,quat,scl);
         mesh.setMatrixAt(n,m4);
         if(sp2.moss&&sp2.size<0.95)col.setHSL(0.26,0.20,sp2.grey);
-        else col.setHSL(0.09,0.05+((i3*37)%10)*0.006,sp2.grey);
+        else col.setHSL(0.075+((i3*53)%10)*0.004,
+          0.04+((i3*37)%10)*0.009,sp2.grey); /* cinzento a castanho */
         mesh.setColorAt(n,col);
         n++;
       }
@@ -2559,6 +2634,15 @@ await yieldFrame('pedras');
   };
   updateRockLOD(-160,380,true);
   ROCK_COUNT=spots.length;
+  ROCK_BY_SIZE={seixo:0,pequena:0,media:0,pedregulho:0,grande:0,penedo:PENEDO_PIECES};
+  spots.forEach(function(sp){
+    if(sp.penedo)return;
+    if(sp.size<0.55)ROCK_BY_SIZE.seixo++;
+    else if(sp.size<0.95)ROCK_BY_SIZE.pequena++;
+    else if(sp.size<1.8)ROCK_BY_SIZE.media++;
+    else if(sp.size<3.2)ROCK_BY_SIZE.pedregulho++;
+    else ROCK_BY_SIZE.grande++;
+  });
 })();
 
 /* ================= rochedos enormes no mapa =================
@@ -3217,7 +3301,7 @@ var waterUniforms={value:0};
    Testes, em aprovação — nenhuma se espalha sem veredicto.
    Dois níveis de detalhe por distância; caminhos, trilhos,
    subidas, largo e vistas livres. */
-var UNDER_COUNT=0,GRASS_COUNT=0,FLOWER_COUNT=0;
+var UNDER_COUNT=0,GRASS_COUNT=0,FLOWER_COUNT=0,MUSHROOM_COUNT=0;
 var UNDER_GEOS={},UNDER_BY_ID={},UNDER_MAT=null;
 var updateUnderLOD=function(){};
 var GRASS_TIME={value:0};
@@ -3278,8 +3362,8 @@ function makeUnderMaterial(){
        '                      smoothstep( 0.25, 0.78, fHue ) );',
        '  fAutCol = mix( vec3( 0.66, 0.50, 0.05 ), fAutCol, smoothstep( 0.0, 0.35, fHue ) );',
        '  fAutCol *= clamp( fLum * 3.6, 0.35, 1.55 );',
-       '  vec3 fGreen = mix( fCol * vec3( 0.72, 1.06, 0.92 ),',
-       '                     fCol * vec3( 1.38, 1.10, 0.52 ), fHue );',
+       '  vec3 fGreen = mix( fCol * vec3( 0.70, 1.08, 0.95 ),',
+       '                     fCol * vec3( 1.12, 1.12, 0.62 ), fHue );',
        '  fCol = mix( fGreen, fAutCol, fAut );',
        '  fCol = mix( color, fCol, fFol );',
        '  fCol *= instanceColor.b;',
@@ -3394,13 +3478,20 @@ await (async function buildUndergrowth(){
     if(li2&&li2.q<1.55&&(id2==='reed'||id2==='sedge'
       ||id2==='grass_tall'))s2*=(id2==='reed'?0.52:
       (id2==='sedge'?0.72:0.84)); /* margem à escala do pato */
+    /* arbustos antigos: v96 baixou 25% (1,28 -> 0,96); o Cláudio
+       mandou depois metade do atual (2026-12-23): 0,96 -> 0,48,
+       ou seja 0,375 do reforço original, assentes no chão como
+       estavam (a base não se mexe). Os arbustos redondos novos
+       tipo copa são outro sistema e não levam esta metade. */
     if(id2==='holly'||id2==='hawthorn'||id2==='elder'||id2==='dog_rose'
       ||id2==='gorse'||id2==='broom'||id2==='rhododendron'
-      ||id2==='juniper'||id2==='sapling')s2*=1.28;
+      ||id2==='juniper'||id2==='sapling')s2*=0.48;
+    if(id2==='heather')s2*=0.375;
     var h2=(id2==='mossy_log'||id2==='hollow_log'||id2==='fallen_birch'
       ||id2==='stump')?terrainHeight(x2,z2):gridAt(gh,x2,z2)-0.05;
     if(li2&&li2.q<1.25&&h2<li2.lake.level+0.05&&id2!=='reed'&&id2!=='sedge')continue;
-    var autumn2=gridAt(gautumn,x2,z2)*(0.25+0.6*rand());
+    var autumn2=Math.pow(gridAt(gautumn,x2,z2),1.6)*
+      (rand()<0.16?0.35+rand()*0.45:rand()*0.14);
     addItem({model:id2,kind:'under',x:x2,z:z2,h:h2,
       rot:rand()*Math.PI*2,
       sx:s2*(0.85+rand()*0.35),sy:s2*(0.85+rand()*0.3),sz:s2*(0.85+rand()*0.35),
@@ -3483,6 +3574,8 @@ await (async function buildUndergrowth(){
       var prob=0.10+grove*0.38;
       if(li&&li.q<1.6)prob+=0.22;                /* margens húmidas */
       if(gridAt(gh,x,z)>150)prob*=0.35;          /* serra alta: poucos */
+      prob*=0.35; /* menos 65% (Cláudio, 2026-12-23): ficam ~35%,
+                     nos mesmos grupinhos junto a sombra/margens */
       if(rand()>prob)continue;
       if(gridAt(gslope,x,z)>0.65)continue;
       if(nearestPath(x,z,9).d<5.6)continue;
@@ -3505,7 +3598,7 @@ await (async function buildUndergrowth(){
           tiltX:(rand()-0.5)*0.07,tiltZ:(rand()-0.5)*0.07,
           gradX:0,gradZ:0,canopyR:model.canopy*sc,
           tint:[rand()*0.15,rand(),0.88+rand()*0.26]});
-        UNDER_COUNT++;
+        UNDER_COUNT++;MUSHROOM_COUNT++;
       }
     }
   })();
@@ -3513,9 +3606,9 @@ await (async function buildUndergrowth(){
   /* ---------- erva e flores dos prados (procedural, leve) ---------- */
   function bladeGeo(){
     var pos=[],col=[],idx=[];
-    var dark=new THREE.Color(0x2e5c22),
-        mid=new THREE.Color(0x5d9436),
-        light=new THREE.Color(0xa8cc52);
+    var dark=new THREE.Color(0x2a5c26),
+        mid=new THREE.Color(0x4f9438),
+        light=new THREE.Color(0x93c94e);
     var blades=IS_TOUCH?7:13;
     for(var b=0;b<blades;b++){
       var a=b/blades*Math.PI*2+0.4+((b*29)%7)*0.06;
@@ -3594,7 +3687,7 @@ await (async function buildUndergrowth(){
     if(nearestPath(x3,z3,7).d<3.8)continue;
     if(fenceLineDist(x3,z3)<0.8||onYardLine(x3,z3,0.8))continue;
     var dry=rand();
-    var gcol=new THREE.Color().setHSL(0.21+dry*0.09,0.62,0.30+dry*0.16);
+    var gcol=new THREE.Color().setHSL(0.24+dry*0.09,0.60,0.28+dry*0.17);
     grassItems.push({x:x3,z:z3,h:gridAt(gh,x3,z3)-0.05,rot:rand()*Math.PI*2,
       s:0.72+rand()*0.75,sy:0.75+rand()*0.7,
       tint:[gcol.r,gcol.g,gcol.b]});
@@ -3603,10 +3696,10 @@ await (async function buildUndergrowth(){
   }
 
   /* flores: manchas de cor nos prados e clareiras */
-  var FLOWER_COLS=[0xffffff,0xffd94a,0xff8ab0,0x9a6ae0,0xe8452e,0x6a9ae8,0xffa03a];
+  var FLOWER_COLS=[0xffffff,0xffffff,0xffd94a,0xffd94a,0xff8ab0,0xe86a9a,0x9a6ae0,0xe8452e,0x6a9ae8,0xffa03a];
   var flowerItems=[];
   for(var fz=-1150;fz<=1150;fz+=13)for(var fx=-1150;fx<=1150;fx+=13){
-    if(FLOWER_COUNT>=26000)break;
+    if(FLOWER_COUNT>=34000)break;
     var cx3=fx+(rand()-0.5)*8,cz3=fz+(rand()-0.5)*8;
     if(inClear(cx3,cz3,-16))continue;
     var campDx4=cx3-CAMP.x,campDz4=cz3-CAMP.z;
@@ -3632,9 +3725,9 @@ await (async function buildUndergrowth(){
     else if(trailD4<7)d4=0.42;
     else if(groveF4<0.38&&h04<60)d4=0.16+smoothstep(0.15,0.6,flowerF)*0.34;
     else if(li4&&li4.q<1.7)d4=0.3;
-    if(rand()>d4*0.20)continue;
+    if(rand()>d4*0.30)continue;
     var colHex=FLOWER_COLS[Math.floor(rand()*FLOWER_COLS.length)];
-    var nF=16+Math.floor(rand()*24);
+    var nF=20+Math.floor(rand()*30);
     for(var fi=0;fi<nF;fi++){
       var fa=rand()*Math.PI*2,fr=Math.pow(rand(),0.6)*(2.2+rand()*3.2);
       var x4=cx3+Math.cos(fa)*fr,z4=cz3+Math.sin(fa)*fr;
@@ -3650,7 +3743,7 @@ await (async function buildUndergrowth(){
       var fc=new THREE.Color(rand()<0.82?colHex:
         FLOWER_COLS[Math.floor(rand()*FLOWER_COLS.length)]);
       flowerItems.push({x:x4,z:z4,h:gridAt(gh,x4,z4)-0.04,
-        s:0.8+rand()*0.7,tint:[fc.r,fc.g,fc.b]});
+        s:0.95+rand()*0.8,tint:[fc.r,fc.g,fc.b]});
       FLOWER_COUNT++;
     }
   }
@@ -3676,7 +3769,7 @@ await (async function buildUndergrowth(){
   var stemGeo=new THREE.CylinderGeometry(0.014,0.022,0.5,4);
   stemGeo.translate(0,0.25,0);
   var stemMat=new THREE.MeshStandardMaterial({color:0x3a6e2a,roughness:1});
-  var headGeo=smoothNormals(new THREE.IcosahedronGeometry(0.115,1));
+  var headGeo=smoothNormals(new THREE.IcosahedronGeometry(0.14,1));
   headGeo.scale(1,0.72,1);headGeo.translate(0,0.54,0);
   var headMat=new THREE.MeshStandardMaterial({roughness:0.8,flatShading:false});
   var stemMesh=makeInst(stemGeo,flowerItems.length,stemMat);
@@ -3825,7 +3918,7 @@ await (async function buildUndergrowth(){
    duas árvores iguais, com clareiras e prados entre manchas. */
 var specMat=addDetail(new THREE.MeshStandardMaterial(
   {vertexColors:true,roughness:0.92,metalness:0,flatShading:false,
-   side:SOFT_GL?THREE.FrontSide:THREE.DoubleSide}),'foliage');
+   side:(SOFT_GL&&!MB_DETAIL)?THREE.FrontSide:THREE.DoubleSide}),'foliage');
 function vHash(x,y,z,seed){
   var n=Math.sin(x*127.1+y*311.7+z*74.7+seed*19.19)*43758.5453;
   return n-Math.floor(n);
@@ -3931,41 +4024,46 @@ function buildBallTree(parts,trunkPts,r0,r1,twist,trunkHex,balls,seed,palette){
     addBall(parts,b2[0],b2[1],b2[2],b2[3],palette[b2[4]],seed+i2*11,b2[5]);
   }
 }
+/* Cor, cor e mais cor (Cláudio, 2026-12-23): cada espécie tem
+   variantes de famílias de cor diferentes e vw é o peso de cada
+   uma na sementeira — verdes variados, amarelo, dourado, laranja,
+   vermelho, rosa e verde-prateado lado a lado em qualquer vista,
+   nenhuma cor a monopolizar a mancha. */
 var TREE_SPECIES=[
-  {name:'Pinheiro em camadas',baseH:12,cr:3.0,
+  {name:'Pinheiro em camadas',baseH:12,cr:3.0,vw:[0.40,0.35,0.25],
    variants:[
     {label:'Verde-vivo',scale:0.84,sx:0.94,lean:-0.15,seed:23,rot:-0.08,
-     trunk:0x75502f,cols:[0x3f9142,0x4da34b,0x357f3a,0x5cb054],topCol:0x66bb57},
+     trunk:0x6d5f4e,cols:[0x2f7d3e,0x3a8f46,0x2a7038,0x47a04e],topCol:0x54b45a},
     {label:'Verde-escuro',scale:1.0,sx:1.0,lean:0,seed:3,rot:0.04,
-     trunk:0x6b4630,cols:[0x2e6b34,0x357a3a,0x2a5f31,0x3d8a42],topCol:0x43934a},
-    {label:'Verde seco',scale:1.13,sx:1.07,lean:0.13,seed:41,rot:0.10,
-     trunk:0x7a5636,cols:[0x6b8f3a,0x7a9a40,0x5d7f34,0x8aa848],topCol:0x97b44e}],
+     trunk:0x63574a,cols:[0x245c30,0x2c6b36,0x1f5230,0x337a3e],topCol:0x3d8a48},
+    {label:'Verde-azulado',scale:1.13,sx:1.07,lean:0.13,seed:41,rot:0.10,
+     trunk:0x736656,cols:[0x2e6b5e,0x357a68,0x275e54,0x3f8a72],topCol:0x4c9a7e}],
    build:function(p,v){
      buildConifer(p,{baseY:1.7,tiers:5,gap:1.72,tierH:2.7,rBase:2.95,
        rTop:0.9,topR:1.0,topH:3.0,topY:10.6,seed:v.seed,trunk:v.trunk,
        cols:v.cols,topCol:v.topCol});
    }},
-  {name:'Conífera outonal',baseH:13,cr:2.6,
+  {name:'Conífera outonal',baseH:13,cr:2.6,vw:[0.38,0.34,0.28],
    variants:[
     {label:'Laranja',scale:0.86,sx:0.95,lean:-0.14,seed:29,rot:0.09,
-     trunk:0x5d4030,cols:[0xc95a24,0xd96c2a,0xb84e20,0xe07c33],topCol:0xe88a3d},
+     trunk:0x61564a,cols:[0xb85a2c,0xc46a34,0xa64e28,0xd07a3e],topCol:0xda8a4a},
     {label:'Vermelho',scale:1.0,sx:1.0,lean:0,seed:17,rot:-0.05,
-     trunk:0x6b4630,cols:[0xb83a26,0x8f2f22,0xc94a2a,0x7e2a20],topCol:0xd1532f},
-    {label:'Bordô',scale:1.12,sx:1.06,lean:0.15,seed:53,rot:-0.11,
-     trunk:0x54382a,cols:[0x7e2a30,0x8f3238,0x6e242c,0x9c3a3a],topCol:0xa84444}],
+     trunk:0x63574a,cols:[0xa83e2c,0x8f3428,0xb84a34,0x7e3026],topCol:0xc45a3e},
+    {label:'Dourado',scale:1.12,sx:1.06,lean:0.15,seed:53,rot:-0.11,
+     trunk:0x5c5248,cols:[0xc9922e,0xd8a83a,0xb98228,0xe6bc4e],topCol:0xf0cc62}],
    build:function(p,v){
      buildConifer(p,{baseY:2.1,tiers:4,gap:1.95,tierH:3.1,rBase:2.55,
        rTop:1.05,topR:1.12,topH:4.6,topY:11.2,seed:v.seed,trunk:v.trunk,
        cols:v.cols,topCol:v.topCol});
    }},
-  {name:'Carvalho torcido',baseH:9.5,cr:3.4,
+  {name:'Carvalho torcido',baseH:9.5,cr:3.4,vw:[0.42,0.30,0.28],
    variants:[
-    {label:'Verde seco',sub:'pequena',scale:0.88,sx:0.95,lean:-0.03,seed:43,rot:0.3,
-     trunk:0x75502f,palette:[0x5d7f2e,0x6b8f36,0x7a9a40,0x74963c,0x8aa848,0x97b44e]},
-    {label:'Verde',sub:'média',scale:1.0,sx:1.0,lean:0,seed:31,rot:0.05,
-     trunk:0x6b4630,palette:[0x3f7d33,0x478539,0x4d8f3a,0x54963e,0x5da244,0x6cb04a]},
-    {label:'Dourado',sub:'grande',scale:1.12,sx:1.08,lean:0.035,seed:67,rot:-0.25,
-     trunk:0x5d4030,palette:[0x9c5f22,0xa86a24,0xb87a2a,0xc0832e,0xc98f33,0xd9a83f]}],
+    {label:'Verde',sub:'pequena',scale:0.88,sx:0.95,lean:-0.03,seed:43,rot:0.3,
+     trunk:0x6d5f4e,palette:[0x33702e,0x3d7f36,0x478c3a,0x4f963e,0x5aa244,0x68ae4c]},
+    {label:'Amarelo-dourado',sub:'média',scale:1.0,sx:1.0,lean:0,seed:31,rot:0.05,
+     trunk:0x63574a,palette:[0xc9a83a,0xd8bc4a,0xe6cf62,0xbfa032,0xf0dc7e,0xdcc254]},
+    {label:'Laranja',sub:'grande',scale:1.12,sx:1.08,lean:0.035,seed:67,rot:-0.25,
+     trunk:0x61564a,palette:[0xc46a2c,0xd47e36,0xb85c26,0xe29244,0xa85022,0xda8a4a]}],
    build:function(p,v){
      buildBallTree(p,[[0,0,0],[0.25,1.4,0.10],[-0.15,2.9,-0.08],
        [0.30,4.3,0.12],[0.05,5.4,0]],0.62,0.30,0.55,v.trunk,[
@@ -3974,14 +4072,14 @@ var TREE_SPECIES=[
        [1.15,8.5,0.85,1.30,3],[0.2,6.35,1.55,1.25,1],
        [-0.35,6.5,-1.6,1.20,4]],v.seed,v.palette);
    }},
-  {name:'Oliveira',baseH:6.5,cr:3.2,
+  {name:'Oliveira',baseH:6.5,cr:3.2,vw:[0.34,0.40,0.26],
    variants:[
     {label:'Prateada',sub:'pequena',scale:0.86,sx:0.96,lean:-0.025,seed:61,rot:-0.3,
-     trunk:0x8a6a48,palette:[0x7d9b74,0x8aa87e,0x97b48c,0xa3bf97]},
+     trunk:0x77705f,palette:[0x7d9c86,0x8aa892,0x97b49e,0xa3bfa8]},
     {label:'Verde-prateada',sub:'média',scale:1.0,sx:1.0,lean:0,seed:47,rot:0.1,
-     trunk:0x7a5c3e,palette:[0x6f8f57,0x7d9b5e,0x8aa86a,0x93b273]},
-    {label:'Oliva escura',sub:'grande',scale:1.14,sx:1.07,lean:0.03,seed:79,rot:0.35,
-     trunk:0x6b4e34,palette:[0x4f6b3a,0x5d7a44,0x6b8a4e,0x75955a]}],
+     trunk:0x6f6656,palette:[0x64855c,0x729464,0x82a470,0x8cae7a]},
+    {label:'Oliva dourada',sub:'grande',scale:1.14,sx:1.07,lean:0.03,seed:79,rot:0.35,
+     trunk:0x645c4e,palette:[0x9aa04e,0xaab45c,0xbcc46e,0x8c9444]}],
    build:function(p,v){
      buildBallTree(p,[[0,0,0],[-0.30,1.0,0.15],[0.28,2.0,-0.10],
        [-0.05,3.0,0]],0.55,0.28,0.85,v.trunk,[
@@ -3989,14 +4087,14 @@ var TREE_SPECIES=[
        [1.75,4.8,-0.3,1.40,0,0.70],[-0.8,4.2,-1.2,1.10,3,0.72],
        [0.95,4.35,1.15,1.12,1,0.72]],v.seed,v.palette);
    }},
-  {name:'Sobreiro',baseH:8,cr:3.6,
+  {name:'Sobreiro',baseH:8,cr:3.6,vw:[0.42,0.32,0.26],
    variants:[
     {label:'Verde-vivo',sub:'pequena',scale:0.88,sx:0.95,lean:-0.03,seed:83,rot:0.28,
-     trunk:0x8a5a36,palette:[0x3a7530,0x478539,0x52963e,0x5da244,0x6cb04a]},
-    {label:'Verde-escuro',sub:'médio',scale:1.0,sx:1.0,lean:0,seed:59,rot:-0.06,
-     trunk:0x7c4a2e,palette:[0x356b2e,0x3e7a35,0x478539,0x4c8a3c,0x54963e]},
-    {label:'Verde seco',sub:'grande',scale:1.13,sx:1.08,lean:0.035,seed:97,rot:-0.32,
-     trunk:0x96683e,palette:[0x5d7f34,0x6b8f3a,0x7a9a40,0x8aa848,0x97b44e]}],
+     trunk:0x7a6d5c,palette:[0x2f6e2e,0x3d7f36,0x478c3a,0x529a42,0x5fa84a]},
+    {label:'Verde-amarelado',sub:'médio',scale:1.0,sx:1.0,lean:0,seed:59,rot:-0.06,
+     trunk:0x6c6052,palette:[0x7fa83e,0x8fba4a,0x6f9a36,0xa3c856,0x93c04e]},
+    {label:'Vermelho-ferrugem',sub:'grande',scale:1.13,sx:1.08,lean:0.035,seed:97,rot:-0.32,
+     trunk:0x867864,palette:[0xa84a2e,0xb85a36,0x9c4028,0xc46a42,0x8f3824]}],
    build:function(p,v){
      buildBallTree(p,[[0,0,0],[0.15,1.6,0],[-0.10,3.1,0.08],
        [0,4.2,0]],0.58,0.34,0.45,v.trunk,[
@@ -4006,14 +4104,14 @@ var TREE_SPECIES=[
        [2.95,5.6,0.9,0.85,3],[0.1,5.9,1.7,0.90,2],
        [-0.2,6.0,-1.8,0.88,1],[0.7,7.7,-0.2,0.78,4]],v.seed,v.palette);
    }},
-  {name:'Cerejeira em flor',baseH:8,cr:3.2,
+  {name:'Cerejeira em flor',baseH:8,cr:3.2,vw:[0.34,0.40,0.26],
    variants:[
     {label:'Rosa-claro',sub:'pequena',scale:0.88,sx:0.96,lean:-0.025,seed:89,rot:-0.28,
-     trunk:0x6b4a38,palette:[0xe8b7c8,0xf0c8d4,0xf6d6de,0xfbe4ea]},
+     trunk:0x635a50,palette:[0xe8b7c8,0xf0c8d4,0xf6d6de,0xfbe4ea]},
     {label:'Rosa',sub:'média',scale:1.0,sx:1.0,lean:0,seed:71,rot:0.08,
-     trunk:0x5d4030,palette:[0xdd8fab,0xe8a7bf,0xf0bccb,0xf4cdd8]},
+     trunk:0x5c544c,palette:[0xdd8fab,0xe8a7bf,0xf0bccb,0xf4cdd8]},
     {label:'Rosa-forte',sub:'grande',scale:1.12,sx:1.07,lean:0.03,seed:103,rot:0.3,
-     trunk:0x54382a,palette:[0xc95f8a,0xd9739c,0xe288ad,0xeba0bc]}],
+     trunk:0x574f46,palette:[0xc95f8a,0xd9739c,0xe288ad,0xeba0bc]}],
    build:function(p,v){
      buildBallTree(p,[[0,0,0],[0.35,1.5,-0.10],[0.10,3.0,0.10],
        [0.45,4.2,0]],0.42,0.22,0.5,v.trunk,[
@@ -4153,30 +4251,38 @@ await (async function buildForest(){
     if(distToPaths(x,z,RAMPS)<10.5)continue;   /* subidas livres */
     var w=[
       smoothstep(28,80,h)*0.9+smoothstep(0.10,0.34,slope)*0.7,
-      smoothstep(0.52,0.82,autumn)*smoothstep(18,55,h)
-        *(1-smoothstep(150,195,h))*1.15,
+      smoothstep(0.62,0.90,autumn)*smoothstep(18,55,h)
+        *(1-smoothstep(150,195,h))*0.38,
       (0.35+vf*0.9)*(1-smoothstep(70,120,h))*(1-plain*0.35),
       plain*(1-smoothstep(24,40,h))*1.05
         +((h<30&&slope<0.16)?0.22:0),
       (plain*0.95+(h<85?0.38:0))*(1-smoothstep(80,125,h)),
-      ((li&&li.q<2.3)?1.15:0)+vf*(1-smoothstep(45,85,h))*0.30
+      ((li&&li.q<2.3)?0.80:0)+vf*(1-smoothstep(45,85,h))*0.22
     ];
-    if(plain){w[0]*=0.12;w[1]*=0.25;
-      if(!(li&&li.q<2.3))w[5]*=0.4;}
+    if(plain){w[0]*=0.35;w[1]*=0.45;
+      if(!(li&&li.q<2.3))w[5]*=0.7;}
     if(h>190)w[0]*=0.4;
-    if(lone){w[0]=0;w[1]=0;w[5]=0;w[3]*=1.6;w[4]*=1.4;w[2]*=0.5;}
-    /* manchas por espécie: cada espécie domina onde o seu ruído
-       próprio é forte, em vez de mistura uniforme em todo o lado */
+    if(lone){w[0]=0;w[1]=0;w[3]*=1.6;w[4]*=1.4;w[2]*=0.5;w[5]*=1.2;}
+    /* Todas as cores lado a lado (2026-12-23): piso de presença
+       para cada espécie fora da serra alta e mancha achatada —
+       a espécie do sítio continua a mandar, mas nunca sozinha;
+       em qualquer vista há verdes, dourados, laranjas, vermelhos,
+       rosas e prateados misturados por indivíduos. */
+    if(!lone){
+      w[0]+=0.07;w[1]+=0.11;w[2]+=0.17;w[4]+=0.15;
+      if(h<95){w[3]+=0.11;w[5]+=0.16;}
+      if(h>140){w[3]=0;w[5]=0;w[4]*=0.25;}
+    }
     var total=0,spi;
     for(spi=0;spi<6;spi++){
-      w[spi]*=gridAt(gspecies[spi],x,z);
+      w[spi]*=0.45+0.55*gridAt(gspecies[spi],x,z);
       total+=w[spi];
     }
     if(total<=0.01)continue;
     var pick=rand()*total,spIdx=0;
     for(spi=0;spi<6;spi++){pick-=w[spi];if(pick<=0){spIdx=spi;break;}}
     var sp=TREE_SPECIES[spIdx];
-    var rv=rand(),vi=rv<0.30?0:(rv<0.72?1:2);
+    var rv=rand(),vi=rv<sp.vw[0]?0:(rv<sp.vw[0]+sp.vw[1]?1:2);
     var s=0.70+Math.pow(rand(),1.25)*0.58;
     if(rand()<0.12)s*=0.55+rand()*0.15;        /* jovens */
     if(lone)s*=1.12;
@@ -4208,7 +4314,7 @@ await (async function buildForest(){
       rot:rand()*Math.PI*2,lean:lean,leanDir:rand()*Math.PI*2,
       sx:sx,sy:sy,sz:sz,cr:sp.cr*sx,
       gradX:gridAt(ggradX,x,z),gradZ:gridAt(ggradZ,x,z),
-      tint:[0.94+rand()*0.12,0.95+rand()*0.09,0.92+rand()*0.10],
+      tint:[0.90+rand()*0.14,0.96+rand()*0.12,0.90+rand()*0.14],
       /* ao longe só uma parte se desenha, com a copa alargada:
          a massa da floresta mantém-se, o custo não */
       farKeep:((Math.imul(Math.round(x*10),374761393)
@@ -4305,13 +4411,14 @@ await (async function buildForest(){
   function avenueWeights(x,z,h,slope,li){
     var plain=(x*x+z*z<640*640&&h<36);
     var autumn=gridAt(gautumn,x,z),vf=gridAt(gvf,x,z);
+    /* aleia de todas as cores: nenhuma espécie some do troço */
     if(h>72||slope>0.30)
-      return[46,autumn>0.55?24:8,20,2,8,0];
+      return[38,autumn>0.55?12:8,22,4,12,4];
     if(plain)
-      return[5,2,24,31,33,(li&&li.q<2.4)?12:5];
+      return[7,7,24,25,26,(li&&li.q<2.4)?13:11];
     if(vf>0.42||h<34)
-      return[14,6,36,14,20,(li&&li.q<2.6)?18:10];
-    return[25,autumn>0.55?16:7,29,10,21,4];
+      return[13,8,31,14,18,(li&&li.q<2.6)?16:13];
+    return[23,autumn>0.55?11:8,27,10,19,9];
   }
   function pickWeighted(w){
     var total=0,i;
@@ -4326,16 +4433,18 @@ await (async function buildForest(){
       var px=pt.x+pt.tx*along,pz=pt.z+pt.tz*along;
       var h0=gridAt(gh,px,pz),slope0=gridAt(gslope,px,pz);
       var li0=lakeInfo(px,pz);
-      var spIdx=rand()<(companion?0.78:0.70)?dominant
+      /* dominante do troço só tempera: a aleia mistura cores
+         árvore a árvore, sem filas de uma cor só */
+      var spIdx=rand()<(companion?0.55:0.45)?dominant
         :pickWeighted(avenueWeights(px,pz,h0,slope0,li0));
       /* a espécie acompanha o terreno quando o troço muda de zona */
-      if(h0<32&&px*px+pz*pz<640*640&&spIdx<2&&rand()<0.72)
-        spIdx=pickWeighted([0,0,26,34,34,6]);
+      if(h0<32&&px*px+pz*pz<640*640&&spIdx<2&&rand()<0.35)
+        spIdx=pickWeighted([0,0,26,30,30,14]);
       if(h0>92&&spIdx>=3)spIdx=rand()<0.72?0:2;
       if(h0>150&&spIdx!==0)spIdx=rand()<0.8?0:1;
       if(spIdx===5&&h0>70)spIdx=2;
       if(spIdx===3&&slope0>0.34)spIdx=rand()<0.5?4:2;
-      if(spIdx===1&&gridAt(gautumn,px,pz)<0.35&&rand()<0.6)
+      if(spIdx===1&&gridAt(gautumn,px,pz)<0.35&&rand()<0.25)
         spIdx=rand()<0.6?0:2;
       var sp=TREE_SPECIES[spIdx];
       var s=spIdx===3?0.92+rand()*0.42
@@ -4400,12 +4509,12 @@ await (async function buildForest(){
       if(nearestTrail(x,z,10).d<(isTrail?4.75:4.6))continue;
       if(treeTooClose(x,z,cr))continue;
       if(rockTooClose(x,z))continue;
-      var rv=rand(),vi=rv<0.30?0:(rv<0.72?1:2);
+      var rv=rand(),vi=rv<sp.vw[0]?0:(rv<sp.vw[0]+sp.vw[1]?1:2);
       var item={sp:spIdx,vi:vi,x:x,z:z,y:terrainHeight(x,z)-0.18,
         rot:rand()*Math.PI*2,lean:lean,leanDir:leanDir,
         sx:sx,sy:sy,sz:sz,cr:cr,avenue:route.name,side:side,
         gradX:gridAt(ggradX,x,z),gradZ:gridAt(ggradZ,x,z),
-        tint:[0.90+rand()*0.20,0.92+rand()*0.16,0.88+rand()*0.18],
+        tint:[0.88+rand()*0.18,0.94+rand()*0.15,0.88+rand()*0.18],
         farKeep:true}; /* a aleia lê-se ao longe, sem desbaste */
       TREE_ITEMS.push(item);
       counts[spIdx*3+vi]++;
@@ -4570,6 +4679,219 @@ await (async function buildForest(){
     markInst(shadowMesh.instanceMatrix,shadowCount,16);
   };
   updateTreeLOD(-160,380,true);
+})();
+
+/* ================= arbustos redondos no chão (v96) =================
+   Pedido do Cláudio: arbustos redondos ao nível do chão, iguais
+   às copas das árvores — mesma geometria de bolas facetadas com
+   jitter, mesmo material de folha, verdes variados por variante
+   e indivíduo, acentos de flor/fruto com medida. Agrupamentos
+   naturais nas orlas da floresta, junto a troncos, cercas, bermas
+   e margens dos lagos, sem tapar caminhos nem trilhos e sem virar
+   bolas de jardim repetidas: tamanho, largura, altura, rotação e
+   tom variam um a um. Instanciados com LOD por distância como as
+   árvores: detalhe perto, silhueta leve a meio, nada ao longe. */
+var SHRUB_COUNT=0;
+var updateShrubLOD=function(){};
+await yieldFrame('arbustos redondos');
+await (async function buildShrubs(){
+  var rand=mulberry(20261223);
+  var VARIANTS=[
+    {w:0.27,palette:[0x2f6b33,0x3a7d3a,0x478c40,0x55a04a]},   /* verde profundo */
+    {w:0.22,palette:[0x5d7a34,0x6d8a3c,0x7d9a46,0x8fae52]},   /* oliva */
+    {w:0.16,palette:[0x6fae3e,0x84c04a,0x9ad05a,0xb2dc6e]},   /* verde novo claro */
+    {w:0.09,palette:[0x6f9078,0x82a488,0x95b496,0xa8c4a4]},   /* prateado */
+    {w:0.10,palette:[0xc9a83a,0xd8bc4a,0xbfa032,0xe6cf62]},   /* dourado */
+    {w:0.08,palette:[0xc46a2c,0xd47e36,0xb85c26,0xe29244]},   /* laranja */
+    {w:0.08,palette:[0xdd8fab,0xe8a7bf,0xf0bccb,0xc95f8a],
+     accent:[0xf6f2e2,0xffd94a,0xe88ab0,0xe8452e]}            /* rosa em flor */
+  ];
+  var BALLS=[[0,0.72,0,0.95,1,0.82],[-0.62,0.55,0.18,0.62,2,0.80],
+             [0.64,0.58,-0.14,0.66,0,0.80],[0.08,1.12,-0.05,0.58,3,0.85],
+             [-0.15,0.50,0.62,0.50,2,0.78]];
+  function shrubGeo(v,far,seed){
+    var parts={pos:[],col:[]};
+    for(var i=0;i<BALLS.length;i++){
+      var b=BALLS[i];
+      var detail=far?0:((i===0||i===3)?1:0);
+      addPart(parts,new THREE.IcosahedronGeometry(b[3],detail),
+        v.palette[b[4]],b[0],b[1],b[2],seed*0.7+i*0.9,1,b[5],1,
+        b[3]*0.22,seed+i*11);
+    }
+    if(v.accent){
+      for(var a=0;a<4;a++){
+        var ang=seed+a*1.7,ar=0.55+((a*37)%10)*0.05;
+        addPart(parts,new THREE.IcosahedronGeometry(0.13,0),
+          v.accent[(seed+a)%v.accent.length],
+          Math.cos(ang)*ar,0.95+((a*53)%10)*0.05,Math.sin(ang)*ar,
+          ang,1,0.85,1,0.02,seed+40+a*7);
+      }
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',
+      new THREE.BufferAttribute(new Float32Array(parts.pos),3));
+    geo.setAttribute('color',
+      new THREE.BufferAttribute(new Float32Array(parts.col),3));
+    return smoothNormals(geo);
+  }
+  var items=[],counts=VARIANTS.map(function(){return 0;});
+  function clearOf(x,z,pad){
+    if(Math.abs(x)>1210||Math.abs(z)>1210)return false;
+    if(x*x+z*z<92*92)return false;                 /* campo de testes */
+    var dx=x-CAMP.x,dz=z-CAMP.z;
+    if(dx*dx+dz*dz<14*14)return false;
+    dx=x-CASA1.x;dz=z-CASA1.z;if(dx*dx+dz*dz<15*15)return false;
+    dx=x-CASA2.x;dz=z-CASA2.z;if(dx*dx+dz*dz<12*12)return false;
+    dx=x-CASA3.x;dz=z-CASA3.z;if(dx*dx+dz*dz<12*12)return false;
+    if(gridAt(gclear,x,z)<0)return false;          /* vistas/largo */
+    if(gridAt(gslope,x,z)>0.52||gridAt(gh,x,z)>175)return false;
+    if(nearRochedo(x,z,0.85,1.2))return false;
+    var li=lakeInfo(x,z);
+    if(li&&li.q<1.16)return false;                 /* fora da água/praia */
+    if(nearestPath(x,z,10).d<5.4+pad)return false; /* caminhos livres */
+    if(nearestTrail(x,z,8).d<3.4+pad)return false; /* trilhos livres */
+    if(fenceLineDist(x,z)<2.3||inYards(x,z,1.2))return false;
+    return true;
+  }
+  function addShrub(x,z,sc){
+    var roll=rand(),vi=0,acc=0;
+    for(var i=0;i<VARIANTS.length;i++){acc+=VARIANTS[i].w;
+      if(roll<=acc){vi=i;break;}}
+    /* acento outonal raro e intencional: tom quente sobre o verde */
+    var warm=rand()<0.06;
+    items.push({vi:vi,x:x,z:z,y:terrainHeight(x,z)-0.10,
+      rot:rand()*Math.PI*2,
+      sx:sc*(0.85+rand()*0.45),sy:sc*(0.72+rand()*0.42),
+      sz:sc*(0.85+rand()*0.45),
+      gradX:gridAt(ggradX,x,z),gradZ:gridAt(ggradZ,x,z),
+      tint:warm?[1.28,0.84,0.52]
+        :[0.88+rand()*0.20,0.95+rand()*0.16,0.88+rand()*0.20]});
+    counts[vi]++;SHRUB_COUNT++;
+  }
+  var CAP=12000,CLUSTER_CAP=8800;
+  /* agrupamentos nas orlas, bermas, cercas e margens */
+  for(var row=0;row<142;row++){
+    var gz=-1200+((row*53)%142)*17; /* linhas permutadas: o teto
+      nunca deixa metade do mapa sem arbustos */
+    if(row%36===0)await yieldFrame('arbustos redondos '+
+      Math.round(row/142*100)+'%');
+    for(var gx=-1200;gx<=1200;gx+=17){
+      if(SHRUB_COUNT>=CLUSTER_CAP)break;
+      var x=gx+(rand()-0.5)*12,z=gz+(rand()-0.5)*12;
+      var forest=gridAt(gforest,x,z),grove=gridAt(ggrove,x,z);
+      var h=gridAt(gh,x,z);
+      var edge=Math.max(0,1-Math.abs(forest-0.55)*1.7);
+      var plain=(x*x+z*z<640*640&&h<36)?1:0;
+      var prob=0.025+edge*0.15+grove*0.07+plain*0.035
+        +Math.max(0,gridAt(gflower,x,z))*0.03;
+      if(h>120)prob*=0.4;
+      var fd=fenceLineDist(x,z);
+      if(fd>2.3&&fd<8.5)prob+=0.20;                /* junto às cercas */
+      var pd=nearestPath(x,z,12).d;
+      if(pd>5.4&&pd<11.5)prob+=0.14;               /* berma do caminho */
+      var td=nearestTrail(x,z,9).d;
+      if(td>3.4&&td<8)prob+=0.10;                  /* berma do trilho */
+      var li2=lakeInfo(x,z);
+      if(li2&&li2.q>1.16&&li2.q<1.95)prob+=0.30;   /* margem do lago */
+      if(rand()>prob)continue;
+      if(!clearOf(x,z,0.4))continue;
+      var n=2+Math.floor(rand()*4)+(edge>0.7?1:0);
+      for(var k=0;k<n&&SHRUB_COUNT<CLUSTER_CAP;k++){
+        var ang=rand()*Math.PI*2;
+        var rr=k===0?0:1.4+Math.pow(rand(),0.7)*4.2;
+        var sx2=x+Math.cos(ang)*rr,sz2=z+Math.sin(ang)*rr;
+        var sc=(0.50+Math.pow(rand(),1.3)*0.82)*0.75; /* -25% v96 */
+        if(k>0&&!clearOf(sx2,sz2,sc*0.5))continue;
+        addShrub(sx2,sz2,sc);
+      }
+    }
+  }
+  /* encostados aos troncos, como o mato que nasce à sombra da copa */
+  for(var ti=0;ti<TREE_ITEMS.length&&SHRUB_COUNT<CAP;ti+=3){
+    if(rand()>0.17)continue;
+    var tr=TREE_ITEMS[ti];
+    var n2=1+(rand()<0.4?1:0);
+    for(var k2=0;k2<n2&&SHRUB_COUNT<CAP;k2++){
+      var a2=rand()*Math.PI*2,d2=2.4+rand()*2.6;
+      var x3=tr.x+Math.cos(a2)*d2,z3=tr.z+Math.sin(a2)*d2;
+      var sc3=(0.45+rand()*0.55)*0.75; /* -25% v96 */
+      if(!clearOf(x3,z3,sc3*0.5))continue;
+      addShrub(x3,z3,sc3);
+    }
+  }
+  var meshes=[];
+  VARIANTS.forEach(function(v,vi){
+    [shrubGeo(v,false,vi*17+5),shrubGeo(v,true,vi*17+5)].forEach(function(geo){
+      var inst=new THREE.InstancedMesh(geo,specMat,Math.max(counts[vi],1));
+      inst.frustumCulled=false;inst.count=0;
+      inst.setColorAt(0,new THREE.Color(1,1,1));
+      scene.add(inst);meshes.push(inst);
+    });
+  });
+  var discGeo=new THREE.CircleGeometry(1,11);
+  discGeo.rotateX(-Math.PI/2);
+  var SHADOW_CAP=700;
+  var shadowMesh=new THREE.InstancedMesh(discGeo,
+    new THREE.MeshBasicMaterial({color:0x1a2612,transparent:true,
+      opacity:0.30,depthWrite:false}),SHADOW_CAP);
+  shadowMesh.frustumCulled=false;shadowMesh.count=0;
+  shadowMesh.renderOrder=1;scene.add(shadowMesh);
+  var CELL=100,cells={};
+  items.forEach(function(it){
+    var k=Math.floor(it.x/CELL)+','+Math.floor(it.z/CELL);
+    if(!cells[k])cells[k]=[];
+    cells[k].push(it);
+  });
+  var R0=(SOFT_GL&&!MB_DETAIL)?38:(IS_TOUCH?52:68),
+      R1=(SOFT_GL&&!MB_DETAIL)?110:(IS_TOUCH?170:240);
+  var m4=new THREE.Matrix4(),quat=new THREE.Quaternion(),
+      eul=new THREE.Euler(0,0,0,'YXZ'),vec=new THREE.Vector3(),
+      scl=new THREE.Vector3(),tintC=new THREE.Color();
+  var lastLOD={x:1e9,z:1e9};
+  updateShrubLOD=function(px,pz,force){
+    var dx=px-lastLOD.x,dz=pz-lastLOD.z;
+    if(!force&&dx*dx+dz*dz<24*24)return;
+    lastLOD.x=px;lastLOD.z=pz;
+    var mcounts=meshes.map(function(){return 0;});
+    var shadowCount=0;
+    var cMinX=Math.floor((px-R1)/CELL),cMaxX=Math.floor((px+R1)/CELL);
+    var cMinZ=Math.floor((pz-R1)/CELL),cMaxZ=Math.floor((pz+R1)/CELL);
+    for(var cz=cMinZ;cz<=cMaxZ;cz++)for(var cx=cMinX;cx<=cMaxX;cx++){
+      var cell=cells[cx+','+cz];
+      if(!cell)continue;
+      for(var i=0;i<cell.length;i++){
+        var it=cell[i];
+        var ddx=it.x-px,ddz=it.z-pz,d2=ddx*ddx+ddz*ddz;
+        var level;
+        if(d2<R0*R0)level=0;
+        else if(d2<R1*R1)level=1;
+        else continue;
+        var meshIdx=it.vi*2+level,idx=mcounts[meshIdx]++;
+        eul.set(0,it.rot,0);quat.setFromEuler(eul);
+        vec.set(it.x,it.y,it.z);scl.set(it.sx,it.sy,it.sz);
+        m4.compose(vec,quat,scl);
+        meshes[meshIdx].setMatrixAt(idx,m4);
+        tintC.setRGB(it.tint[0],it.tint[1],it.tint[2]);
+        meshes[meshIdx].setColorAt(idx,tintC);
+        if(level===0&&shadowCount<SHADOW_CAP){
+          eul.set(-Math.atan(it.gradZ)*0.85,0.32,Math.atan(it.gradX)*0.85);
+          quat.setFromEuler(eul);
+          vec.set(it.x+it.sx*1.05,it.y+0.14,it.z-it.sx*0.32);
+          scl.set(it.sx*1.75,1,it.sz*1.0);
+          m4.compose(vec,quat,scl);
+          shadowMesh.setMatrixAt(shadowCount++,m4);
+        }
+      }
+    }
+    for(var mi=0;mi<meshes.length;mi++){
+      meshes[mi].count=mcounts[mi];
+      markInst(meshes[mi].instanceMatrix,mcounts[mi],16);
+      markInst(meshes[mi].instanceColor,mcounts[mi],3);
+    }
+    shadowMesh.count=shadowCount;
+    markInst(shadowMesh.instanceMatrix,shadowCount,16);
+  };
+  updateShrubLOD(-160,380,true);
 })();
 
 /* ================= casas e tendas em aprovação =================
@@ -7266,16 +7588,16 @@ var ROCHEDO_SPECS=[
    perto. scale = ampliação sobre o tamanho real. */
 var ANIMAL_SPECS=[
   {id:'pombo-torcaz',name:'Pombo-torcaz',sub:'rigado · ampliado ×5 · real ~42 cm',
-   kind:'animal',file:'assets/pombo-torcaz.glb',src:'assets/ave-pombo-torcaz-data.js',scale:5,tint:0xaebfd4,
+   kind:'animal',file:'assets/pigeon.glb',scale:5,tint:0xaebfd4,
    x:-68,z:-30,rot:1.35,w:4,h:3.6,d:2,focusR:13},
   {id:'pato-real',name:'Pato-real',sub:'rigado · ampliado ×3,4 · real ~58 cm',
-   kind:'animal',file:'assets/pato-real.glb',src:'assets/ave-pato-real-data.js',scale:3.4,tint:0,
+   kind:'animal',file:'assets/mallard-duck.glb',scale:3.4,tint:0,
    x:-69,z:-11,rot:1.50,w:3.4,h:3.6,d:1.8,focusR:12},
   {id:'pisco',name:'Pisco-de-peito-ruivo',sub:'rigado · ampliado ×9 · real ~14 cm',
-   kind:'animal',file:'assets/pisco.glb',src:'assets/ave-pisco-data.js',scale:9,tint:0,
+   kind:'animal',file:'assets/robin.glb',scale:9,tint:0,
    x:-69,z:8,rot:1.65,w:2,h:3.6,d:1.2,focusR:11},
   {id:'pardal',name:'Tordo',sub:'rigado · pele nova · real ~23 cm',
-   kind:'animal',file:'assets/pardal.glb',src:'assets/ave-pardal-data.js',scale:9,tint:0xe2c491,
+   kind:'animal',file:'assets/house-sparrow.glb',scale:9,tint:0xe2c491,
    x:-68,z:27,rot:1.80,w:2,h:3.6,d:1.2,focusR:11},
   /* Terrestres em aprovação (2026-12-17, pedido do Cláudio):
      coelho da LowPolyCrate (13 clips) e javali, veado sika e
@@ -7325,7 +7647,7 @@ var ANIMAL_SPECS=[
      aprovado pelo Claudio ("o coelho psx e melhor que o
      nosso" / "Usa o coelho PSX no mapa") e ja vive no mapa
      repintado de coelho-bravo, em malha leve derivada deste
-     GLB (assets/coelho-psx-data.js); aqui fica o especime
+     GLB (assets/psx-coelho-mapa.js); aqui fica o especime
      original ao lado do coelho antigo com a mesma ampliacao
      x3,2, para comparar. O corvo continua em aprovacao, fora
      do mapa, na outra ponta. Textura em nearest
@@ -14657,7 +14979,7 @@ await yieldFrame('terrestres no mapa');
 
   /* coelho do mapa = modelo PSX aprovado pelo Cláudio
      (2026-12-18), em malha leve derivada do GLB rigado
-     (assets/coelho-psx-data.js): silhueta/postura do PSX,
+     (assets/psx-coelho-mapa.js): silhueta/postura do PSX,
      poses eat/alert/run do rig como morphs no shader e cor
      repintada de coelho-bravo nos vértices. Mesmas colónias,
      quantidades e comportamento; macho/fêmea/cria por escala
@@ -15534,6 +15856,48 @@ function eyeHeight(){
 }
 player.y=eyeHeight();
 
+/* Diagnóstico de paleta/distribuição (provas nas coordenadas do
+   Cláudio): contagens reais por espécie/variação e teleporte.
+   Não altera o jogo; só lê o que foi semeado. */
+window.__MB_DIAG={
+  counts:function(){
+    var bySp=TREE_SPECIES.map(function(sp){return{name:sp.name,
+      variants:sp.variants.map(function(v){return{label:v.label,n:0};}),n:0};});
+    var avenue=0;
+    TREE_ITEMS.forEach(function(it){
+      bySp[it.sp].n++;bySp[it.sp].variants[it.vi].n++;
+      if(it.avenue)avenue++;
+    });
+    return{trees:TREE_COUNT,avenue:avenue,bySpecies:bySp,
+      mushrooms:MUSHROOM_COUNT,rocks:ROCK_COUNT,rockBySize:ROCK_BY_SIZE,
+      rochedos:ROCHEDO_SITES.length,shrubs:SHRUB_COUNT,under:UNDER_COUNT,
+      detailAmp:DETAIL_AMP,softGL:SOFT_GL,touch:IS_TOUCH};
+  },
+  near:function(x,z,r){
+    var bySp=TREE_SPECIES.map(function(sp){return{name:sp.name,
+      variants:sp.variants.map(function(v){return{label:v.label,n:0};}),n:0};});
+    var n=0,avenue=0;
+    TREE_ITEMS.forEach(function(it){
+      var dx=it.x-x,dz=it.z-z;
+      if(dx*dx+dz*dz>r*r)return;
+      n++;bySp[it.sp].n++;bySp[it.sp].variants[it.vi].n++;
+      if(it.avenue)avenue++;
+    });
+    return{n:n,avenue:avenue,bySpecies:bySp};
+  },
+  teleport:function(x,z,heading){
+    player.x=x;player.z=z;player.yaw=-heading*Math.PI/180;
+    player.pitch=0.01;player.y=eyeHeight();
+    updateTreeLOD(x,z,true);updateShrubLOD(x,z,true);
+    updateRockLOD(x,z,true);updateUnderLOD(x,z,true);
+    return{x:player.x,z:player.z,heading:heading};
+  },
+  hideHud:function(hide){
+    document.querySelectorAll('.hud,#joyBase').forEach(
+      function(el){el.style.visibility=hide?'hidden':'';});
+  }
+};
+
 var compassStrip=document.getElementById('compassStrip');
 (function buildCompass(){
   var names={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SO',270:'O',315:'NO'};
@@ -15958,7 +16322,7 @@ function enterTest(){
   setTestView('tres');
   updateLOD(0,0,false);
   updateUnderLOD(0,0,true);
-  updateTreeLOD(0,0,true);
+  updateTreeLOD(0,0,true);updateShrubLOD(0,0,true);
   updateRockLOD(0,0,true);
 }
 function exitTest(){
@@ -15972,7 +16336,7 @@ function exitTest(){
   }
   updateLOD(player.x,player.z,false);
   updateUnderLOD(player.x,player.z,true);
-  updateTreeLOD(player.x,player.z,true);
+  updateTreeLOD(player.x,player.z,true);updateShrubLOD(player.x,player.z,true);
   updateRockLOD(player.x,player.z,true);
 }
 
@@ -16027,6 +16391,12 @@ if(typeof TORDO_VISTA!=='undefined'&&TORDO_VISTA){
 }
 var vistaIdx=0;
 var vistaBtn=document.getElementById('vistaBtn');
+  var moreBtn=document.getElementById('moreBtn');
+  if(moreBtn)moreBtn.addEventListener('click',function(){
+    var tb=document.getElementById('topBtns');
+    var open=tb.classList.toggle('open');
+    moreBtn.textContent=open?'✕':'···';
+  });
 function goVista(i){
   vistaIdx=((i%VISTAS.length)+VISTAS.length)%VISTAS.length;
   var v=VISTAS[vistaIdx];
@@ -16068,7 +16438,7 @@ function goVista(i){
   vistaBtn.textContent='VISTA: '+v.name+' ▸';
   updateLOD(player.x,player.z,false);
   updateUnderLOD(player.x,player.z,true);
-  updateTreeLOD(player.x,player.z,true);
+  updateTreeLOD(player.x,player.z,true);updateShrubLOD(player.x,player.z,true);
   updateRockLOD(player.x,player.z,true);
 }
 vistaBtn.addEventListener('click',function(){goVista(vistaIdx+1);});
@@ -18565,7 +18935,7 @@ function step(now){
     lodTimer+=dt;
     if(lodTimer>0.18){lodTimer=0;updateLOD(player.x,player.z,false,gameNow<4?1:2);}
     updateUnderLOD(player.x,player.z);
-    updateTreeLOD(player.x,player.z);
+    updateTreeLOD(player.x,player.z);updateShrubLOD(player.x,player.z);
     updateRockLOD(player.x,player.z);
     updateHUD(dt);
   }
@@ -18598,7 +18968,7 @@ function step(now){
       renderer.setPixelRatio(PIXEL_RATIO);
       renderer.setSize(window.innerWidth,window.innerHeight);
     }
-    perfEl.textContent=fps+' fps · '+renderer.info.render.calls+' draw calls · '+Math.round(renderer.info.render.triangles/1000)+'k triângulos · '+UNDER_COUNT+' arbustos/sub-bosque · '+GRASS_COUNT+' erva · '+FLOWER_COUNT+' flores · '+ROCK_COUNT+' pedras · '+ROCHEDO_SITES.length+' rochedos · '+(WORLD_ANIMAL_COUNT+TERRESTRE_COUNT+INSECT_COUNT)+' animais · '+TREE_COUNT+' árvores ('+AVENUE_COUNT+' nas aleias)';
+    perfEl.textContent=fps+' fps · '+renderer.info.render.calls+' draw calls · '+Math.round(renderer.info.render.triangles/1000)+'k triângulos · '+UNDER_COUNT+' sub-bosque · '+SHRUB_COUNT+' arbustos redondos · '+GRASS_COUNT+' erva · '+FLOWER_COUNT+' flores · '+ROCK_COUNT+' pedras · '+ROCHEDO_SITES.length+' rochedos · '+(WORLD_ANIMAL_COUNT+TERRESTRE_COUNT+INSECT_COUNT)+' animais · '+TREE_COUNT+' árvores ('+AVENUE_COUNT+' nas aleias)';
     fpsAcc=0;fpsN=0;fpsT=0;
   }
 }
@@ -18612,7 +18982,7 @@ try{
   camera.rotation.set(player.pitch,player.yaw,0);
   updateLOD(player.x,player.z,false,6);
   updateUnderLOD(player.x,player.z,true);
-  updateTreeLOD(player.x,player.z,true);
+  updateTreeLOD(player.x,player.z,true);updateShrubLOD(player.x,player.z,true);
   updateRockLOD(player.x,player.z,true);
   if(renderer.compileAsync){
     await Promise.race([renderer.compileAsync(scene,camera),
