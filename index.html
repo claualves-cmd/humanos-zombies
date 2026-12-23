@@ -489,7 +489,7 @@
 <div id="pauseOverlay" role="dialog" aria-label="Pausa">
   <div id="pauseCard">
     <h2>PAUSA</h2>
-    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios · animais separados · v100</p>
+    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · animais separados por quadrículas · v101</p>
     <div class="pauseBtns">
       <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
       <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
@@ -850,7 +850,7 @@
    demorar. buildWorld espera por __MB_DEPS_READY antes da
    primeira etapa; se falhar tudo, erro em portugues com
    RECARREGAR a forcar versao nova, sem ficar "a construir". */
-window.__MB_BOOT_VERSION='v100';
+window.__MB_BOOT_VERSION='v101';
 window.__MB_DEPS_READY=(function(){
   var btn=document.getElementById('enterBtn');
   function say(txt){if(btn)btn.textContent=txt;}
@@ -4398,7 +4398,7 @@ await (async function buildForest(){
   function pineCore(x,z){return standField(x,z,91.7,23.4);}
   function autumnCore(x,z){return standField(x,z,47.9,78.3);}
   /* 0 fora da mancha, 1 no núcleo; orla entre os dois */
-  function standK(core){return smoothstep(0.16,0.36,core);}
+  function standK(core){return smoothstep(0.20,0.335,core);}
   function partsToGeo(parts){
     var geo=new THREE.BufferGeometry();
     geo.setAttribute('position',
@@ -4525,11 +4525,16 @@ await (async function buildForest(){
        outonal têm manchas separadas — onde as duas se
        cruzam ganha a mais forte, sem salada de coníferas. */
     var pk=standK(pineCore(x,z)),ak=standK(autumnCore(x,z));
-    if(pk>=ak){w[0]=(0.55+w[0])*pk*pk*pk*5.4;w[1]*=0.10*ak;}
-    else{w[1]=(0.45+w[1])*ak*ak*ak*5.0;w[0]*=0.10*pk;}
+    /* correcção v101: fora da mancha a conífera é zero a
+       sério (antes a orla larga deixava 725 coníferas com
+       maioria de vizinhos folhosos e 314 quase sozinhas);
+       dentro, só a espécie da mancha mais forte nasce —
+       pinheiro e conífera escura não se misturam */
+    if(pk>=ak){w[0]=pk<0.42?0:(0.55+w[0])*Math.pow(pk,2.2)*6.2;w[1]=0;}
+    else{w[1]=ak<0.42?0:(0.45+w[1])*Math.pow(ak,2.2)*5.8;w[0]=0;}
     var conK=Math.max(pk,ak);
-    if(conK>0.36){ /* núcleo: folhosa só vestigial na orla interior */
-      var keep=1-smoothstep(0.36,0.85,conK)*0.97;
+    if(conK>0.30){ /* núcleo: folhosa só vestigial na orla interior */
+      var keep=1-smoothstep(0.30,0.72,conK)*0.99;
       for(var fspi=2;fspi<7;fspi++)w[fspi]*=keep;
     }
     var total=0,spi;
@@ -4585,12 +4590,122 @@ await (async function buildForest(){
     /* colisão no tronco: desliza ao longo dele, nunca prende */
     var col={x:x,z:z,r:Math.max(0.32,TRUNK_R[spIdx]*sx*0.95),
              top:item.y+sp.baseH*sy};
+    item.col=col;
     ROCK_COLLIDERS.push(col);
     var ckey=Math.floor(x/40)+','+Math.floor(z/40);
     if(!ROCK_GRID[ckey])ROCK_GRID[ckey]=[];
     ROCK_GRID[ckey].push(col);
     }
   }
+
+  /* Purificação dos pinhais (v101): a sementeira por pesos
+     deixa sempre uma orla estatística — pinheiros com
+     maioria de vizinhos folhosos dentro das manchas dos
+     outros. Aqui corrige-se árvore a árvore pela vizinhança
+     real (raio 22 m, a mesma da prova pinePurity): conífera
+     sem pelo menos 6 vizinhos coníferos ou sem maioria
+     conífera passa a folhosa da espécie dominante à volta;
+     folhosa enterrada no núcleo do pinhal (10+ vizinhos
+     coníferos e mais do dobro dos folhosos) passa a
+     conífera da mancha. Repete até estabilizar: no fim,
+     nenhum pinheiro vive isolado nem em minoria dentro de
+     carvalho/sobreiro/oliveira/cerejeira/jacarandá, e a
+     orla é a fronteira ondulada do campo, não uma salada.
+     Corre antes das aleias (nos dois sentidos) e outra vez
+     depois delas (só conífera→folhosa, contando já as
+     árvores da aleia), para a garantia valer no mapa final. */
+  var standNeighbours=null,standNeighboursN=0;
+  function buildStandNeighbours(){
+    var cell=22,grid={},i,j;
+    for(i=0;i<TREE_ITEMS.length;i++){
+      var it=TREE_ITEMS[i];
+      var k=Math.floor(it.x/cell)+','+Math.floor(it.z/cell);
+      if(!grid[k])grid[k]=[];
+      grid[k].push(i);
+    }
+    standNeighbours=new Array(TREE_ITEMS.length);
+    for(i=0;i<TREE_ITEMS.length;i++){
+      var a=TREE_ITEMS[i],list=[];
+      var cx=Math.floor(a.x/cell),cz=Math.floor(a.z/cell);
+      for(var gz=cz-1;gz<=cz+1;gz++)for(var gx=cx-1;gx<=cx+1;gx++){
+        var arr=grid[gx+','+gz];if(!arr)continue;
+        for(j=0;j<arr.length;j++){
+          if(arr[j]===i)continue;
+          var b=TREE_ITEMS[arr[j]];
+          var dx=b.x-a.x,dz=b.z-a.z;
+          if(dx*dx+dz*dz<22*22)list.push(arr[j]);
+        }
+      }
+      standNeighbours[i]=list;
+    }
+    standNeighboursN=TREE_ITEMS.length;
+  }
+  function purifyStands(allowBroadToConifer){
+    if(!standNeighbours||standNeighboursN!==TREE_ITEMS.length)
+      buildStandNeighbours();
+    var total=0;
+    /* só se reavalia quem pode mudar: coníferas e folhosas
+       com vizinhos coníferos; cada mudança acorda os
+       vizinhos para a ronda seguinte */
+    var active=new Set();
+    for(var ai=0;ai<TREE_ITEMS.length;ai++){
+      if(TREE_ITEMS[ai].sp<=1){active.add(ai);continue;}
+      var anb=standNeighbours[ai];
+      for(var aj=0;aj<anb.length;aj++)
+        if(TREE_ITEMS[anb[aj]].sp<=1){active.add(ai);break;}
+    }
+    for(var round=0;round<80&&active.size;round++){
+      var changes=[];
+      active.forEach(function(i){
+        var it=TREE_ITEMS[i],nb=standNeighbours[i];
+        var nc=0,nf=0,conBy=[0,0],broadBy=[0,0,0,0,0];
+        for(var j=0;j<nb.length;j++){
+          var sp2=TREE_ITEMS[nb[j]].sp;
+          if(sp2<=1){nc++;conBy[sp2]++;}
+          else{nf++;broadBy[sp2-2]++;}
+        }
+        if(it.sp<=1){
+          if(nc<6||nf>=nc){
+            var bestB=2,bestN=-1;
+            for(var b2=0;b2<5;b2++)
+              if(broadBy[b2]>bestN){bestN=broadBy[b2];bestB=b2+2;}
+            if(bestN<=0) /* clareira: folhosa do terreno */
+              bestB=it.y>70?2:((it.x*it.x+it.z*it.z<640*640&&
+                it.y<36)?(rand()<0.5?4:3):(rand()<0.5?4:2));
+            if(bestB>=5&&it.y>70)bestB=2;
+            if(bestB===3&&it.y>85)bestB=4;
+            changes.push([i,bestB]);
+          }
+        }else if(allowBroadToConifer&&nc>=10&&nc>nf*2.5){
+          changes.push([i,conBy[0]>=conBy[1]?0:1]);
+        }
+      });
+      if(!changes.length)break;
+      active=new Set();
+      changes.forEach(function(ch){
+        active.add(ch[0]);
+        standNeighbours[ch[0]].forEach(function(nb2){
+          active.add(nb2);});
+      });
+      total+=changes.length;
+      changes.forEach(function(ch){
+        var it=TREE_ITEMS[ch[0]],newSp=ch[1];
+        counts[it.sp*3+it.vi]--;
+        it.sp=newSp;
+        var sp=TREE_SPECIES[newSp],rv=rand();
+        it.vi=rv<sp.vw[0]?0:(rv<sp.vw[0]+sp.vw[1]?1:2);
+        counts[newSp*3+it.vi]++;
+        it.cr=sp.cr*it.sx;
+        if(newSp>=2)it.lean*=0.55;
+        if(it.col){
+          it.col.r=Math.max(0.32,TRUNK_R[newSp]*it.sx*0.95);
+          it.col.top=it.y+sp.baseH*it.sy;
+        }
+      });
+    }
+    return total;
+  }
+  purifyStands(true);
 
   /* ---------- aleias naturais nos caminhos e trilhos ----------
      A meio do mapa e ao longo das rotas, árvores dos dois lados
@@ -4671,19 +4786,17 @@ await (async function buildForest(){
     var plain=(x*x+z*z<640*640&&h<36);
     var vf=gridAt(gvf,x,z);
     var w;
-    /* aleia de folhosas de todas as cores; pinheiro só onde
-       a rota atravessa um pinhal — e aí a aleia é de pinhal,
-       não mista (veredicto 2026-12-23) */
+    /* aleia só de folhosas de todas as cores, sem excepção
+       (v101: antes 131 coníferas de aleia, misturadas com
+       folhosas ao longo do caminho). Onde a rota atravessa
+       um pinhal nem se planta aleia: quem ladeia o caminho
+       é o próprio pinhal, e a aleia de folhosas recomeça
+       à saída da mancha */
     if(h>72||slope>0.30)w=[0,0,34,5,20,5,4];
     else if(plain)w=[0,0,24,25,26,(li&&li.q<2.4)?13:11,12];
     else if(vf>0.42||h<34)w=[0,0,31,14,18,(li&&li.q<2.6)?16:13,13];
     else w=[0,0,32,12,24,10,9];
-    var pk=standK(pineCore(x,z)),ak=standK(autumnCore(x,z));
-    if(pk>0.45&&pk>=ak){w[0]=pk*pk*130;w[1]=0;
-      for(var i=2;i<7;i++)w[i]*=1-smoothstep(0.45,0.9,pk)*0.92;}
-    else if(ak>0.45){w[1]=ak*ak*120;w[0]=0;
-      for(var j=2;j<7;j++)w[j]*=1-smoothstep(0.45,0.9,ak)*0.92;}
-    return w;
+    return w; /* w[0]=w[1]=0 sempre: pinheiro não entra em aleia */
   }
   function pickWeighted(w){
     var total=0,i;
@@ -4703,12 +4816,8 @@ await (async function buildForest(){
       var spIdx=rand()<(companion?0.55:0.45)?dominant
         :pickWeighted(avenueWeights(px,pz,h0,slope0,li0));
       /* a espécie acompanha o terreno quando o troço muda de
-         zona; conífera da aleia só dentro da sua mancha —
-         dominante de pinhal não arrasta pinheiros para fora */
-      if(spIdx===0&&standK(pineCore(px,pz))<=0.45)
-        spIdx=pickWeighted([0,0,34,8,24,6,5]);
-      if(spIdx===1&&standK(autumnCore(px,pz))<=0.45)
-        spIdx=pickWeighted([0,0,34,8,24,6,5]);
+         zona; conífera nunca entra na aleia */
+      if(spIdx<2)spIdx=pickWeighted([0,0,34,8,24,6,5]);
       if(h0>92&&spIdx>=3)spIdx=2;
       if(spIdx>=5&&h0>70)spIdx=2;
       if(spIdx===3&&slope0>0.34)spIdx=rand()<0.5?4:2;
@@ -4749,6 +4858,11 @@ await (async function buildForest(){
         x+=nx*side*push;z+=nz*side*push;
       }
       if(Math.abs(x)>1215||Math.abs(z)>1215)continue;
+      /* dentro do pinhal não há aleia de folhosas a furar a
+         mancha: o caminho atravessa o pinhal ladeado por
+         pinheiros da floresta */
+      if(standK(pineCore(x,z))>0.42||
+         standK(autumnCore(x,z))>0.42)continue;
       if(x*x+z*z<92*92)continue;               /* campo de testes livre */
       var jdx=x-JUNCTION[0],jdz=z-JUNCTION[1];
       if(jdx*jdx+jdz*jdz<24*24)continue;        /* largo livre */
@@ -4829,6 +4943,9 @@ await (async function buildForest(){
   }
   for(var api=0;api<PATHS.length;api++)plantAvenue(PATHS[api],false);
   for(var ati=0;ati<TRAILS.length;ati++)plantAvenue(TRAILS[ati],true);
+  /* segunda purificação, já com as aleias plantadas: garante
+     a vizinhança final de cada conífera no mapa que se joga */
+  purifyStands(false);
 
   /* ---------- malhas instanciadas e LOD por distância ---------- */
   var meshes=[]; /* (espécie*3+variação)*2 + nível */
@@ -11799,28 +11916,88 @@ await yieldFrame('casa 1');
    referência de perto. */
 var WORLD_ANIMALS=[],ANIMAL_FLOCKS=[],TORDO_PARTIES=[],
     DUCK_GROUPS=[],WORLD_ANIMAL_COUNT=0,TORDO_VISTA=null;
-/* Centros dos grupos de animais (veredicto 2026-12-23: "todos
-   os animais havia de estar bem separados no mapa"): registo
-   comum a aves, terrestres e insetos — cada grupo novo nasce
-   longe dos centros já registados, sem amontoados de várias
-   espécies no mesmo sítio nem zonas mortas enormes. Grupos
-   naturais por espécie continuam (bandos, varas, colónias);
-   o que se separa são os centros. Sem pontos no mini-mapa. */
-var ANIMAL_CENTERS=[];
-function centerPenalty(x,z,minD,weight){
-  var pen=0;
-  for(var i=0;i<ANIMAL_CENTERS.length;i++){
-    var c=ANIMAL_CENTERS[i];
+/* Centros e sítios dos grupos de animais (veredicto
+   2026-12-23: "todos os animais havia de estar bem
+   separados no mapa"; correcção v101 depois da prova
+   registar distância mínima de 3 m e 17 quadrículas
+   vazias): registo comum a aves, terrestres e insetos.
+   Dois níveis honestos, sem mascarar proximidades:
+   - ANIMAL_CENTERS: UM centro por grupo (partida de
+     torcazes, seguida de tordos, grupo de patos do lago,
+     território de pisco, colónia/vara/grupo/território,
+     prado de borboletas, patrulha de libelinhas do lago).
+     É sobre estes centros distintos que se medem
+     distâncias e cobertura das 100 quadrículas.
+   - ANIMAL_SITES: todos os sítios onde um grupo ancora
+     (os 3 sítios da partida, comida e dormida da seguida,
+     ...). Sub-sítios do mesmo grupo não contam como
+     centros, mas contam para o afastamento: nenhum grupo
+     novo nasce em cima do sítio secundário de outro.
+   Cada grupo novo nasce longe dos sítios já registados e
+   com bónus por quadrícula vazia ou pouco povoada, para
+   não haver amontoados nem zonas mortas enormes. Grupos
+   naturais por espécie continuam (bandos, varas,
+   colónias). Sem pontos no mini-mapa. */
+var ANIMAL_CENTERS=[],ANIMAL_SITES=[],_animalGroupSeq=0;
+var CELL_CENTER_COUNTS=new Array(100).fill(0);
+function newAnimalGroup(kind){
+  return kind+'#'+(++_animalGroupSeq);
+}
+function registerSite(kind,group,x,z){
+  ANIMAL_SITES.push({kind:kind,group:group,x:x,z:z});
+}
+function registerCenterOnly(kind,group,x,z){
+  ANIMAL_CENTERS.push({kind:kind,group:group,x:x,z:z});
+  CELL_CENTER_COUNTS[clamp(Math.floor((z+HALF)/250),0,9)*10+
+    clamp(Math.floor((x+HALF)/250),0,9)]++;
+}
+function registerCenter(kind,group,x,z){
+  registerCenterOnly(kind,group,x,z);
+  registerSite(kind,group,x,z);
+}
+function nearestSiteDist(x,z,excludeGroup){
+  var best2=1e18;
+  for(var i=0;i<ANIMAL_SITES.length;i++){
+    var c=ANIMAL_SITES[i];
+    if(excludeGroup&&c.group===excludeGroup)continue;
     var dx=x-c.x,dz=z-c.z,d2=dx*dx+dz*dz;
+    if(d2<best2)best2=d2;
+  }
+  return Math.sqrt(best2);
+}
+/* custo de nascer aqui: vizinhos dentro de minD pesam ao
+   quadrado e há um núcleo duro — a menos de metade de
+   minD o custo dispara, para nenhum centro cair a 3 m de
+   outro por o habitat compensar no papel */
+function siteScore(x,z,minD,weight,excludeGroup){
+  var pen=0,nd=1e9,w=weight||3;
+  for(var i=0;i<ANIMAL_SITES.length;i++){
+    var c=ANIMAL_SITES[i];
+    if(excludeGroup&&c.group===excludeGroup)continue;
+    var dx=x-c.x,dz=z-c.z,d2=dx*dx+dz*dz;
+    if(d2<nd*nd)nd=Math.sqrt(d2);
     if(d2<minD*minD){
-      var d=Math.sqrt(d2),k=(minD-d)/minD;
-      pen+=k*k*(weight||3);
+      var k=(minD-Math.sqrt(d2))/minD;
+      pen+=k*k*w;
     }
   }
+  if(nd<minD*0.5)pen+=(minD*0.5-nd)*0.14*(w/4);
   return pen;
 }
-function registerCenter(kind,x,z){
-  ANIMAL_CENTERS.push({kind:kind,x:x,z:z});
+function centerPenalty(x,z,minD,weight,excludeGroup){
+  return siteScore(x,z,minD,weight,excludeGroup);
+}
+/* centros já registados na quadrícula de 250 m do
+   candidato (um por grupo — sub-sítios não inflam a
+   contagem): quadrícula vazia não custa nada, quadrícula
+   cheia custa cada vez mais. É isto que espalha os grupos
+   pelas 100 quadrículas em vez de os deixar fugir só uns
+   dos outros para o mesmo canto bom */
+function coveragePenalty(x,z){
+  var n=CELL_CENTER_COUNTS[
+    clamp(Math.floor((z+HALF)/250),0,9)*10+
+    clamp(Math.floor((x+HALF)/250),0,9)];
+  return n*0.42+n*n*0.17;
 }
 var ANIMAL_TIME={value:0};
 var updateWorldAnimals=function(){};
@@ -12186,19 +12363,20 @@ await yieldFrame('animais no mapa');
     var y=tree.y+TREE_SPECIES[tree.sp].baseH*tree.sy*hFrac;
     return {x:x,y:y,z:z};
   }
-  function findField(cx,cz,r){
+  function findField(cx,cz,r,group){
     var best=null,bestScore=1e9;
-    for(var i=0;i<90;i++){
+    for(var i=0;i<170;i++){
       var a=rand()*Math.PI*2,d=Math.sqrt(rand())*r;
       var x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;
       if(x*x+z*z<125*125)continue;          /* campo de testes livre */
+      if(Math.abs(x)>HALF-55||Math.abs(z)>HALF-55)continue;
       var li=lakeInfo(x,z);
       if(li&&li.q<1.30)continue;            /* fora da água */
       var h=terrainHeight(x,z);
-      if(h>75)continue;
+      if(h>100)continue;
       var score=gridAt(gforest,x,z)*2.2+gridAt(gslope,x,z)*2.6+
         Math.max(0,9-nearestPath(x,z,12).d)*0.08+d/r*0.25+
-        centerPenalty(x,z,150,4.5);
+        siteScore(x,z,175,7.5,group)+coveragePenalty(x,z)*0.95;
       if(score<bestScore){bestScore=score;best={x:x,z:z};}
     }
     return best||{x:cx,z:cz};
@@ -12418,7 +12596,13 @@ await yieldFrame('animais no mapa');
     [[700,330],[980,700],2],      /* sudeste */
     [[-900,-650],[-520,-430],2],  /* noroeste alto */
     [[-850,650],[-520,430],2],    /* sudoeste */
-    [[-120,690],[250,980],2]      /* sul */
+    [[-120,690],[250,980],2],     /* sul */
+    /* corredores das bordas (v101): as quadrículas de fora
+       ficavam vazias porque nenhuma âncora lá chegava */
+    [[-1020,180],[-770,-70],1],   /* orla poente */
+    [[1050,620],[820,300],1],     /* orla nascente sul */
+    [[-350,1050],[120,820],1],    /* orla sul */
+    [[520,-1020],[250,-760],1]    /* orla norte */
   ];
   var TORCAZ_SIZES=[];
   (function(){
@@ -12436,15 +12620,17 @@ await yieldFrame('animais no mapa');
      o mesmo campo a ±30 m — amontoado) e centro registado
      para as outras espécies nascerem longe daqui */
   var torcazSiteUse={};
-  function torcazSite(anchor){
+  function torcazSite(anchor,group){
     var key=anchor[0]+','+anchor[1];
     var use=torcazSiteUse[key]=(torcazSiteUse[key]||0)+1;
     var ang=use*2.39996; /* ângulo de ouro: nunca repete rumo */
     var rad=use===1?0:55+42*Math.sqrt(use-1);
-    var ax=clamp(anchor[0]+Math.cos(ang)*rad,-1080,1080);
-    var az=clamp(anchor[1]+Math.sin(ang)*rad,-1080,1080);
-    var f=findField(ax,az,85);
-    registerCenter('torcaz',f.x,f.z);
+    var ax=clamp(anchor[0]+Math.cos(ang)*rad,-1120,1120);
+    var az=clamp(anchor[1]+Math.sin(ang)*rad,-1120,1120);
+    /* âncora partilhada alarga a procura: sítios da mesma
+       âncora não se empilham, espalham-se pelo campo */
+    var f=findField(ax,az,Math.min(85+use*14,185),group);
+    registerSite('torcaz',group,f.x,f.z);
     return {x:f.x,z:f.z,trees:treesNear(f.x,f.z,95)};
   }
   TORCAZ_SIZES.forEach(function(n,pi){
@@ -12461,9 +12647,15 @@ await yieldFrame('animais no mapa');
     var side3=rand()<0.5?-1:1,off3=rr(130,240);
     var third=[clamp(mx3-dz3/dl3*off3*side3+rr(-60,60),-1050,1050),
                clamp(mz3+dx3/dl3*off3*side3+rr(-60,60),-1050,1050)];
-    var sites=[torcazSite(corr[0]),torcazSite(corr[1]),
-               torcazSite(third)];
+    var flockGroup=newAnimalGroup('torcaz');
+    var sites=[torcazSite(corr[0],flockGroup),
+               torcazSite(corr[1],flockGroup),
+               torcazSite(third,flockGroup)];
     var startIdx=pi%2;
+    /* um centro por partida (o sítio de arranque); os outros
+       dois sítios contam só para o afastamento dos outros */
+    registerCenterOnly('torcaz',flockGroup,
+      sites[startIdx].x,sites[startIdx].z);
     /* ritmo espacado mas generoso (2026-12-22): paragens
        ~2,6x mais longas e irregulares; maior vazio numa
        boa passagem na casa dos ~60 s, sem esvaziar a sessao */
@@ -12540,7 +12732,7 @@ await yieldFrame('animais no mapa');
   var DUCK_COUNTS=[14,12,10,12,14,16]; /* NW, Norte, Este, Sul, SW, Planície */
   var COVE_PATTERN=[0,1,0,2,0,3,1,2];
   LAKES.forEach(function(L,li){
-    registerCenter('pato',L.x,L.z);
+    registerCenter('pato',newAnimalGroup('pato'),L.x,L.z);
     var group={lake:L,birds:[],t:rr(40,120)+li*14,coves:duckCoves(L)};
     var n=DUCK_COUNTS[li];
     for(var pi2=0;pi2<n/2;pi2++){
@@ -12580,39 +12772,80 @@ await yieldFrame('animais no mapa');
     DUCK_GROUPS.push(group);
   });
 
-  /* ----- piscos: territórios espaçados, um a um ----- */
+  /* ----- piscos: territórios espaçados, um a um -----
+     Redistribuição v101: o pisco é a espécie flexível
+     (mato, margens, casas, orlas de todo o mapa), por isso
+     é ele que fecha as quadrículas que as outras espécies
+     não alcançam. Cada território nasce do melhor de
+     centenas de candidatos — junto a árvores, à volta das
+     casas/lagos/palanques, ou apontado de propósito a uma
+     quadrícula vazia ou pouco povoada — com distância
+     mínima dura aos sítios dos outros grupos e território
+     próprio face aos outros piscos. Antes bastava uma
+     penalidade mole e havia piscos a poucos metros de
+     centros alheios e bordas inteiras sem ninguém. */
   var robinAnchors=[[CASA1.x,CASA1.z],[CASA2.x,CASA2.z],
     [CASA3.x,CASA3.z],[CAMP.x,CAMP.z],[30,215],[150,-290]];
   PALANQUE_SITES.forEach(function(s){robinAnchors.push([s.x,s.z]);});
   LAKES.forEach(function(L){robinAnchors.push([L.x,L.z]);});
   var robinHomes=[];
+  function robinCellCounts(){
+    return CELL_CENTER_COUNTS.slice();
+  }
   for(var ri=0;ri<72;ri++){
-    var home=null;
-    for(var attempt=0;attempt<110&&!home;attempt++){
-      var cx,cz;
-      if(rand()<0.45){
+    var home=null,bestScore=1e9,fallback=null,fbScore=1e9;
+    var cellCounts=robinCellCounts();
+    var lowCells=[];
+    for(var ci2=0;ci2<100;ci2++)lowCells.push(ci2);
+    lowCells.sort(function(a,b){return cellCounts[a]-cellCounts[b];});
+    lowCells=lowCells.slice(0,26);
+    for(var attempt=0;attempt<300;attempt++){
+      var cx,cz,roll=rand();
+      if(roll<0.34){
+        /* apontado a quadrícula vazia/pouco povoada */
+        var cell=pick(lowCells);
+        cx=-HALF+(cell%10)*250+rr(18,232);
+        cz=-HALF+Math.floor(cell/10)*250+rr(18,232);
+        var nearT=treesNear(cx,cz,42);
+        if(nearT.length){
+          var tt=pick(nearT);
+          cx=tt.x+rr(-15,15);cz=tt.z+rr(-15,15);
+        }
+      }else if(roll<0.62){
         var anchor=pick(robinAnchors);
-        var aa=rand()*Math.PI*2,dd=rr(14,130);
+        var aa=rand()*Math.PI*2,dd=rr(16,150);
         cx=anchor[0]+Math.cos(aa)*dd;cz=anchor[1]+Math.sin(aa)*dd;
       }else if(TREE_ITEMS.length){
         var tree=pick(TREE_ITEMS);
         cx=tree.x+rr(-14,14);cz=tree.z+rr(-14,14);
       }else break;
       if(cx*cx+cz*cz<115*115)continue;
+      if(Math.abs(cx)>HALF-45||Math.abs(cz)>HALF-45)continue;
       var li2=lakeInfo(cx,cz);
       if(li2&&li2.q<1.10)continue;
       var hh=terrainHeight(cx,cz);
-      if(hh>130||gridAt(gslope,cx,cz)>0.48)continue;
-      var spaced=centerPenalty(cx,cz,58,1)<0.35;
-      for(var rj=0;rj<robinHomes.length&&spaced;rj++){
+      if(hh>138||gridAt(gslope,cx,cz)>0.50)continue;
+      if(treesNear(cx,cz,30).length<2)continue; /* mato a sério */
+      var nd=nearestSiteDist(cx,cz);
+      var ndPisco=1e9;
+      for(var rj=0;rj<robinHomes.length;rj++){
         var rdx=cx-robinHomes[rj][0],rdz=cz-robinHomes[rj][1];
-        if(rdx*rdx+rdz*rdz<52*52){spaced=false;break;}
+        var rd=Math.hypot(rdx,rdz);
+        if(rd<ndPisco)ndPisco=rd;
       }
-      if(spaced)home={x:cx,z:cz};
+      var score=siteScore(cx,cz,100,3.4)+coveragePenalty(cx,cz)*1.25+
+        Math.abs(gridAt(gforest,cx,cz)-0.38)*1.1+
+        gridAt(gslope,cx,cz)*1.4;
+      if(nd>=46&&ndPisco>=64&&score<bestScore){
+        bestScore=score;home={x:cx,z:cz};
+      }else if(nd>=36&&ndPisco>=52&&score<fbScore){
+        fbScore=score;fallback={x:cx,z:cz};
+      }
     }
+    if(!home)home=fallback;
     if(!home)continue;
     robinHomes.push([home.x,home.z]);
-    registerCenter('pisco',home.x,home.z);
+    registerCenter('pisco',newAnimalGroup('pisco'),home.x,home.z);
     var rb=addBird('pisco','pisco',home.x,terrainHeight(home.x,home.z),
       home.z);
     rb.homeX=home.x;rb.homeZ=home.z;rb.homeR=11;
@@ -12663,10 +12896,13 @@ await yieldFrame('animais no mapa');
     });
     return sites;
   }
-  var oliveSites=speciesSites(3,60,240,9,7);
-  if(oliveSites.length<4)oliveSites=speciesSites(3,60,200,9,4);
-  var roostSites=speciesSites(0,55,380,5,8);
-  if(roostSites.length<3)roostSites=speciesSites(0,55,300,5,5);
+  /* mais olivais e mais dormidas, mais espalhados (v101):
+     com 9 olivais e 5 dormidas as 30 seguidas empilhavam-se
+     nos mesmos sítios — dormidas a 4 m umas das outras */
+  var oliveSites=speciesSites(3,60,175,14,6);
+  if(oliveSites.length<6)oliveSites=speciesSites(3,60,150,14,4);
+  var roostSites=speciesSites(0,55,240,9,7);
+  if(roostSites.length<5)roostSites=speciesSites(0,55,190,9,5);
   /* rede de segurança (não devia acontecer): sítios antigos */
   if(!oliveSites.length)oliveSites=[{x:27,z:224,
     trees:treesNear(27,224,55),n:0}];
@@ -12738,17 +12974,43 @@ await yieldFrame('animais no mapa');
       'ground',delay);
     b.t=rr(10,30);
   }
+  /* sub-sítio da seguida dentro do olival/pinhal: escolhido
+     entre muitos candidatos pelo afastamento aos sítios dos
+     outros grupos (e aos da própria seguida), junto às
+     árvores da espécie — seguidas que partilham o olival
+     comem em cantos diferentes, não umas em cima das outras */
+  function pickTordoSub(site,spIdx){
+    var best=null,bestScore=1e9;
+    for(var i=0;i<260;i++){
+      var a=rand()*Math.PI*2,d=8+92*Math.sqrt(rand());
+      var x=site.x+Math.cos(a)*d,z=site.z+Math.sin(a)*d;
+      if(Math.abs(x)>HALF-50||Math.abs(z)>HALF-50)continue;
+      var li=lakeInfo(x,z);
+      if(li&&li.q<1.12)continue;
+      if(terrainHeight(x,z)>165)continue;
+      var nearSp=0,near=treesNear(x,z,36);
+      for(var j=0;j<near.length;j++)if(near[j].sp===spIdx)nearSp++;
+      if(nearSp<1)continue;
+      var nd=nearestSiteDist(x,z);
+      var score=siteScore(x,z,135,9.5)+coveragePenalty(x,z)*0.8+
+        (nd<58?(58-nd)*0.85:0)-Math.min(nd,120)*0.012+d*0.004;
+      if(score<bestScore){bestScore=score;best={x:x,z:z};}
+    }
+    return best||{x:site.x,z:site.z};
+  }
   function tordoCommute(party,mode){
     party.mode=mode;
     var n=party.birds.length;
     party.t=mode==='feed'?
       (n===1?rr(65,140):n===2?rr(80,170):rr(105,225)):
       (n===1?rr(52,118):n===2?rr(68,150):rr(92,200));
-    if(mode==='feed'){
-      party.feed=pick(party.feedSites);
-      var sa=rand()*Math.PI*2,sr=rr(10,44);
-      party.feedSub={x:party.feed.x+Math.cos(sa)*sr,
-                     z:party.feed.z+Math.sin(sa)*sr};
+    if(mode==='feed'&&party.feedOptions&&party.feedOptions.length>1){
+      /* alterna entre os dois cantos de olival registados da
+         seguida — nada de sub-sítio novo ao acaso a cair em
+         cima de outro grupo a meio do jogo */
+      if(rand()<0.62)party.feedOpt=1-party.feedOpt;
+      var opt=party.feedOptions[party.feedOpt];
+      party.feed=opt.site;party.feedSub=opt.sub;
     }
     party.birds.forEach(function(b,i){
       if(b.huntState)return;
@@ -12785,29 +13047,44 @@ await yieldFrame('animais no mapa');
      e 6 quartetos — sozinhos ou seguidos, nunca bando */
   var PARTY_SIZES=[1,2,3,1,2,4,1,3,2,1,3,2,4,1,2,3,
     1,4,2,3,1,2,4,3,1,2,3,4,3,4];
+  var oliveUse=oliveSites.map(function(){return 0;});
+  var roostUse=roostSites.map(function(){return 0;});
   PARTY_SIZES.forEach(function(n,pi){
     var feed=oliveSites[pi%oliveSites.length];
-    /* dormida mais perto desse olival: ida e volta curta */
-    var roost=roostSites[0],bestD=1e18;
-    roostSites.forEach(function(r){
-      var d=Math.hypot(r.x-feed.x,r.z-feed.z);
-      if(d<bestD){bestD=d;roost=r;}
+    oliveUse[pi%oliveSites.length]++;
+    /* dormida perto desse olival mas equilibrada: sem isto
+       metade das seguidas dormia no mesmo pinhal */
+    var roost=roostSites[0],bestD=1e18,roostIdx=0;
+    roostSites.forEach(function(r,ri3){
+      var d=Math.hypot(r.x-feed.x,r.z-feed.z)+roostUse[ri3]*230;
+      if(d<bestD){bestD=d;roost=r;roostIdx=ri3;}
     });
-    /* olivais da seguida: os mais perto da dormida */
-    var feedSites=oliveSites.slice().sort(function(a,b){
-      return Math.hypot(a.x-roost.x,a.z-roost.z)
-            -Math.hypot(b.x-roost.x,b.z-roost.z);
-    }).slice(0,Math.min(3,oliveSites.length));
-    var subAng=pi*2.39996+Math.floor(pi/Math.max(oliveSites.length,1))*1.13,
-        subRad=22+19*Math.sqrt(pi%9);
+    roostUse[roostIdx]++;
+    /* segundo olival da seguida: perto da dormida e pouco
+       usado pelas outras seguidas */
+    var feed2=feed,bestF=1e18,feed2Idx=pi%oliveSites.length;
+    oliveSites.forEach(function(o,oi){
+      if(o===feed)return;
+      var d=Math.hypot(o.x-roost.x,o.z-roost.z)+oliveUse[oi]*260;
+      if(d<bestF){bestF=d;feed2=o;feed2Idx=oi;}
+    });
+    oliveUse[feed2Idx]++;
+    var feedSites=[feed,feed2];
+    var partyGroup=newAnimalGroup('tordo');
+    var feedSub0=pickTordoSub(feed,3);
+    registerSite('tordo',partyGroup,feedSub0.x,feedSub0.z);
+    var feedSub1=pickTordoSub(feed2,3);
+    registerSite('tordo',partyGroup,feedSub1.x,feedSub1.z);
+    var roostSub=pickTordoSub(roost,0);
+    registerSite('tordo-dormida',partyGroup,roostSub.x,roostSub.z);
     var party={birds:[],mode:'feed',t:rr(30,130)+pi*3.4,alarmCool:0,
-      roost:roost,feed:feed,feedSites:feedSites,
-      feedSub:{x:feed.x+Math.cos(subAng)*subRad,
-               z:feed.z+Math.sin(subAng)*subRad},
-      roostSub:{x:roost.x+Math.cos(subAng+1.7)*subRad,
-                z:roost.z+Math.sin(subAng+1.7)*subRad}};
-    registerCenter('tordo',party.feedSub.x,party.feedSub.z);
-    registerCenter('tordo-dormida',party.roostSub.x,party.roostSub.z);
+      roost:roost,feed:feed,feedSites:feedSites,feedOpt:0,
+      feedOptions:[{site:feed,sub:feedSub0},
+                   {site:feed2,sub:feedSub1}],
+      feedSub:feedSub0,roostSub:roostSub};
+    /* um centro por seguida; comida alternativa e dormida
+       são sítios do mesmo grupo, não centros independentes */
+    registerCenterOnly('tordo',partyGroup,feedSub0.x,feedSub0.z);
     /* arranque: maioria a comer nas oliveiras, alguns na
        dormida, e umas seguidas a levantar pouco depois de
        entrar, para se ver o vai-e-vem logo */
@@ -15329,18 +15606,18 @@ await yieldFrame('terrestres no mapa');
      por todo o lado mas longe das outras tocas */
   function findSpot(cx,cz,r,forestTarget){
     var best=null,bestScore=1e9;
-    for(var i=0;i<110;i++){
+    for(var i=0;i<200;i++){
       var a=rand()*Math.PI*2,d=Math.sqrt(rand())*r;
       var x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;
       if(x*x+z*z<135*135)continue;
-      if(Math.abs(x)>HALF-90||Math.abs(z)>HALF-90)continue;
+      if(Math.abs(x)>HALF-55||Math.abs(z)>HALF-55)continue;
       var li=lakeInfo(x,z);
       if(li&&li.q<1.22)continue;
-      if(terrainHeight(x,z)>95)continue;
+      if(terrainHeight(x,z)>140)continue;
       var score=Math.abs(gridAt(gforest,x,z)-forestTarget)*2.4+
         gridAt(gslope,x,z)*3.0+
         Math.max(0,16-nearestPath(x,z,20).d)*0.05+d/r*0.3+
-        centerPenalty(x,z,150,4);
+        siteScore(x,z,180,7.5)+coveragePenalty(x,z)*1.05;
       if(score<bestScore){bestScore=score;best={x:x,z:z};}
     }
     return best||{x:cx,z:cz};
@@ -15349,29 +15626,30 @@ await yieldFrame('terrestres no mapa');
      baixa — o núcleo fechado começa ~0.36), a 26-75 m de um
      caminho/trilho, fora da água e das escarpas. Sem isto os
      grupos nasciam no mato fechado e ninguém os via. */
-  function findVisibleSpot(cx,cz,forestTarget){
+  function findVisibleSpot(cx,cz,forestTarget,maxH){
     var best=null,bestScore=1e9;
-    for(var i=0;i<320;i++){
-      var a=rand()*Math.PI*2,d=Math.sqrt(rand())*165;
+    for(var i=0;i<400;i++){
+      var a=rand()*Math.PI*2,d=Math.sqrt(rand())*198;
       var x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;
       if(x*x+z*z<150*150)continue;
-      if(Math.abs(x)>HALF-80||Math.abs(z)>HALF-80)continue;
+      if(Math.abs(x)>HALF-55||Math.abs(z)>HALF-55)continue;
       var li=lakeInfo(x,z);
       if(li&&li.q<1.28)continue;
-      if(terrainHeight(x,z)>95)continue;
+      if(terrainHeight(x,z)>(maxH||115))continue;
       if(gridAt(gslope,x,z)>0.38)continue;
       if(inYards(x,z,6))continue;
       var forest=gridAt(gforest,x,z);
       var pd=Math.min(nearestPath(x,z,150).d,
         nearestTrail(x,z,150).d);
       var pathPen=pd<18?(18-pd)*0.06:
-        (pd>85?(pd-85)*0.012:0);
-      /* longe dos centros de outros grupos (aves incluídas):
-         é isto que acaba com várias espécies empilhadas */
+        (pd>100?(pd-100)*0.010:0);
+      /* longe dos sítios de outros grupos (aves incluídas) e
+         com bónus de quadrícula vazia: é isto que acaba com
+         várias espécies empilhadas e com as zonas mortas */
       var score=Math.abs(forest-forestTarget)*3.0+
         Math.max(0,forest-0.48)*4.0+
-        gridAt(gslope,x,z)*2.2+pathPen+d/165*0.35+
-        centerPenalty(x,z,200,6);
+        gridAt(gslope,x,z)*2.2+pathPen+d/198*0.35+
+        siteScore(x,z,218,9.5)+coveragePenalty(x,z)*1.2;
       if(score<bestScore){bestScore=score;best={x:x,z:z};}
     }
     return best||findSpot(cx,cz,120,forestTarget);
@@ -15398,8 +15676,9 @@ await yieldFrame('terrestres no mapa');
     return a;
   }
   function makeGroup(sp,cx,cz,forest,homeR){
-    var spot=findVisibleSpot(cx,cz,forest);
-    registerCenter(sp,spot.x,spot.z);
+    var spot=findVisibleSpot(cx,cz,forest,
+      sp==='coelho'?100:142);
+    registerCenter(sp,newAnimalGroup(sp),spot.x,spot.z);
     var g={sp:sp,cx:spot.x,cz:spot.z,hx:spot.x,hz:spot.z,
       homeR:homeR||SPECIES[sp].homeR,members:[],t:rr(2,25),
       tx:spot.x,tz:spot.z,fleeT:0,heading:rand()*Math.PI*2};
@@ -15454,18 +15733,18 @@ await yieldFrame('terrestres no mapa');
   (function(){
     var coelhoA=[[-110,350],[95,300],[260,180],[-180,120],[90,-40],
      [300,-120],[-260,-210],[520,240],[-420,420],[700,330],
-     [-650,120],[120,760],[-80,920],[880,560],[-820,-420],
-     [420,-560],[-120,-620],[980,-260]];
+     [-1060,80],[120,760],[-80,920],[1060,700],[-820,-420],
+     [420,-560],[-120,-620],[1060,-320]];
     var javaliVA=[[-260,520],[380,420],[-520,-180],[620,-180],
      [-760,620],[820,180],[-240,-760],[760,-620]];
     var javaliMA=[[-40,560],[210,120],[-340,40],[480,80],
-     [-620,-300],[240,-380],[560,-480],[-920,240],[940,700],
-     [-980,-700],[60,-880],[1020,-80]];
+     [-620,-300],[240,-380],[560,-480],[-920,240],[1080,880],
+     [-1080,-820],[60,-880],[1020,-80]];
     var veadoA=[[-170,290],[330,330],[-80,-180],[430,-320],
      [-420,-300],[720,470],[-620,520],[180,700],[-720,-620],
-     [840,-420]];
+     [1040,-520]];
     var raposaA=[[-230,430],[560,300],[-120,-420],[760,-300],
-     [-820,300],[240,560],[-560,-80],[920,120],[40,-720]];
+     [-820,300],[240,560],[-560,-80],[1070,180],[40,-720]];
     for(var i=0;i<18;i++){
       if(coelhoA[i])GROUP_SPECS.push({sp:'coelho',a:coelhoA[i],
         forest:0.18,homeR:18,counts:{M:1,F:2,C:2},spread:8});
@@ -16032,14 +16311,19 @@ await yieldFrame('terrestres no mapa');
     'borboletaAmarela','borboletaCastanha'];
   /* 24 prados de borboletas x 4 (antes 12 x 8 amontoados),
      centros registados e afastados dos outros grupos */
-  var bflyAnchors=[[-120,430],[240,360],[-430,210],[520,90],
+  /* âncoras redistribuídas v101: saem os prados do centro
+     já cheio, entram as bordas e cantos que estavam vazios
+     (A5/A7/A8 poente, J7 nascente, D1/F1/G1 norte, H9/H10/
+     I10 sul) — mesmos 24 prados x 4 */
+  var bflyAnchors=[[-1080,-1080],[1080,-1080],[-430,210],[520,90],
     [-270,-170],[190,-410],[60,620],[-620,430],[430,-300],
-    [120,120],[-60,300],[660,360],[-880,-80],[-520,-560],
-    [80,-820],[560,-700],[920,-420],[980,240],[760,760],
-    [300,980],[-360,860],[-900,760],[-760,-760],[420,620]];
+    [-1080,430],[-1060,680],[660,360],[-1080,-180],[-520,-560],
+    [-320,-1080],[420,-1080],[920,-420],[1080,620],[700,880],
+    [620,1080],[-360,860],[-900,760],[-760,-760],[880,1040]];
   bflyAnchors.forEach(function(c){
-    var spot=findSpot(c[0],c[1],110,0.22);
-    registerCenter('borboleta',spot.x,spot.z);
+    var spot=findSpot(c[0],c[1],138,0.22);
+    registerCenter('borboleta',newAnimalGroup('borboleta'),
+      spot.x,spot.z);
     for(var i=0;i<4;i++){
       var x=spot.x+rr(-34,34),z=spot.z+rr(-34,34);
       if(!dryPoint(x,z)){x=spot.x;z=spot.z;}
@@ -16050,6 +16334,21 @@ await yieldFrame('terrestres no mapa');
   var dragKeys=['libelinhaAzul','libelinhaVerde',
     'libelinhaVermelha','libelinhaDourada'];
   LAKES.forEach(function(L){
+    /* centro da patrulha: o canto de juncos da margem mais
+       afastado dos outros sítios registados. Partilha o lago
+       com os patos (é o habitat dos dois), mas ancora na
+       margem, não no centro do lago em cima dos patos */
+    var bestMargin=null,bestMarginD=-1;
+    for(var ma=0;ma<28;ma++){
+      var mang=ma/28*Math.PI*2;
+      var mlx=Math.cos(mang)*L.rx*1.06,mlz=Math.sin(mang)*L.rz*1.06;
+      var mc=Math.cos(L.rot),ms=Math.sin(L.rot);
+      var mx=L.x+mlx*mc-mlz*ms,mz=L.z+mlx*ms+mlz*mc;
+      var md=nearestSiteDist(mx,mz);
+      if(md>bestMarginD){bestMarginD=md;bestMargin={x:mx,z:mz};}
+    }
+    registerCenter('libelinha',newAnimalGroup('libelinha'),
+      bestMargin.x,bestMargin.z);
     for(var i=0;i<9;i++){
       var a=i*2.39996+rr(-0.2,0.2),q=0.45+0.5*((i*0.37)%1);
       var lx=Math.cos(a)*L.rx*q,lz=Math.sin(a)*L.rz*q;
@@ -16725,68 +17024,188 @@ window.__MB_DIAG={
     return{x:player.x,z:player.z,heading:heading};
   },
   pinePurity:function(){
-    /* vizinhança de cada pinheiro/conífera: fração de
-       vizinhos conífera vs folhosa num raio de 22 m */
-    var R=22,cell=44,grid={};
-    TREE_ITEMS.forEach(function(it){
-      var k=Math.floor(it.x/cell)+','+Math.floor(it.z/cell);
-      if(!grid[k])grid[k]=[];grid[k].push(it);
-    });
-    var con=0,lonely=0,mixed=0,pureSum=0,avenueCon=0;
-    TREE_ITEMS.forEach(function(it){
-      if(it.sp>1)return;
-      con++;if(it.avenue)avenueCon++;
-      var cx=Math.floor(it.x/cell),cz=Math.floor(it.z/cell);
-      var nc=0,nf=0;
-      for(var gz=cz-1;gz<=cz+1;gz++)for(var gx=cx-1;gx<=cx+1;gx++){
-        var arr=grid[gx+','+gz];if(!arr)continue;
-        for(var i=0;i<arr.length;i++){
-          var o=arr[i];if(o===it)continue;
-          var dx=o.x-it.x,dz=o.z-it.z;
-          if(dx*dx+dz*dz>R*R)continue;
-          if(o.sp<=1)nc++;else nf++;
+    /* vizinhança de cada pinheiro/conífera: vizinhos
+       conífera vs folhosa num raio de 22 m (e maioria a
+       35 m, para a orla não passar só no raio curto).
+       Sem médias a esconder excepções: devolve também os
+       piores casos com coordenadas. */
+    function scan(R){
+      var cell=R,grid={};
+      TREE_ITEMS.forEach(function(it){
+        var k=Math.floor(it.x/cell)+','+Math.floor(it.z/cell);
+        if(!grid[k])grid[k]=[];grid[k].push(it);
+      });
+      var out={conifers:0,avenueConifers:0,lonely:0,under6:0,
+        majorityBroadleaf:0,pureSum:0,minConNeighbours:1e9,
+        bySpecies:[{n:0,avenue:0,lonely:0,majorityBroadleaf:0},
+                   {n:0,avenue:0,lonely:0,majorityBroadleaf:0}],
+        worst:[]};
+      TREE_ITEMS.forEach(function(it){
+        if(it.sp>1)return;
+        out.conifers++;out.bySpecies[it.sp].n++;
+        if(it.avenue){out.avenueConifers++;
+          out.bySpecies[it.sp].avenue++;}
+        var cx=Math.floor(it.x/cell),cz=Math.floor(it.z/cell);
+        var nc=0,nf=0;
+        for(var gz=cz-1;gz<=cz+1;gz++)for(var gx=cx-1;gx<=cx+1;gx++){
+          var arr=grid[gx+','+gz];if(!arr)continue;
+          for(var i=0;i<arr.length;i++){
+            var o=arr[i];if(o===it)continue;
+            var dx=o.x-it.x,dz=o.z-it.z;
+            if(dx*dx+dz*dz>R*R)continue;
+            if(o.sp<=1)nc++;else nf++;
+          }
         }
-      }
-      var tot=nc+nf;
-      if(tot>0)pureSum+=nc/tot;
-      if(nc<3)lonely++;
-      if(tot>0&&nf>nc)mixed++;
-    });
-    return{conifers:con,avenueConifers:avenueCon,
-      meanConiferNeighbourFrac:con?+(pureSum/con).toFixed(3):0,
-      lonelyUnder3ConiferNeighbours:lonely,
-      majorityBroadleaf:mixed};
+        var tot=nc+nf;
+        if(tot>0)out.pureSum+=nc/tot;
+        if(nc<out.minConNeighbours)out.minConNeighbours=nc;
+        if(nc<3){out.lonely++;out.bySpecies[it.sp].lonely++;}
+        if(nc<6)out.under6++;
+        if(tot>0&&nf>=nc){out.majorityBroadleaf++;
+          out.bySpecies[it.sp].majorityBroadleaf++;}
+        out.worst.push({sp:it.sp,x:Math.round(it.x),
+          z:Math.round(it.z),avenue:!!it.avenue,
+          conNeighbours:nc,broadNeighbours:nf,
+          margin:nc-nf});
+      });
+      out.worst.sort(function(a,b){return a.margin-b.margin;});
+      out.worst=out.worst.slice(0,8);
+      return out;
+    }
+    var a=scan(22),b=scan(35);
+    return{conifers:a.conifers,avenueConifers:a.avenueConifers,
+      meanConiferNeighbourFrac:a.conifers?
+        +(a.pureSum/a.conifers).toFixed(3):0,
+      lonelyUnder3ConiferNeighbours:a.lonely,
+      under6ConiferNeighbours:a.under6,
+      minConiferNeighbours:a.minConNeighbours,
+      majorityBroadleaf:a.majorityBroadleaf,
+      majorityBroadleaf35m:b.majorityBroadleaf,
+      lonelyUnder3At35m:b.lonely,
+      bySpecies:a.bySpecies,worst:a.worst};
   },
   animalSeparation:function(){
-    var byKind={},all=[];
-    ANIMAL_CENTERS.forEach(function(c){
-      if(!byKind[c.kind])byKind[c.kind]=[];
-      byKind[c.kind].push(c);all.push(c);
-    });
-    function stats(list){
-      if(list.length<2)return{n:list.length};
-      var nn=list.map(function(a){
+    /* centros distintos (um por grupo) e sítios (todos os
+       pontos de ancoragem): distâncias ao vizinho mais
+       perto global e por espécie, cobertura das 100
+       quadrículas com as vazias nomeadas, e os pares de
+       sítios de grupos diferentes mais próximos — a prova
+       de que não há espécies/grupos empilhados, sem
+       sub-sítios a mascarar proximidades */
+    function median(arr){
+      if(!arr.length)return null;
+      var v=arr.slice().sort(function(x,y){return x-y;});
+      var m=Math.floor(v.length/2);
+      return Math.round(v.length%2?v[m]:(v[m-1]+v[m])/2);
+    }
+    function nnList(list,sameKindOnly){
+      return list.map(function(a){
         var best=1e9;
         list.forEach(function(b){
-          if(b===a)return;
+          if(b.group===a.group)return;
+          if(sameKindOnly&&b.kind!==a.kind)return;
           var d=Math.hypot(a.x-b.x,a.z-b.z);
           if(d<best)best=d;
         });
         return best;
-      }).sort(function(a,b){return a-b;});
-      return{n:list.length,minNN:Math.round(nn[0]),
-        medianNN:Math.round(nn[Math.floor(nn.length/2)])};
+      }).filter(function(d){return d<1e8;});
     }
-    var out={all:stats(all),byKind:{},grid:{}};
-    Object.keys(byKind).forEach(function(k){
-      out.byKind[k]=stats(byKind[k]);});
-    all.forEach(function(c){
-      var ref='ABCDEFGHIJ'[clamp(Math.floor((c.x+HALF)/250),0,9)]+
-        (clamp(Math.floor((c.z+HALF)/250),0,9)+1);
-      out.grid[ref]=(out.grid[ref]||0)+1;
+    function stats(list){
+      var any=nnList(list,false),same=nnList(list,true);
+      return{n:list.length,
+        minNNany:any.length?Math.round(Math.min.apply(null,any)):null,
+        medianNNany:median(any),
+        minNNsame:same.length?Math.round(Math.min.apply(null,same)):null,
+        medianNNsame:median(same)};
+    }
+    var byKind={},out={centers:stats(ANIMAL_CENTERS),byKind:{},
+      grid:{},emptyCells:[],sites:{n:ANIMAL_SITES.length}};
+    ANIMAL_CENTERS.forEach(function(c){
+      if(!byKind[c.kind])byKind[c.kind]=[];
+      byKind[c.kind].push(c);
     });
-    out.emptyCells=100-Object.keys(out.grid).length;
+    Object.keys(byKind).forEach(function(k){
+      /* NN à espécie e NN a qualquer outro centro: a lista
+         da espécie contra todos os centros */
+      var mine=byKind[k];
+      var any=mine.map(function(a){
+        var best=1e9;
+        ANIMAL_CENTERS.forEach(function(b){
+          if(b.group===a.group)return;
+          var d=Math.hypot(a.x-b.x,a.z-b.z);
+          if(d<best)best=d;
+        });
+        return best;
+      });
+      var same=nnList(mine,true);
+      out.byKind[k]={n:mine.length,
+        minNNany:Math.round(Math.min.apply(null,any)),
+        medianNNany:median(any),
+        minNNsame:same.length?Math.round(Math.min.apply(null,same)):null,
+        medianNNsame:median(same)};
+    });
+    for(var r=0;r<10;r++)for(var c=0;c<10;c++)
+      out.grid['ABCDEFGHIJ'[c]+(r+1)]=0;
+    ANIMAL_CENTERS.forEach(function(ct){
+      var ref='ABCDEFGHIJ'[clamp(Math.floor((ct.x+HALF)/250),0,9)]+
+        (clamp(Math.floor((ct.z+HALF)/250),0,9)+1);
+      out.grid[ref]++;
+    });
+    Object.keys(out.grid).forEach(function(ref){
+      if(!out.grid[ref])out.emptyCells.push(ref);
+    });
+    out.coveredCells=100-out.emptyCells.length;
+    /* sítios de grupos diferentes: par mais próximo e
+       todos os pares abaixo de 40 m, nomeados */
+    var siteNN=nnList(ANIMAL_SITES,false);
+    out.sites.minNNdifferentGroup=
+      Math.round(Math.min.apply(null,siteNN));
+    out.sites.medianNNdifferentGroup=median(siteNN);
+    out.sites.pairsUnder40=[];
+    for(var i=0;i<ANIMAL_SITES.length;i++)
+      for(var j=i+1;j<ANIMAL_SITES.length;j++){
+        var A=ANIMAL_SITES[i],B=ANIMAL_SITES[j];
+        if(A.group===B.group)continue;
+        var d=Math.hypot(A.x-B.x,A.z-B.z);
+        if(d<40)out.sites.pairsUnder40.push({
+          a:A.kind,b:B.kind,dist:Math.round(d),
+          x:Math.round((A.x+B.x)/2),z:Math.round((A.z+B.z)/2)});
+      }
+    out.sites.pairsUnder40.sort(function(x,y){
+      return x.dist-y.dist;});
+    out.closestCenters=[];
+    for(var ci3=0;ci3<ANIMAL_CENTERS.length;ci3++)
+      for(var cj3=ci3+1;cj3<ANIMAL_CENTERS.length;cj3++){
+        var CA=ANIMAL_CENTERS[ci3],CB=ANIMAL_CENTERS[cj3];
+        out.closestCenters.push({a:CA.kind,b:CB.kind,
+          dist:Math.round(Math.hypot(CA.x-CB.x,CA.z-CB.z)),
+          x:Math.round((CA.x+CB.x)/2),z:Math.round((CA.z+CB.z)/2)});
+      }
+    out.closestCenters.sort(function(x,y){return x.dist-y.dist;});
+    out.closestCenters=out.closestCenters.slice(0,10);
+    out.centerList=ANIMAL_CENTERS.map(function(c){
+      return{kind:c.kind,x:Math.round(c.x),z:Math.round(c.z),
+        cell:'ABCDEFGHIJ'[clamp(Math.floor((c.x+HALF)/250),0,9)]+
+          (clamp(Math.floor((c.z+HALF)/250),0,9)+1)};
+    });
     return out;
+  },
+  terrain:function(x,z){
+    return{h:+terrainHeight(x,z).toFixed(1),
+      slope:+gridAt(gslope,x,z).toFixed(3),
+      forest:+gridAt(gforest,x,z).toFixed(3)};
+  },
+  cellTerrain:function(ref){
+    var c='ABCDEFGHIJ'.indexOf(ref[0]),r=parseInt(ref.slice(1),10)-1;
+    var hs=[],min=1e9,max=-1e9;
+    for(var i=0;i<=4;i++)for(var j=0;j<=4;j++){
+      var x=-HALF+c*250+i*62.5,z=-HALF+r*250+j*62.5;
+      var h=terrainHeight(x,z);hs.push(h);
+      if(h<min)min=h;if(h>max)max=h;
+    }
+    hs.sort(function(a,b){return a-b;});
+    return{ref:ref,minH:Math.round(min),
+      medianH:Math.round(hs[12]),maxH:Math.round(max)};
   },
   camera:function(x,z,headingDeg,pitch){
     player.x=x;player.z=z;player.yaw=-headingDeg*Math.PI/180;
@@ -16794,6 +17213,16 @@ window.__MB_DIAG={
     updateTreeLOD(x,z,true);updateShrubLOD(x,z,true);
     updateRockLOD(x,z,true);updateUnderLOD(x,z,true);
     return{x:player.x,z:player.z};
+  },
+  cameraFly:function(x,z,alt,headingDeg,pitch){
+    /* vista elevada para provas visuais (pinhais, orlas,
+       aleias): voa, sem mexer no jogo de quem joga */
+    player.x=x;player.z=z;player.yaw=-headingDeg*Math.PI/180;
+    player.pitch=pitch||0;player.fly=true;
+    player.y=terrainHeight(x,z)+(alt||50);
+    updateTreeLOD(x,z,true);updateShrubLOD(x,z,true);
+    updateRockLOD(x,z,true);updateUnderLOD(x,z,true);
+    return{x:player.x,z:player.z,y:player.y};
   },
   playerPos:function(){return{x:player.x,z:player.z,yaw:player.yaw};},
   stepAnimals:function(seconds){
