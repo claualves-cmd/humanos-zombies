@@ -390,7 +390,7 @@
 <div id="pauseOverlay" role="dialog" aria-label="Pausa">
   <div id="pauseCard">
     <h2>PAUSA</h2>
-    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · copas vivas amarelo rosa vermelho lilás v98</p>
+    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · copas vivas amarelo rosa vermelho lilás v99 · arranque corrigido</p>
     <div class="pauseBtns">
       <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
       <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
@@ -733,9 +733,74 @@
   </div>
 </div>
 
-<script src="assets/three.min.js"></script>
-<script src="assets/GLTFLoader.js"></script>
-<script src="assets/psx-coelho-mapa.js"></script>
+<script>
+/* Arranque robusto v99 (2026-12-23): a v97/v98 foram publicadas
+   no GitHub com os nomes de assets do cartao (three.min.js,
+   psx-coelho-mapa.js, animals-data.js), que nao existem no
+   repositorio (la sao three.js, coelho-psx-data.js e
+   ave-*-data.js) — 404, THREE indefinido e a construcao morria
+   em "ceu e luz". Agora os nomes do cartao e do export publicado
+   sao os mesmos, e mesmo assim nada se constroi sem confirmar:
+   carrega THREE, GLTFLoader e os dados do coelho PSX por ordem,
+   confirma o global de cada um, tenta o nome antigo como reserva
+   e repete com cache-busting versionado se um script falhar ou
+   demorar. buildWorld espera por __MB_DEPS_READY antes da
+   primeira etapa; se falhar tudo, erro em portugues com
+   RECARREGAR a forcar versao nova, sem ficar "a construir". */
+window.__MB_BOOT_VERSION='v99';
+window.__MB_DEPS_READY=(function(){
+  var btn=document.getElementById('enterBtn');
+  function say(txt){if(btn)btn.textContent=txt;}
+  function loadOnce(src,timeoutMs){
+    return new Promise(function(resolve,reject){
+      var s=document.createElement('script'),done=false;
+      var timer=setTimeout(function(){
+        if(done)return;done=true;s.remove();
+        reject(new Error('demorou demasiado: '+src));},timeoutMs);
+      s.onload=function(){if(done)return;done=true;
+        clearTimeout(timer);resolve(src);};
+      s.onerror=function(){if(done)return;done=true;
+        clearTimeout(timer);s.remove();
+        reject(new Error('nao carregou: '+src));};
+      s.src=src;document.head.appendChild(s);
+    });
+  }
+  function loadDep(label,candidates,check){
+    var tries=[];
+    candidates.forEach(function(c){tries.push(c);});
+    candidates.forEach(function(c){
+      tries.push(c+'?v='+window.__MB_BOOT_VERSION+
+        '&r='+Date.now());});
+    var lastErr=null;
+    function attempt(i){
+      if(check())return Promise.resolve(label);
+      if(i>=tries.length)return Promise.reject(new Error(
+        label+' ('+tries.join(', ')+')'+
+        (lastErr?': '+lastErr.message:'')));
+      say('A CARREGAR '+label+'…');
+      return loadOnce(tries[i],20000).then(function(){
+        if(check())return label;
+        lastErr=new Error('carregou mas nao definiu o global');
+        return attempt(i+1);
+      },function(e){lastErr=e;return attempt(i+1);});
+    }
+    return attempt(0);
+  }
+  say('A CARREGAR O MOTOR 3D…');
+  return loadDep('o motor 3D (THREE)',
+      ['assets/three.js','assets/three.min.js'],
+      function(){return !!(window.THREE&&
+        window.THREE.WebGLRenderer&&window.THREE.Scene);})
+    .then(function(){return loadDep('o leitor de modelos (GLTFLoader)',
+      ['assets/GLTFLoader.js'],
+      function(){return !!(window.THREE&&
+        (window.THREE.GLTFLoader||window.GLTFLoader));});})
+    .then(function(){return loadDep('os dados do coelho PSX',
+      ['assets/coelho-psx-data.js','assets/psx-coelho-mapa.js'],
+      function(){return !!window.PSX_COELHO_MAPA;});})
+    .then(function(){say('A CONSTRUIR O TERRENO…');return true;});
+})();
+</script>
 <script>
 /* Modelos de sub-bosque CC0 1.0 (Dense Temperate Forest Flora, 3dassets.dev),
    convertidos e simplificados para o jogo: posicoes quantizadas + cores
@@ -767,6 +832,20 @@ function yieldFrame(stage){
   return new Promise(function(resolve){
     requestAnimationFrame(function(){setTimeout(resolve,0);});
   });
+}
+/* Porta de arranque v99: nunca construir com THREE indefinido. */
+try{await window.__MB_DEPS_READY;}
+catch(depErr){
+  enterBtnEl.textContent='NÃO ARRANCOU — TOCA EM RECARREGAR';
+  throw new Error('não consegui carregar '+
+    ((depErr&&depErr.message)||depErr)+
+    '. Verifica a ligação e toca em RECARREGAR para forçar '+
+    'a versão nova.');
+}
+if(!(window.THREE&&window.THREE.WebGLRenderer)){
+  enterBtnEl.textContent='NÃO ARRANCOU — TOCA EM RECARREGAR';
+  throw new Error('o motor 3D (THREE) não ficou disponível. '+
+    'Toca em RECARREGAR para forçar a versão nova.');
 }
 await yieldFrame('terreno');
 function showErr(msg,retryFn){
@@ -1511,7 +1590,12 @@ canvas.addEventListener('webglcontextlost',function(e){
     'font-weight:700;padding:6px 14px;border-radius:999px;'+
     'border:0;cursor:pointer">RECARREGAR</button>';
   var b=document.getElementById('ctxReload');
-  if(b)b.addEventListener('click',function(){location.reload();});
+  if(b)b.addEventListener('click',function(){
+    /* forca versao nova sem loop: so ao toque do utilizador */
+    var u=new URL(location.href);
+    u.searchParams.set('v',window.__MB_BOOT_VERSION||'v99');
+    u.searchParams.set('r',String(Date.now()));
+    location.replace(u.toString());});
   var cb=document.createElement('button');cb.type='button';
   cb.textContent='FECHAR';
   cb.addEventListener('click',function(){
@@ -7634,16 +7718,16 @@ var ROCHEDO_SPECS=[
    perto. scale = ampliação sobre o tamanho real. */
 var ANIMAL_SPECS=[
   {id:'pombo-torcaz',name:'Pombo-torcaz',sub:'rigado · ampliado ×5 · real ~42 cm',
-   kind:'animal',file:'assets/pigeon.glb',scale:5,tint:0xaebfd4,
+   kind:'animal',file:'assets/pombo-torcaz.glb',src:'assets/ave-pombo-torcaz-data.js',scale:5,tint:0xaebfd4,
    x:-68,z:-30,rot:1.35,w:4,h:3.6,d:2,focusR:13},
   {id:'pato-real',name:'Pato-real',sub:'rigado · ampliado ×3,4 · real ~58 cm',
-   kind:'animal',file:'assets/mallard-duck.glb',scale:3.4,tint:0,
+   kind:'animal',file:'assets/pato-real.glb',src:'assets/ave-pato-real-data.js',scale:3.4,tint:0,
    x:-69,z:-11,rot:1.50,w:3.4,h:3.6,d:1.8,focusR:12},
   {id:'pisco',name:'Pisco-de-peito-ruivo',sub:'rigado · ampliado ×9 · real ~14 cm',
-   kind:'animal',file:'assets/robin.glb',scale:9,tint:0,
+   kind:'animal',file:'assets/pisco.glb',src:'assets/ave-pisco-data.js',scale:9,tint:0,
    x:-69,z:8,rot:1.65,w:2,h:3.6,d:1.2,focusR:11},
   {id:'pardal',name:'Tordo',sub:'rigado · pele nova · real ~23 cm',
-   kind:'animal',file:'assets/house-sparrow.glb',scale:9,tint:0xe2c491,
+   kind:'animal',file:'assets/pardal.glb',src:'assets/ave-pardal-data.js',scale:9,tint:0xe2c491,
    x:-68,z:27,rot:1.80,w:2,h:3.6,d:1.2,focusR:11},
   /* Terrestres em aprovação (2026-12-17, pedido do Cláudio):
      coelho da LowPolyCrate (13 clips) e javali, veado sika e
@@ -7693,7 +7777,7 @@ var ANIMAL_SPECS=[
      aprovado pelo Claudio ("o coelho psx e melhor que o
      nosso" / "Usa o coelho PSX no mapa") e ja vive no mapa
      repintado de coelho-bravo, em malha leve derivada deste
-     GLB (assets/psx-coelho-mapa.js); aqui fica o especime
+     GLB (assets/coelho-psx-data.js); aqui fica o especime
      original ao lado do coelho antigo com a mesma ampliacao
      x3,2, para comparar. O corvo continua em aprovacao, fora
      do mapa, na outra ponta. Textura em nearest
@@ -7713,8 +7797,8 @@ var ANIMAL_SPECS=[
 var ANIMAL_ANIMS=[]; /* mixers dos espécimes, atualizados no ciclo */
 /* Carga dos animais (corrigida 2026-12-17: os poleiros
    apareciam vazios — o fetch ao .glb falhava/demorava em
-   silêncio). Os GLB vão embutidos em assets/animals-data.js
-   (aves) e assets/terrestres-data.js (coelho, javali, veado
+   silêncio). Os GLB vão embutidos em assets/ave-*-data.js (aves, um por especie)
+   e assets/terrestres-data.js (coelho, javali, veado
    e raposa), gzip+base64 em scripts clássicos carregados
    tardiamente, sem depender de fetch ao .glb, descomprimidos
    e analisados um a um para não congelar a página, com
@@ -7809,7 +7893,12 @@ function loadAnimalSpecimens(){
       var s=document.createElement('script');
       s.src=src;
       s.onload=function(){loadOne(i);};
-      s.onerror=function(){loadOne(i);}; /* sem dados: tenta o .glb */
+      s.onerror=function(){ /* repete com cache-busting v99 */
+        var s2=document.createElement('script');
+        s2.src=src+'?v='+window.__MB_BOOT_VERSION+'&r='+Date.now();
+        s2.onload=function(){loadOne(i);};
+        s2.onerror=function(){loadOne(i);}; /* sem dados: tenta o .glb */
+        document.head.appendChild(s2);};
       document.head.appendChild(s);
       return;
     }
@@ -8069,7 +8158,13 @@ function loadNpcSpecimens(){
     var s=document.createElement('script');
     s.src='assets/npc-data.js';
     s.onload=function(){loadOne(0);};
-    s.onerror=function(){loadOne(0);}; /* sem dados: tenta o .glb */
+    s.onerror=function(){ /* repete com cache-busting v99 */
+      var s2=document.createElement('script');
+      s2.src='assets/npc-data.js?v='+window.__MB_BOOT_VERSION+
+        '&r='+Date.now();
+      s2.onload=function(){loadOne(0);};
+      s2.onerror=function(){loadOne(0);}; /* sem dados: tenta o .glb */
+      document.head.appendChild(s2);};
     document.head.appendChild(s);
   }
 }
@@ -12799,10 +12894,17 @@ await yieldFrame('animais no mapa');
         }catch(e){setTimeout(function(){next(i+1);},30);}
       })(0);
     };
-    s.onerror=function(){
-      soundsRequested=false;
-      showErr('Os sons reais não carregaram.',function(){
-        ensureAudio();loadRealSounds();});
+    s.onerror=function(){ /* repete com cache-busting v99 */
+      var s2=document.createElement('script');
+      s2.src='assets/sons-data.js?v='+window.__MB_BOOT_VERSION+
+        '&r='+Date.now();
+      s2.onload=s.onload;
+      s2.onerror=function(){
+        soundsRequested=false;
+        showErr('Os sons reais não carregaram.',function(){
+          ensureAudio();loadRealSounds();});
+      };
+      document.head.appendChild(s2);
     };
     document.head.appendChild(s);
   }
@@ -15025,7 +15127,7 @@ await yieldFrame('terrestres no mapa');
 
   /* coelho do mapa = modelo PSX aprovado pelo Cláudio
      (2026-12-18), em malha leve derivada do GLB rigado
-     (assets/psx-coelho-mapa.js): silhueta/postura do PSX,
+     (assets/coelho-psx-data.js): silhueta/postura do PSX,
      poses eat/alert/run do rig como morphs no shader e cor
      repintada de coelho-bravo nos vértices. Mesmas colónias,
      quantidades e comportamento; macho/fêmea/cria por escala
@@ -19055,6 +19157,9 @@ requestAnimationFrame(step);
    telemóvel abaixo outra vez — 6,4 MB de dados + 4 modelos
    rigados a analisar ao mesmo tempo que a floresta. */
 })().catch(function(e){
+  var _eb2=document.getElementById('enterBtn');
+  if(_eb2){_eb2.disabled=true;
+    _eb2.textContent='NÃO ARRANCOU — TOCA EM RECARREGAR';}
   var eb=document.getElementById('err');
   eb.style.display='block';
   eb.innerHTML='Erro a construir o mundo: '+
@@ -19063,7 +19168,12 @@ requestAnimationFrame(step);
     'font-weight:700;padding:6px 14px;border-radius:999px;'+
     'border:0;cursor:pointer">RECARREGAR</button>';
   var b=document.getElementById('buildReload');
-  if(b)b.addEventListener('click',function(){location.reload();});
+  if(b)b.addEventListener('click',function(){
+    /* forca versao nova sem loop: so ao toque do utilizador */
+    var u=new URL(location.href);
+    u.searchParams.set('v',window.__MB_BOOT_VERSION||'v99');
+    u.searchParams.set('r',String(Date.now()));
+    location.replace(u.toString());});
 });
 </script>
 </body>
