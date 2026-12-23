@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>PATU’S 2 — Caçada no Monte Branco · 2,5 km</title>
+<title>PATU’S 2 — Caçada no Monte Branco · 4×4 km</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#bcd3e8;
@@ -54,9 +54,9 @@
 
   #mapWrap{right:max(12px,env(safe-area-inset-right,0px));
     bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    display:none;text-align:center;width:168px}
+    display:none;text-align:center;width:198px}
   body.started #mapWrap{display:block}
-  #minimap{width:168px;height:168px;border:1px solid rgba(216,178,90,.65);border-radius:12px;
+  #minimap{width:198px;height:198px;border:1px solid rgba(216,178,90,.65);border-radius:12px;
     background:#5c6b34;box-shadow:0 4px 18px rgba(0,0,0,.35)}
   #mapWrap div{font-family:system-ui,sans-serif;font-size:10.5px;font-weight:700;margin-top:3px;
     text-shadow:0 1px 4px rgba(10,25,8,.9)}
@@ -402,7 +402,7 @@
 <div class="hud" id="mapWrap">
   <canvas id="minimap" width="296" height="296"></canvas>
   <div id="mapCoords">—</div>
-  <div class="mapLegend">quadrícula = 250 m · lagos a azul · ▲ acampamento · casas a branco/castanho · palanques a verde · rochedos a cinzento</div>
+  <div class="mapLegend">mapa 4×4 km · quadrícula = 250 m (A–P · 1–16) · centro antigo a tracejado · PINHAL norte · MINA este · RIBEIRA sul (rio e hortas) · SERRA oeste · sem pontos de animais</div>
 </div>
 <div class="hud" id="statusLine">M mochila · 1/2/3 armas · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra · WASD anda · Shift corre · Z abaixa · Esc pausa</div>
 
@@ -489,7 +489,7 @@
 <div id="pauseOverlay" role="dialog" aria-label="Pausa">
   <div id="pauseCard">
     <h2>PAUSA</h2>
-    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · animais separados por quadrículas · v101</p>
+    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · mapa 4×4 km · territórios do Pinhal, Mina, Ribeira e Serra · v102</p>
     <div class="pauseBtns">
       <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
       <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
@@ -542,7 +542,7 @@
     <b>quatro quintais cercados na planície</b> à espera das casas, de frente<br>
     para o caminho: cancelas para a berma,<br>
     divisórias e fundo, dentro só erva — ainda sem casas. Vista <b>QUINTAIS</b>.<br>
-    No canto poente do entroncamento, quadrícula <b>F6</b>, a <b>Casa 1</b>:<br>
+    No canto poente do entroncamento, quadrícula <b>I9</b>, a <b>Casa 1</b>:<br>
     <b>X +14 · Z +212</b>, <b>encostada onde acaba a terra batida<br>
     do largo</b>, como no desenho de cima — a frente mesmo na<br>
     borda da terra calcada, sem faixa de erva entre a porta e<br>
@@ -551,11 +551,11 @@
     virada para o cruzamento</b> — rumo este, como na foto —<br>
     só a casa, sem cerca nem quintal.<br>
     Vista <b>CASA 1</b> na tecla <b>V</b>. Na bifurcação do Noroeste,<br>
-    quadrícula <b>F4</b> (<b>X +159 · Z −289</b>), a <b>Casa 2</b>: <b>cabana de<br>
+    quadrícula <b>I7</b> (<b>X +159 · Z −289</b>), a <b>Casa 2</b>: <b>cabana de<br>
     troncos</b> com alpendre e chaminé de pedra, <b>virada para a<br>
     estrada</b> na bifurcação, com <b>ramal de terra até à<br>
     porta</b> — vista <b>CASA 2</b>. Na planície a nascente do<br>
-    Caminho do Norte, quadrícula <b>F6</b> (<b>X +134 · Z +34</b>), o<br>
+    Caminho do Norte, quadrícula <b>I9</b> (<b>X +134 · Z +34</b>), o<br>
     <b>Lago da Planície</b> na zona marcada: grande, <b>116 × 210 m</b>,<br>
     alongado norte-sul,
     <b>margens definidas</b> de areia e juncos e água a mexer com<br>
@@ -565,24 +565,39 @@
     madeira</b> lá em cima no <b>planalto</b> a poente do lago<br>
     (<b>X −608 · Z −350</b>), <b>frente virada para o caminho</b>,<br>
     que agora <b>chega até à porta</b> — vista <b>CASA 3</b>.<br>
-    Na quadrícula <b>I8</b>, o <b>Lago do Vale Este</b> refeito para se ler<br>
+    Na quadrícula <b>L10</b>, o <b>Lago do Vale Este</b> refeito para se ler<br>
     como água: <b>azul fundo no centro</b> e <b>turquesa nas margens</b>,<br>
     <b>ondulação</b> e <b>brilho do sol</b> a cintilar na superfície, <b>espuma</b><br>
     a bater na margem, <b>faixa de areia</b> à volta e <b>juncos</b> em tufos<br>
     na linha de água — tecla <b>V</b> até <b>LAGO ESTE</b>. A margem ficou<br>
     natural, sem casas nem cercas: só água, areia e juncos.<br>
-    No planalto nordeste, quadrícula <b>H4</b> do mini mapa, um <b>acampamento</b>:<br>
+    No planalto nordeste, quadrícula <b>K7</b> do mini mapa, um <b>acampamento</b>:<br>
     tenda grande verde aberta, fogueira e troncos para sentar, vista a poente —<br>
     o <b>Caminho do Norte</b> continua pela subida até à <b>tenda</b>,<br>
     ou tecla <b>V</b> até <b>ACAMPAMENTO</b>. Nos <b>cinco locais<br>
     marcados</b> estão construídos <b>palanques abertos sem<br>
     telhado</b> — plataforma a 4,2 m, meia parede verde, banco<br>
-    e escada: <b>G5</b> (<b>X +330 · Z −232</b>, a sul do Caminho do<br>
+    e escada: <b>J8</b> (<b>X +330 · Z −232</b>, a sul do Caminho do<br>
     Norte), <b>planície a poente do Lago da Planície</b><br>
-    (<b>X +18 · Z −52</b>), <b>G7</b> (<b>X +385 · Z +310</b>), <b>D7</b><br>
-    (<b>X −320 · Z +408</b>, à beira da floresta) e <b>C5</b><br>
+    (<b>X +18 · Z −52</b>), <b>J10</b> (<b>X +385 · Z +310</b>), <b>G10</b><br>
+    (<b>X −320 · Z +408</b>, à beira da floresta) e <b>F8</b><br>
     (<b>X −625 · Z −185</b>, a poente do lago) — marcados a verde<br>
     no mini-mapa, vistas <b>PALANQUE</b> na tecla <b>V</b>.<br>
+    <b>Novo na v102 — mapa 4×4 km:</b> o Monte Branco antigo fica<br>
+    intacto no centro (tracejado no mini-mapa) e à volta nascem<br>
+    os <b>territórios das tribos</b>: <b>Os do Pinhal</b> a norte (pinhal<br>
+    denso, clareiras e acampamento escondido), <b>Os da Mina</b> a<br>
+    este (serra, terreiro e <b>galeria explorável</b> com lanternas e<br>
+    veios de ferro), <b>Os da Ribeira</b> a sul (terras baixas, <b>rio<br>
+    sinuoso</b> com juncos, <b>3 pontes e um vau</b>, hortas em canteiros<br>
+    e acampamento) e <b>Os da Serra</b> a oeste (planaltos e <b>vigias</b>).<br>
+    Caminhos novos ligam o centro aos quatro territórios pelas<br>
+    passagens da serra; trilhos ligam os territórios entre si.<br>
+    Sinais, fitas de cor, cercas cortadas e pegadas marcam as<br>
+    fronteiras. <b>Ainda sem gente</b>: sobrevivência, ferramentas,<br>
+    construção, horta funcional e tribos a atacar ficam para<br>
+    as fatias seguintes — nesta, os territórios são lugares<br>
+    para explorar e caçar.<br>
     <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>Z</b> abaixa · <b>V</b> muda de vista · <b>F</b> voa · <b>Esc</b> pausa e ajuda.<br>
     No <b>Campo de Testes</b>, ainda em aprovação:<br>
     <b>10 casas de aldeia caiadas e a igreja</b>, telha de barro — térreas, alpendre,<br>
@@ -635,14 +650,15 @@
     <b>Animais terrestres já no mapa</b>, em <b>quantidades naturais</b><br>
     e com <b>machos, fêmeas e crias</b> nas proporções certas:<br>
     <b>coelhos-bravos PSX</b> de <b>orelhas grandes</b>, castanhos-<br>
-    acinzentados de barriga e cauda claras, em 18 colónias de 5<br>
+    acinzentados de barriga e cauda claras, em 22 colónias<br>
     com <b>covas em orlas rochosas</b> — bocas escuras de terra<br>
     remexida — a pastar, vigiar de cabeça levantada e, ao<br>
     susto, fugir em <b>ziguezague para a cova</b> e esconder-se,<br>
     saindo depois cautelosos, cabeça primeiro;<br>
-    <b>javalis</b> em 8 varas mais 12 machos solitários, <b>veados</b><br>
-    em 10 grupos de 3–4 — nunca muitos juntos — e <b>raposas</b><br>
-    em 9 territórios. Vivem em <b>clareiras e orlas junto aos<br>
+    <b>javalis</b> em 11 varas mais 13 machos solitários, <b>veados</b><br>
+    em 13 grupos de 3–4 — nunca muitos juntos — e <b>raposas</b><br>
+    em 12 territórios, também pelos territórios do anel. Vivem<br>
+    em <b>clareiras e orlas junto aos<br>
     caminhos, trilhos e margens</b>, para se verem a andar pelo<br>
     mapa e a voar por cima — voar alto não os levanta logo;<br>
     só fogem quando te aproximas a sério.<br>
@@ -850,7 +866,7 @@
    demorar. buildWorld espera por __MB_DEPS_READY antes da
    primeira etapa; se falhar tudo, erro em portugues com
    RECARREGAR a forcar versao nova, sem ficar "a construir". */
-window.__MB_BOOT_VERSION='v101';
+window.__MB_BOOT_VERSION='v102';
 window.__MB_DEPS_READY=(function(){
   var btn=document.getElementById('enterBtn');
   function say(txt){if(btn)btn.textContent=txt;}
@@ -1033,8 +1049,63 @@ function markInst(attr,count,itemSize){
   attr.needsUpdate=true;
 }
 
-/* ================= terreno: 2,5 x 2,5 km ================= */
-var SIZE=2500, HALF=SIZE/2;                 // metros; 1 unidade = 1 m
+/* ================= terreno: 4 x 4 km (v102, fatia 1) =================
+   O Monte Branco de 2,5 x 2,5 km fica intacto no centro
+   (|x|,|z| <= CORE_HALF: mesma fórmula, mesmas coordenadas,
+   peças e caça da v101). À volta nasce o anel de 750 m por
+   lado com os territórios das tribos: Pinhal a norte, Mina
+   a este, Ribeira a sul (rio e hortas), Serra a oeste.
+   Nesta fatia os territórios são lugares jogáveis — ainda
+   sem NPCs, armadilhas, explosivos, ataques nem fogo. */
+var SIZE=4000, HALF=SIZE/2;                 // metros; 1 unidade = 1 m
+var CORE_HALF=1250;                         // centro preservado da v101
+var PINHAL_CAMP={x:-430,z:-1630,y:46};
+var MINE={x:1580,z:360,y:58,len:48};        // entrada; galeria para este (+x)
+var HORTAS={x:560,z:1715,y:13.5,w:160,d:100,rot:-0.12};
+var RIBEIRA_CAMP={x:720,z:1790,y:14};
+var VIGIAS=[{x:-1620,z:-300,y:74},{x:-1560,z:520,y:66}];
+var SERRA_SHELTER={x:-1705,z:90,y:70};
+var RIVER_PTS=[[-1980,1510],[-1650,1585],[-1320,1505],[-980,1590],
+  [-640,1520],[-300,1605],[40,1530],[300,1595],[640,1515],
+  [980,1600],[1320,1525],[1660,1595],[1980,1530]];
+var FORD={x:640,z:1515};
+var BRIDGES=[{x:290,z:1592,ang:0.03},{x:-980,z:1590,ang:-0.10},
+  {x:1320,z:1525,ang:0.08}];
+function riverLevel(x){return 7-x/4000*3;}
+function bridgeDeckY(br,u){
+  return riverLevel(br.x)+2.75+0.95*(1-Math.pow(u/21,2));
+}
+/* chão da ponte sob os pés (null fora do tabuleiro) */
+function bridgeDeckAt(x,z){
+  for(var i=0;i<BRIDGES.length;i++){
+    var br=BRIDGES[i],dx=x-br.x,dz=z-br.z;
+    var u=dx*Math.sin(br.ang)+dz*Math.cos(br.ang);
+    var v=dx*Math.cos(br.ang)-dz*Math.sin(br.ang);
+    if(Math.abs(u)<=21.5&&Math.abs(v)<=2.7)return bridgeDeckY(br,u);
+  }
+  return null;
+}
+/* achatamentos do anel: acampamentos, mina, hortas, vigias,
+   clareiras do pinhal — sítios planos e legíveis */
+var RING_FLATTEN=[
+  {x:PINHAL_CAMP.x,z:PINHAL_CAMP.z,r:46,y:PINHAL_CAMP.y},
+  {x:-150,z:-1480,r:44,y:44},{x:-720,z:-1560,r:48,y:48},
+  {x:260,z:-1620,r:50,y:50},{x:820,z:-1500,r:46,y:52},
+  {x:1525,z:360,r:115,y:MINE.y},{x:1595,z:360,r:82,y:MINE.y},
+  {x:1460,z:300,r:46,y:56},
+  {x:HORTAS.x,z:HORTAS.z,r:80,y:HORTAS.y},
+  {x:RIBEIRA_CAMP.x,z:RIBEIRA_CAMP.z,r:42,y:RIBEIRA_CAMP.y},
+  {x:VIGIAS[0].x,z:VIGIAS[0].z,r:36,y:VIGIAS[0].y},
+  {x:VIGIAS[1].x,z:VIGIAS[1].z,r:36,y:VIGIAS[1].y},
+  {x:SERRA_SHELTER.x,z:SERRA_SHELTER.z,r:38,y:SERRA_SHELTER.y},
+  {x:FORD.x,z:FORD.z,r:48,y:9.0}];
+var RING_CLEAR=RING_FLATTEN.map(function(f){return [f.x,f.z,f.r*0.72];});
+function territoryAt(x,z){
+  var ax=Math.abs(x),az=Math.abs(z);
+  if(ax<=CORE_HALF&&az<=CORE_HALF)return 'centro';
+  if(az>=ax)return z<0?'pinhal':'ribeira';
+  return x>0?'mina':'serra';
+}
 function hash2(ix,iz){
   var n=Math.imul(ix,374761393)^Math.imul(iz,668265263);
   n=Math.imul(n^(n>>>13),1274126177);
@@ -1162,7 +1233,22 @@ var PATH_DEFS=[
   /* ramal curto da bifurcação até à porta da Casa 2
      (2026-12-17: caminho até à cabana, frente para a estrada) */
   {name:'Ramal da Casa 2',branch:true,pts:[[140,-270],[146,-283],
-    [152,-288.5]]}
+    [152,-288.5]]},
+  /* v102: caminhos do anel — do centro a cada território,
+     pelas passagens da serra da fronteira antiga */
+  {name:'Caminho do Pinhal',branch:true,pts:[[-238,-958],[-262,-1115],
+    [-288,-1290],[-322,-1465],[-392,-1575],[-428,-1622]]},
+  {name:'Caminho da Mina',branch:true,pts:[[1010,540],[1140,592],
+    [1252,618],[1370,552],[1462,462],[1520,392],[1548,364]]},
+  {name:'Caminho da Ribeira',branch:true,pts:[[230,1045],[262,1215],
+    [278,1395],[286,1510],[290,1592],[296,1685],[380,1752],
+    [492,1748],[548,1722]]},
+  {name:'Caminho da Serra',branch:true,pts:[[-702,-82],[-905,-38],
+    [-1120,-22],[-1310,-42],[-1465,-118],[-1575,-222],[-1616,-292]]},
+  {name:'Ramal das Hortas',branch:true,pts:[[492,1748],[610,1788],
+    [712,1788]]},
+  {name:'Ramal da Vigia Sul',branch:true,pts:[[-1465,-118],
+    [-1520,120],[-1548,340],[-1558,512]]}
 ];
 var PATHS=[],PATH_TOTAL_LEN=0,PATH_GRID={};
 (function buildPathData(){
@@ -1324,7 +1410,23 @@ var TRAIL_DEFS=[
   {name:'Trilho do Mato Oeste',pts:[[-120,300],[-300,262],[-478,182],[-618,62],[-702,-82],[-648,-238]]},
   {name:'Trilho do Vale Noroeste',pts:[[-392,-402],[-528,-332],[-682,-382],[-826,-522],[-952,-612]]},
   {name:'Trilho do Vale Este',pts:[[382,238],[562,182],[722,82],[858,-38],[968,-168]]},
-  {name:'Trilho da Serra Norte',pts:[[182,-442],[62,-562],[-78,-682],[-182,-824],[-238,-958]]}
+  {name:'Trilho da Serra Norte',pts:[[182,-442],[62,-562],[-78,-682],[-182,-824],[-238,-958]]},
+  /* v102: trilhos de ligação entre territórios, pelos cantos */
+  {name:'Trilho do Canto Nordeste',pts:[[-392,-1575],[60,-1660],
+    [560,-1600],[1040,-1500],[1420,-1240],[1580,-820],[1560,-320],
+    [1520,180],[1548,364]]},
+  {name:'Trilho do Canto Sudeste',pts:[[1548,364],[1620,760],
+    [1520,1120],[1380,1400],[1316,1475],[1318,1500],[1320,1525],
+    [1322,1550],[1324,1575],[1080,1700],[760,1785]]},
+  {name:'Trilho do Canto Sudoeste',pts:[[712,1788],[300,1830],
+    [-260,1800],[-700,1700],[-940,1650],[-983,1640],[-982,1615],
+    [-980,1590],[-978,1565],[-977,1540],[-1086,1496],
+    [-1240,1380],[-1460,1020],
+    [-1558,512]]},
+  {name:'Trilho do Canto Noroeste',pts:[[-1616,-292],[-1680,-760],
+    [-1520,-1180],[-1100,-1500],[-700,-1600],[-428,-1622]]},
+  {name:'Trilho do Vau',pts:[[548,1722],[600,1610],[640,1515],
+    [690,1400],[820,1300]]}
 ];
 var TRAILS=[],TRAIL_GRID={};
 (function buildTrailData(){
@@ -1412,7 +1514,7 @@ function rawHeight(x,z){
   }
   /* serras nas bordas: cristas de ruído em crista (ridged),
      mais altas a norte/nordeste, mais baixas a sul */
-  var edge=HALF-Math.max(Math.abs(x),Math.abs(z));
+  var edge=CORE_HALF-Math.max(Math.abs(x),Math.abs(z)); /* serra da fronteira antiga, intacta */
   var t=Math.pow(1-smoothstep(40,720,edge),1.5);
   if(t>0.001){
     var r1=1-Math.abs(valueNoise(x/430+51.2,z/430+27.6));
@@ -1420,8 +1522,8 @@ function rawHeight(x,z){
     var r3=1-Math.abs(valueNoise(x/85+37.1,z/85+12.5));
     var ridge=r1*r1*0.68+r2*r2*0.24+r3*r3*0.08;
     ridge=ridge*(1-0.55*_rf)+0.16*_rf; /* subida suaviza a crista */
-    var sector=0.80+0.42*clamp(-z/HALF,0,1)+0.20*clamp(x/HALF,0,1)
-      -0.16*clamp(z/HALF,0,1)+(valueNoise(x/640+71.3,z/640+44.7)*0.5)*0.22;
+    var sector=0.80+0.42*clamp(-z/CORE_HALF,0,1)+0.20*clamp(x/CORE_HALF,0,1)
+      -0.16*clamp(z/CORE_HALF,0,1)+(valueNoise(x/640+71.3,z/640+44.7)*0.5)*0.22;
     h+=t*(50+176*ridge)*sector;
     h+=t*valueNoise(x/46+5.9,z/46+81.2)*2.0*(1-_rf*0.8);
   }
@@ -1478,7 +1580,175 @@ function lakeInfo(x,z){
   }
   return best;
 }
+/* ----- anel 4x4: desenho dos territórios -----
+   Fora do centro, a altura nasce da fronteira antiga
+   (extrusão do ponto preso ao quadrado central: continuidade
+   exata na linha dos 1250 m) e funde-se no desenho de cada
+   território ao longo de ~330 m — desce-se a serra da
+   fronteira pelas passagens dos caminhos novos. */
+var PASS_SEGS=segList([
+  [[-238,-958],[-288,-1290],[-392,-1575]],
+  [[1010,540],[1252,618],[1462,462],[1548,364]],
+  [[230,1045],[278,1395],[290,1592]],
+  [[-702,-82],[-1120,-22],[-1465,-118],[-1616,-292]]]);
+var RIVER_SEGS=segList([RIVER_PTS]);
+function segDistInfo(x,z,segs){
+  var best=1e18;
+  for(var i=0;i<segs.length;i+=5){
+    var px=x-segs[i],pz=z-segs[i+1];
+    var t=(px*segs[i+2]+pz*segs[i+3])*segs[i+4];
+    t=t<0?0:(t>1?1:t);
+    var ex=px-segs[i+2]*t,ez=pz-segs[i+3]*t;
+    var d2=ex*ex+ez*ez;
+    if(d2<best)best=d2;
+  }
+  return Math.sqrt(best);
+}
+function riverDist(x,z){return segDistInfo(x,z,RIVER_SEGS);}
+function ringDesign(x,z){
+  var n1=valueNoise(x/420+19.3,z/420+63.1);
+  var n2=valueNoise(x/170+44.7,z/170+8.9);
+  var n3=valueNoise(x/64+71.9,z/64+27.3);
+  /* norte: colinas de pinhal, sobem para a fronteira nova */
+  var hN=36+27*smoothstep(1250,2000,-z)+n1*9+n2*4.5+n3*1.2;
+  /* este: serra da mina, rocha e cristas para nascente */
+  var r1=1-Math.abs(valueNoise(x/380+51.2,z/380+27.6));
+  var r2=1-Math.abs(valueNoise(x/150+8.4,z/150+63.9));
+  var hE=38+62*smoothstep(1250,2000,x)+(r1*r1*30+r2*r2*10)
+    *smoothstep(1300,1750,x)+n2*3.5;
+  /* sul: terras baixas da ribeira, quase planas */
+  var hS=12.5+6*smoothstep(1250,2000,z)+n1*2.6+n2*1.4+n3*0.5;
+  /* oeste: planaltos escalonados de vigia */
+  var hW=50+40*smoothstep(1250,2000,-x)+n1*8+n2*4;
+  hW=terrace(hW,0.72);
+  var ax=Math.abs(x),az=Math.abs(z);
+  var wN=smoothstep(0,520,-z-ax+260),wS=smoothstep(0,520,z-ax+260);
+  var wE=smoothstep(0,520,x-az+260),wW=smoothstep(0,520,-x-az+260);
+  var ws=wN+wS+wE+wW||1;
+  var h=(hN*wN+hS*wS+hE*wE+hW*wW)/ws;
+  /* orla exterior: serras naturais a fechar o mundo, sem
+     cair no vazio; o rio sai por uma garganta a sul */
+  var rim=74*smoothstep(1810,2000,Math.max(ax,az));
+  if(z>1250)rim*=smoothstep(24,95,riverDist(x,z));
+  h+=rim*(0.75+0.45*(n2*0.5+0.5));
+  return h;
+}
+function ringHeight(x,z){
+  var dOut=Math.max(Math.abs(x),Math.abs(z))-CORE_HALF;
+  var cx=clamp(x,-CORE_HALF,CORE_HALF),cz=clamp(z,-CORE_HALF,CORE_HALF);
+  var borderH=coreTerrainHeight(cx,cz);
+  var passD=segDistInfo(x,z,PASS_SEGS);
+  var passK=Math.exp(-Math.pow(passD/36,2));
+  /* descida da serra da fronteira ao longo de ~360 m:
+     continuidade exata na linha antiga e declive de
+     caminho de montanha, sem parede nem salto */
+  var w=smoothstep(0,360,dOut);
+  var h=lerp(borderH,ringDesign(x,z),w);
+  /* sítios planos dos territórios */
+  for(var i=0;i<RING_FLATTEN.length;i++){
+    var f=RING_FLATTEN[i],dx=x-f.x,dz=z-f.z;
+    var d2=dx*dx+dz*dz;
+    if(d2<f.r*f.r){
+      var d=Math.sqrt(d2);
+      h=lerp(h,f.y,1-smoothstep(f.r*0.52,f.r,d));
+    }
+  }
+  /* rio da Ribeira: canal sinuoso, margens andáveis, vau raso */
+  if(z>1180){
+    var rd=riverDist(x,z);
+    if(rd<42){
+      var lvl=riverLevel(x);
+      var bed=lvl-1.75;
+      var fd=Math.hypot(x-FORD.x,z-FORD.z);
+      bed+=1.38*Math.exp(-Math.pow(fd/26,2)); /* vau: água pelo tornozelo */
+      var cw=1-smoothstep(8,38,rd);
+      h=lerp(h,Math.min(h,bed+ (31-Math.min(rd,31))*0.0),cw);
+      if(rd<10)h=Math.min(h,bed+0.25*smoothstep(4,10,rd));
+    }
+  }
+  /* galeria da mina: trincheira plana para dentro da serra,
+     tapada depois pelo teto de rocha — entrada e saída
+     claras, sem ficar preso */
+  var mu=x-MINE.x,mv=z-MINE.z;
+  if(mu>-14&&mu<MINE.len+10&&Math.abs(mv)<11){
+    var gw=(1-smoothstep(4.4,13.5,Math.abs(mv)))
+      *smoothstep(-14,1,mu)*(1-smoothstep(MINE.len-3,MINE.len+9,mu));
+    h=lerp(h,MINE.y,gw);
+  }
+  _vf=0;_rf=passK*0.8;
+  return h;
+}
+/* Passagens transitáveis pela serra da fronteira antiga:
+   perfil suave esculpido ao longo dos caminhos novos (e das
+   aproximações às pontes/vau), para atravessar centro↔anel
+   a pé sem parede nem degrau de planalto no meio do caminho.
+   Fora do corredor (~34 m) o centro fica como estava. */
+var PASS_ROUTES=[
+  [[-238,-958,78],[-262,-1115,88],[-288,-1290,94],
+   [-322,-1465,72],[-392,-1575,50],[-428,-1622,46]],
+  [[1010,540,54],[1140,592,58],[1252,618,58],[1370,552,62],
+   [1462,462,66],[1520,392,58],[1548,364,58]],
+  [[230,1045,50],[262,1215,46],[278,1395,32],[286,1510,16],
+   [290,1562,10.0]],
+  [[296,1622,10.2],[320,1700,14],[380,1752,15],[492,1748,15]],
+  [[-702,-82,36],[-905,-38,62],[-1120,-22,82],[-1310,-42,88],
+   [-1465,-118,80],[-1575,-222,72],[-1616,-292,74]],
+  [[548,1722,14],[600,1610,14],[640,1515,6.2],[690,1400,20],
+   [820,1300,36]],
+  [[-980,1430,26],[-980,1520,15],[-980,1558,10.8]],
+  [[-980,1622,10.8],[-980,1680,15]],
+  [[1320,1400,34],[1320,1460,18],[1320,1494,9.2]],
+  [[1320,1556,9.2],[1320,1615,15]],
+  [[-1465,-118,80],[-1520,120,74],[-1548,340,68],[-1558,512,66]],
+  /* trilhos dos cantos: ligação entre territórios sem parede */
+  [[-392,-1575,50],[60,-1660,54],[560,-1600,52],[1040,-1500,72],
+   [1230,-1400,82],[1420,-1240,92],[1580,-820,82],[1560,-320,64],
+   [1520,180,66],[1548,364,58]],
+  [[1548,364,58],[1620,760,82],[1520,1120,66],[1380,1400,40],
+   [1328,1470,16],[1320,1494,9.2]],
+  [[1320,1556,9.2],[1310,1620,13],[1080,1700,17],[760,1785,16]],
+  [[712,1788,14],[300,1830,17],[-260,1800,17],[-700,1700,15],
+   [-940,1650,13],[-980,1622,10.8]],
+  [[-980,1558,10.8],[-1060,1480,24],[-1240,1380,52],
+   [-1460,1020,56],[-1558,512,66]],
+  [[-1616,-292,74],[-1680,-760,72],[-1520,-1180,70],
+   [-1100,-1500,66],[-700,-1600,48],[-428,-1622,46]]
+];
+var PASS_SEGS2=[];
+PASS_ROUTES.forEach(function(route){
+  for(var i=0;i<route.length-1;i++){
+    var a=route[i],b=route[i+1];
+    var dx=b[0]-a[0],dz=b[1]-a[1];
+    PASS_SEGS2.push({ax:a[0],az:a[1],dx:dx,dz:dz,
+      inv:1/(dx*dx+dz*dz),ha:a[2],hb:b[2],
+      minx:Math.min(a[0],b[0])-40,maxx:Math.max(a[0],b[0])+40,
+      minz:Math.min(a[1],b[1])-40,maxz:Math.max(a[1],b[1])+40});
+  }
+});
+function passCorridor(x,z,h){
+  if(Math.max(Math.abs(x),Math.abs(z))<600)return h;
+  var bestD=1e18,bestH=h;
+  for(var i=0;i<PASS_SEGS2.length;i++){
+    var s=PASS_SEGS2[i];
+    if(x<s.minx||x>s.maxx||z<s.minz||z>s.maxz)continue;
+    var t=((x-s.ax)*s.dx+(z-s.az)*s.dz)*s.inv;
+    t=t<0?0:(t>1?1:t);
+    var ex=s.ax+s.dx*t-x,ez=s.az+s.dz*t-z;
+    var d2=ex*ex+ez*ez;
+    if(d2<bestD){bestD=d2;bestH=lerp(s.ha,s.hb,t);}
+  }
+  if(bestD>34*34)return h;
+  var d=Math.sqrt(bestD);
+  var w=(1-smoothstep(7,34,d))*0.90;
+  _rf=Math.max(_rf,(1-smoothstep(4,26,d))*0.85);
+  return lerp(h,bestH,w);
+}
 function terrainHeight(x,z){
+  var h=(Math.max(Math.abs(x),Math.abs(z))>CORE_HALF)
+    ?ringHeight(x,z):coreTerrainHeight(x,z);
+  return passCorridor(x,z,h);
+}
+function coreTerrainHeight(x,z){
   var h=rawHeight(x,z);
   var d=Math.sqrt(x*x+z*z);
   /* clareira plana no centro: campo de testes com árvores,
@@ -1510,7 +1780,7 @@ function terrainHeight(x,z){
    distâncias a trilhos/caminhos/zonas livres pré-calculados numa
    grelha de 25 m: semear centenas de milhares de candidatos e
    pintar vértices sem repetir ruído nem pesquisas espaciais. */
-var GN=100,GSTEP=SIZE/GN,GN1=GN+1;
+var GN=160,GSTEP=SIZE/GN,GN1=GN+1; /* 25 m, agora sobre 4x4 km */
 var gh=new Float32Array(GN1*GN1),gvf=new Float32Array(GN1*GN1),
     grf=new Float32Array(GN1*GN1),ggrove=new Float32Array(GN1*GN1),
     gautumn=new Float32Array(GN1*GN1),gflower=new Float32Array(GN1*GN1),
@@ -1523,7 +1793,7 @@ var gh=new Float32Array(GN1*GN1),gvf=new Float32Array(GN1*GN1),
       new Float32Array(GN1*GN1)],
     gslope=new Float32Array(GN1*GN1),ggradX=new Float32Array(GN1*GN1),
     ggradZ=new Float32Array(GN1*GN1),gclear=new Float32Array(GN1*GN1);
-/* Acampamento do planalto nordeste (quadrícula H4 do mini mapa):
+/* Acampamento do planalto nordeste (quadrícula K7 do mini mapa):
    terraço plano a ~48 m, a ~60 m do topo da subida que vem do
    Caminho do Norte, com vista a poente sobre a planície. */
 var CAMP={x:660,z:-480};
@@ -1586,9 +1856,10 @@ var CLEAR_ZONES=[[0,0,95],[30,215,27],[150,-290,21],[-40,430,20],
   [PALANQUE_SITES[3].x,PALANQUE_SITES[3].z,8],
   [PALANQUE_SITES[4].x,PALANQUE_SITES[4].z,8],
   /* cercas dos cantos e quintais: exclusão exata por linha/
-     retângulo na sementeira, sem círculos aproximados */];
+     retângulo na sementeira, sem círculos aproximados */]
+  .concat(RING_CLEAR); /* sítios dos territórios livres */
 function gridAt(arr,x,z){
-  var fx=(x+HALF)*0.04,fz=(z+HALF)*0.04; /* GSTEP=25 m */
+  var fx=(x+HALF)/GSTEP,fz=(z+HALF)/GSTEP; /* GSTEP=25 m */
   if(fx<0)fx=0;else if(fx>GN-0.001)fx=GN-0.001;
   if(fz<0)fz=0;else if(fz>GN-0.001)fz=GN-0.001;
   var ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz;
@@ -1918,7 +2189,7 @@ function smoothNormals(geo){
 }
 
 /* ================= terreno com LOD por blocos ================= */
-var CHUNK=250, NCH=SIZE/CHUNK;              // 10 x 10 blocos de 250 m
+var CHUNK=250, NCH=SIZE/CHUNK;              // 16 x 16 blocos de 250 m (LOD por distância)
 var terrainMat=addDetail(new THREE.MeshStandardMaterial(
   {vertexColors:true,roughness:1,metalness:0,flatShading:false}),
   'terrain');
@@ -1935,7 +2206,7 @@ var cTopA=new THREE.Color(0x4f9432), cTopB=new THREE.Color(0x8fbf3e),
     cScrubA=new THREE.Color(0x6e7a34), cScrubB=new THREE.Color(0x7e8a3e),
     cMeadowA=new THREE.Color(0xdcc94e), cMeadowB=new THREE.Color(0xd98ab4),
     cHeather=new THREE.Color(0x8a4f8e), cTrail=new THREE.Color(0xa87f4e),
-    cForestFloor=new THREE.Color(0x3f6b2c),
+    cForestFloor=new THREE.Color(0x3f6b2c), cSoil=new THREE.Color(0x5a4028),
     tmpC=new THREE.Color(), tmpC2=new THREE.Color();
 function vertexColor(x,z,h,slope,vf,rf,out,coarse){
   var patch=gridAt(gpatch,x,z);
@@ -1982,6 +2253,36 @@ function vertexColor(x,z,h,slope,vf,rf,out,coarse){
     var strata=0.90+0.10*Math.sin(h*0.85+patch*2.0);
     tmpC.lerp(tmpC2,cliff);
     tmpC.multiplyScalar(lerp(1,strata,cliff));
+  }
+  /* territórios do anel (v102): cada terra com a sua cor —
+     pinhal verde-escuro, mina pedra e cascalho, ribeira
+     verde fresco com margens de areia/lama, serra dourada */
+  if(Math.max(Math.abs(x),Math.abs(z))>CORE_HALF){
+    var terr=territoryAt(x,z);
+    if(terr==='pinhal')tmpC.lerp(cForestFloor,0.42);
+    else if(terr==='mina'){
+      tmpC.lerp(cRock,smoothstep(55,130,h)*0.55+0.16);
+      tmpC.lerp(cCliff,smoothstep(0.35,0.8,slope)*0.35);
+    }else if(terr==='ribeira'){
+      tmpC.lerp(cVale,0.38);
+      var rd2=riverDist(x,z);
+      if(rd2<30){
+        tmpC.lerp(cSand,(1-smoothstep(10,24,rd2))*0.85);
+        tmpC.lerp(cWetSand,(1-smoothstep(8,14,rd2))*0.7);
+        if(h<riverLevel(x))tmpC.lerp(cBedDeep,0.75);
+      }
+      /* canteiros das hortas: terra lavrada escura */
+      var hdx=x-HORTAS.x,hdz=z-HORTAS.z;
+      var hc=Math.cos(-HORTAS.rot),hs=Math.sin(-HORTAS.rot);
+      var hlx=hdx*hc-hdz*hs,hlz=hdx*hs+hdz*hc;
+      if(Math.abs(hlx)<HORTAS.w/2&&Math.abs(hlz)<HORTAS.d/2)
+        tmpC.lerp(cSoil,0.72);
+    }else if(terr==='serra'){
+      tmpC.lerp(cDry,0.26);tmpC.lerp(cOlive,smoothstep(60,120,h)*0.3);
+    }
+    /* terreiro da mina: cascalho claro */
+    var mdx=x-1525,mdz=z-360;
+    if(mdx*mdx+mdz*mdz<70*70)tmpC.lerp(cPale,0.45);
   }
   /* trilho pisado: terra tenue a serpentear entre as arvores
      (so se calcula nos blocos que um trilho atravessa) */
@@ -2153,31 +2454,18 @@ function buildGridLines(){
   gridGroup.add(new THREE.LineSegments(geo,new THREE.LineBasicMaterial({
     color:0xffffff,transparent:true,opacity:0.16})));
 }
-(function buildBoundary(){
-  var bpts=[],corners=[[-HALF,-HALF],[HALF,-HALF],[HALF,HALF],[-HALF,HALF],[-HALF,-HALF]];
-  for(var c=0;c<4;c++){
-    var ax=corners[c][0],az=corners[c][1],bx=corners[c+1][0],bz=corners[c+1][1];
-    for(var t=0;t<100;t++){
-      var x1=lerp(ax,bx,t/100),z1=lerp(az,bz,t/100);
-      var x2=lerp(ax,bx,(t+1)/100),z2=lerp(az,bz,(t+1)/100);
-      bpts.push(x1,terrainHeight(x1,z1)+0.35,z1,x2,terrainHeight(x2,z2)+0.35,z2);
-    }
-  }
-  var bgeo=new THREE.BufferGeometry();
-  bgeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bpts),3));
-  scene.add(new THREE.LineSegments(bgeo,new THREE.LineBasicMaterial({
-    color:0xffd968,transparent:true,opacity:0.55})));
-})();
+/* fronteira do mundo: serras naturais da orla (ringDesign),
+   sem linha artificial desenhada no chão */
 
 /* ================= serras distantes (fundo, fora do terreno) ================= */
 (function buildBackdrop(){
   var SEG=168;
-  var rings=[[1760,-2],[1980,46],[2280,150],[2620,245],[3000,185],[3500,40]];
+  var rings=[[2680,-2],[2980,52],[3380,168],[3780,272],[4220,205],[4820,44]];
   var pos=[],nor=[],col=[],idx=[];
   var cLow=new THREE.Color(0x7d9455),cMid=new THREE.Color(0xa87a52),
       cHigh=new THREE.Color(0xb59a9e),cc=new THREE.Color();
   /* chão distante até às serras de fundo: fecha o horizonte sem intervalos */
-  var apron=new THREE.Mesh(new THREE.CircleGeometry(3550,72),
+  var apron=new THREE.Mesh(new THREE.CircleGeometry(4920,72),
     new THREE.MeshStandardMaterial({color:0x87a04e,roughness:1,metalness:0}));
   apron.rotation.x=-Math.PI/2;apron.position.y=-3;
   scene.add(apron);
@@ -4705,6 +4993,106 @@ await (async function buildForest(){
     }
     return total;
   }
+  /* ---------- floresta do anel (v102) ----------
+     Pinhal denso e puro a norte (só pinheiro/conífera, com
+     clareiras), folhosas coloridas a sul junto ao rio,
+     carvalho/sobreiro esparso na serra da mina e nos
+     planaltos de oeste. Tetos por território para o
+     desempenho: detalhe perto, silhueta longe (LOD). */
+  var ringTreeCap={pinhal:11500,mina:2600,ribeira:4200,serra:3400};
+  var ringTreeN={pinhal:0,mina:0,ribeira:0,serra:0};
+  for(var rgz=-1960;rgz<=1960;rgz+=7){
+    if(((rgz+1960)/7)%36===0)await yieldFrame('floresta dos territórios '+
+      Math.round((rgz+1960)/3920*100)+'%');
+    for(var rgx=-1960;rgx<=1960;rgx+=7){
+      if(Math.abs(rgx)<=CORE_HALF+4&&Math.abs(rgz)<=CORE_HALF+4)continue;
+      var x=rgx+(rand()-0.5)*5,z=rgz+(rand()-0.5)*5;
+      var terr=territoryAt(x,z);
+      if(ringTreeN[terr]>=ringTreeCap[terr])continue;
+      var h=gridAt(gh,x,z),slope=gridAt(gslope,x,z);
+      if(slope>0.60||h>185)continue;
+      if(gridAt(gclear,x,z)<5)continue;
+      if(nearestPath(x,z,12).d<8)continue;
+      if(nearestTrail(x,z,10).d<6)continue;
+      if(z>1180&&riverDist(x,z)<15)continue;      /* margens livres p/ juncos */
+      var mu2=x-MINE.x,mv2=z-MINE.z;
+      if(mu2>-30&&mu2<MINE.len+16&&Math.abs(mv2)<20)continue;
+      var grove=valueNoise(x/230+13.7,z/230+47.2)*0.65
+               +valueNoise(x/84+71.9,z/84+9.4)*0.35;
+      var dens;
+      if(terr==='pinhal')
+        dens=0.09+0.42*smoothstep(-0.55,0.35,grove);
+      else if(terr==='ribeira')
+        dens=0.02+0.11*smoothstep(-0.4,0.45,grove);
+      else if(terr==='serra')
+        dens=0.02+0.14*smoothstep(-0.3,0.5,grove);
+      else dens=0.015+0.10*smoothstep(-0.25,0.55,grove);
+      if(rand()>dens)continue;
+      var spIdx;
+      if(terr==='pinhal'){
+        /* manchas próprias: pinheiro a poente/centro,
+           conífera escura a nascente, fronteira por campo */
+        spIdx=standField(x,z,47.9,78.3)>standField(x,z,91.7,23.4)+0.55?1:0;
+      }else if(terr==='ribeira'){
+        var nearRiver=z>1180&&riverDist(x,z)<85;
+        var rw=nearRiver?[0,0,4,2,2,2,1]:[0,0,5,3,4,1,1];
+        spIdx=pickWeightedRing(rw);
+      }else if(terr==='serra'){
+        spIdx=pickWeightedRing(h>105?[0,0,7,0,3,0,0]:[0,0,5,1,4,1,1]);
+      }else{
+        spIdx=pickWeightedRing(h>100?[0,0,8,0,2,0,0]:[0,0,6,0,3,1,0]);
+      }
+      var sp=TREE_SPECIES[spIdx];
+      var rv=rand(),vi=rv<sp.vw[0]?0:(rv<sp.vw[0]+sp.vw[1]?1:2);
+      var sc=0.72+Math.pow(rand(),1.2)*0.55;
+      if(rand()<0.12)sc*=0.58;
+      if(terr==='pinhal')sc*=1.08;
+      var sx=sc*(0.88+rand()*0.24),sy=sc*(0.92+rand()*0.26),
+          sz=sc*(0.88+rand()*0.24);
+      var sgx=Math.floor(x/4),sgz=Math.floor(z/4),tooClose=false;
+      for(var sgz2=sgz-1;sgz2<=sgz+1&&!tooClose;sgz2++)
+      for(var sgx2=sgx-1;sgx2<=sgx+1&&!tooClose;sgx2++){
+        var scell=seedGrid[sgx2+','+sgz2];
+        if(!scell)continue;
+        for(var sqi=0;sqi<scell.length;sqi++){
+          var sqdx=x-scell[sqi].x,sqdz=z-scell[sqi].z;
+          if(sqdx*sqdx+sqdz*sqdz<2.7*2.7){tooClose=true;break;}
+        }
+      }
+      if(tooClose)continue;
+      var skey=sgx+','+sgz;
+      if(!seedGrid[skey])seedGrid[skey]=[];
+      seedGrid[skey].push({x:x,z:z});
+      var lean,u=rand();
+      if(spIdx<2)lean=u<0.48?rand()*0.03
+                     :(u<0.85?0.045+rand()*0.055:0.10+rand()*0.06);
+      else lean=u<0.08?0.06+rand()*0.04:rand()*0.045;
+      var item={sp:spIdx,vi:vi,x:x,z:z,y:terrainHeight(x,z)-0.18,
+        rot:rand()*Math.PI*2,lean:lean,leanDir:rand()*Math.PI*2,
+        sx:sx,sy:sy,sz:sz,cr:sp.cr*sx,ring:terr,
+        gradX:gridAt(ggradX,x,z),gradZ:gridAt(ggradZ,x,z),
+        tint:[0.90+rand()*0.14,0.96+rand()*0.12,0.90+rand()*0.14],
+        farKeep:((Math.imul(Math.round(x*10),374761393)
+                 ^Math.imul(Math.round(z*10),668265263))>>>0)
+                /4294967295<0.38};
+      TREE_ITEMS.push(item);
+      counts[spIdx*3+vi]++;TREE_COUNT++;ringTreeN[terr]++;
+      var col={x:x,z:z,r:Math.max(0.32,TRUNK_R[spIdx]*sx*0.95),
+               top:item.y+sp.baseH*sy};
+      item.col=col;
+      ROCK_COLLIDERS.push(col);
+      var ckey=Math.floor(x/40)+','+Math.floor(z/40);
+      if(!ROCK_GRID[ckey])ROCK_GRID[ckey]=[];
+      ROCK_GRID[ckey].push(col);
+    }
+  }
+  window.__MB_RING_TREES=ringTreeN;
+  function pickWeightedRing(w){
+    var total=0,i;for(i=0;i<w.length;i++)total+=w[i];
+    var pick=rand()*total;
+    for(i=0;i<w.length;i++){pick-=w[i];if(pick<=0)return i;}
+    return w.length-1;
+  }
   purifyStands(true);
 
   /* ---------- aleias naturais nos caminhos e trilhos ----------
@@ -4857,12 +5245,13 @@ await (async function buildForest(){
         var push=lean*sp.baseH*sy*leanToward*0.55;
         x+=nx*side*push;z+=nz*side*push;
       }
-      if(Math.abs(x)>1215||Math.abs(z)>1215)continue;
+      if(Math.abs(x)>1965||Math.abs(z)>1965)continue;
       /* dentro do pinhal não há aleia de folhosas a furar a
          mancha: o caminho atravessa o pinhal ladeado por
          pinheiros da floresta */
       if(standK(pineCore(x,z))>0.42||
          standK(autumnCore(x,z))>0.42)continue;
+      if(z<-CORE_HALF-30)continue; /* no pinhal do norte quem ladeia é o pinheiro */
       if(x*x+z*z<92*92)continue;               /* campo de testes livre */
       var jdx=x-JUNCTION[0],jdz=z-JUNCTION[1];
       if(jdx*jdx+jdz*jdz<24*24)continue;        /* largo livre */
@@ -5278,6 +5667,735 @@ await (async function buildShrubs(){
   };
   updateShrubLOD(-160,380,true);
 })();
+
+
+/* ================= territórios do anel 4x4 (v102, fatia 1) =================
+   Lugares jogáveis das quatro tribos, ainda sem gente:
+   acampamento escondido no pinhal, mina explorável a este,
+   rio com pontes/vau e hortas a sul, vigias na serra a
+   oeste. Sinais de fronteira, cercas cortadas, pegadas e
+   fitas de cor marcam territórios porosos. Peças na mesma
+   linguagem do mundo (madeira, pedra, lona, cores naturais);
+   nenhum modelo de tribo/NPC entra sem espécime aprovado. */
+var RING_COUNTS={};
+var updateRingLOD=function(){};
+await yieldFrame('territórios do anel');
+await (async function buildRing(){
+  var rand=mulberry(20261224);
+  function rr(a,b){return a+rand()*(b-a);}
+  var WOOD=0x7a5a38,WOOD_D=0x5d4226,PLANK=0x9a7a4e,ROCKC=0x8a7a6e,
+      ROCKD=0x6f6156,CANVAS=0xb8a888,CANVAS_G=0x6d7a52;
+  var matStd=function(hex,rough){return new THREE.MeshStandardMaterial(
+    {color:hex,roughness:rough===undefined?0.95:rough,metalness:0});};
+  var MAT={wood:matStd(WOOD),woodD:matStd(WOOD_D),plank:matStd(PLANK),
+    rock:matStd(ROCKC),rockD:matStd(ROCKD),canvas:matStd(CANVAS),
+    canvasG:matStd(CANVAS_G),dark:matStd(0x2e2a26),
+    iron:matStd(0x4a4a52,0.55)};
+  MAT.iron.metalness=0.55;
+  function box(mat,w,h,d,x,y,z,ry,rx,rz){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);
+    scene.add(m);return m;
+  }
+  function cyl(mat,r0,r1,h,x,y,z,seg,rx,rz){
+    var m=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,seg||9),mat);
+    m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);
+    scene.add(m);return m;
+  }
+  function cone(mat,r,h,x,y,z,seg){
+    var m=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||10),mat);
+    m.position.set(x,y,z);scene.add(m);return m;
+  }
+  function ball(mat,r,x,y,z,sy){
+    var m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat);
+    m.position.set(x,y,z);m.scale.y=sy||0.8;scene.add(m);return m;
+  }
+  function collider(x,z,r,top){
+    var col={x:x,z:z,r:r,top:top};
+    ROCK_COLLIDERS.push(col);
+    var k=Math.floor(x/40)+','+Math.floor(z/40);
+    if(!ROCK_GRID[k])ROCK_GRID[k]=[];
+    ROCK_GRID[k].push(col);
+  }
+  function gy(x,z){return terrainHeight(x,z);}
+
+  /* ---------- sinais de madeira com nome do território ---------- */
+  function sign(x,z,ry,title,sub,bandHex){
+    var y=gy(x,z);
+    cyl(MAT.woodD,0.09,0.11,2.5,x,y+1.25,z,7);
+    var cv=document.createElement('canvas');cv.width=512;cv.height=192;
+    var c=cv.getContext('2d');
+    c.fillStyle='#6d4f2e';c.fillRect(0,0,512,192);
+    c.fillStyle='rgba(0,0,0,.18)';
+    for(var i=1;i<4;i++)c.fillRect(0,i*48,512,3);
+    c.fillStyle=bandHex;c.fillRect(0,0,512,26);c.fillRect(0,166,512,26);
+    c.fillStyle='#f6ecd4';c.textAlign='center';
+    c.font='800 58px system-ui,sans-serif';
+    c.fillText(title,256,92);
+    c.font='600 34px system-ui,sans-serif';c.fillStyle='#e8d9b0';
+    c.fillText(sub,256,142);
+    var tex=new THREE.CanvasTexture(cv);
+    tex.colorSpace=THREE.SRGBColorSpace;
+    var board=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.86,0.09),
+      [MAT.wood,MAT.wood,MAT.wood,MAT.wood,
+       new THREE.MeshStandardMaterial({map:tex,roughness:0.9}),
+       new THREE.MeshStandardMaterial({map:tex,roughness:0.9})]);
+    board.position.set(x,y+2.05,z);board.rotation.y=ry;
+    scene.add(board);
+    collider(x,z,0.32,y+2.5);
+  }
+  /* fronteiras porosas nas quatro passagens */
+  sign(-272,-1305,0.15,'OS DO PINHAL','pinhal · caça furtiva','#2e6b34');
+  sign(1295,612,-1.25,'OS DA MINA','serra · ferro e pedra','#b5502e');
+  sign(282,1310,3.05,'OS DA RIBEIRA','rio · hortas e água','#146b84');
+  sign(-1305,-38,1.55,'OS DA SERRA','planaltos · vigias','#c9a227');
+  sign(PINHAL_CAMP.x+9,PINHAL_CAMP.z+14,-0.4,'ACAMPAMENTO','do Pinhal','#2e6b34');
+  sign(1538,346,-1.2,'MINA','galeria · cuidado','#b5502e');
+  sign(492,1702,-1.35,'HORTAS','da Ribeira','#146b84');
+  sign(VIGIAS[0].x+8,VIGIAS[0].z+9,1.1,'VIGIA','da Serra','#c9a227');
+
+  /* fitas de cor da tribo em postes ao longo das fronteiras */
+  var tribeCols={pinhal:0x2e8b3a,mina:0xd95f2e,ribeira:0x1e8aa8,serra:0xe0b62e};
+  function markerPost(x,z,terr){
+    var y=gy(x,z);
+    cyl(MAT.woodD,0.06,0.08,1.9,x,y+0.95,z,6);
+    var cloth=box(matStd(tribeCols[terr],0.85),0.55,0.34,0.04,
+      x+0.3,y+1.62,z,rand()*0.8-0.4);
+    cloth.rotation.z=0.12;
+  }
+  [[-360,-1285,'pinhal'],[-185,-1295,'pinhal'],[-430,-1420,'pinhal'],
+   [1285,520,'mina'],[1310,700,'mina'],[1420,470,'mina'],
+   [190,1295,'ribeira'],[375,1305,'ribeira'],[430,1660,'ribeira'],
+   [-1295,55,'serra'],[-1315,-130,'serra'],[-1420,-80,'serra']
+  ].forEach(function(m){markerPost(m[0],m[1],m[2]);});
+
+  /* cercas cortadas nas fronteiras: troços com falha e
+     travessa caída — alguém passou por aqui */
+  function cutFence(x,z,ry,terr){
+    var dx=Math.cos(ry),dz=-Math.sin(ry);
+    for(var i=-4;i<=4;i++){
+      if(i===0)continue; /* a falha por onde passaram */
+      var px=x+dx*i*2.4,pz=z+dz*i*2.4,py=gy(px,pz);
+      cyl(MAT.woodD,0.07,0.09,1.15,px,py+0.55,pz,6);
+      if(i<4&&i!==-1){
+        var mx=x+dx*(i+0.5)*2.4,mz=z+dz*(i+0.5)*2.4;
+        box(MAT.wood,2.4,0.09,0.07,mx,gy(mx,mz)+0.92,mz,-ry);
+        box(MAT.wood,2.4,0.09,0.07,mx,gy(mx,mz)+0.48,mz,-ry);
+      }
+    }
+    var fx=x+dx*1.2,fz=z+dz*1.2;
+    box(MAT.wood,2.3,0.09,0.07,fx,gy(fx,fz)+0.14,fz,-ry+0.5,0,0.06);
+    markerPost(x-dx*5.2,z-dz*5.2,terr);
+  }
+  cutFence(-300,-1268,0.1,'pinhal');
+  cutFence(1272,585,1.2,'mina');
+  cutFence(255,1272,-0.15,'ribeira');
+  cutFence(-1272,-8,1.45,'serra');
+
+  /* pegadas escuras a atravessar as fronteiras pelos trilhos */
+  var printGeo=new THREE.CircleGeometry(0.16,8);
+  printGeo.rotateX(-Math.PI/2);printGeo.scale(0.72,1,1.5);
+  var printSpots=[];
+  [[-288,-1240,-322,-1465],[1252,618,1420,520],[278,1330,286,1510],
+   [-1280,-40,-1465,-118]].forEach(function(seg){
+    for(var t=0;t<=1;t+=0.045){
+      var x=lerp(seg[0],seg[2],t),z=lerp(seg[1],seg[3],t);
+      var side=(Math.round(t/0.045)%2?0.22:-0.22);
+      printSpots.push({x:x+side,z:z+side*0.4,
+        rot:Math.atan2(seg[2]-seg[0],seg[3]-seg[1])});
+    }
+  });
+  var printMesh=new THREE.InstancedMesh(printGeo,
+    new THREE.MeshBasicMaterial({color:0x3a2c1c,transparent:true,
+      opacity:0.5,depthWrite:false}),printSpots.length);
+  printMesh.renderOrder=1;printMesh.frustumCulled=false;
+  var _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),
+      _e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3();
+  printSpots.forEach(function(p,i){
+    _e.set(0,p.rot,0);_q.setFromEuler(_e);
+    _v.set(p.x,gy(p.x,p.z)+0.06,p.z);_s.set(1,1,1);
+    _m4.compose(_v,_q,_s);printMesh.setMatrixAt(i,_m4);
+  });
+  scene.add(printMesh);
+  RING_COUNTS.pegadas=printSpots.length;
+
+  /* ---------- rio: água a correr, pontes e vau ---------- */
+  var riverPos=[],riverUv=[],riverIdx=[],riverDistAcc=0;
+  var dense=[];
+  for(var ri=0;ri<RIVER_PTS.length-1;ri++){
+    var a=RIVER_PTS[ri],b=RIVER_PTS[ri+1];
+    var segL=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(segL/14);
+    for(var k=(ri===0?0:1);k<=steps;k++)
+      dense.push([lerp(a[0],b[0],k/steps),lerp(a[1],b[1],k/steps)]);
+  }
+  for(var di=0;di<dense.length;di++){
+    var p=dense[di],pn=dense[Math.min(di+1,dense.length-1)],
+        pp=dense[Math.max(di-1,0)];
+    var tx=pn[0]-pp[0],tz=pn[1]-pp[1],tm=Math.hypot(tx,tz)||1;
+    tx/=tm;tz/=tm;
+    if(di>0)riverDistAcc+=Math.hypot(p[0]-dense[di-1][0],p[1]-dense[di-1][1]);
+    var lvl=riverLevel(p[0]);
+    /* faixa de água com bordas a desvanecer na areia */
+    [[-13.5,0],[-9,0.3],[9,0.7],[13.5,1]].forEach(function(off){
+      riverPos.push(p[0]-tz*off[0],lvl+0.02,p[1]+tx*off[0]);
+      riverUv.push(riverDistAcc/26,off[1]);
+    });
+    if(di>0){
+      var base=(di-1)*4;
+      for(var q2=0;q2<3;q2++){
+        riverIdx.push(base+q2,base+4+q2,base+q2+1,
+                      base+q2+1,base+4+q2,base+4+q2+1);
+      }
+    }
+  }
+  var riverGeo=new THREE.BufferGeometry();
+  riverGeo.setAttribute('position',
+    new THREE.BufferAttribute(new Float32Array(riverPos),3));
+  riverGeo.setAttribute('uv',
+    new THREE.BufferAttribute(new Float32Array(riverUv),2));
+  riverGeo.setIndex(riverIdx);
+  var riverMat=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,fog:false,
+    uniforms:{uTime:waterUniforms,
+      uSunDir:{value:sunDir}},
+    vertexShader:[
+      'varying vec2 vUv;varying vec3 vWorld;',
+      'void main(){vUv=uv;',
+      ' vec4 wp=modelMatrix*vec4(position,1.0);vWorld=wp.xyz;',
+      ' gl_Position=projectionMatrix*viewMatrix*wp;}'].join('\n'),
+    fragmentShader:[
+      'uniform float uTime;uniform vec3 uSunDir;',
+      'varying vec2 vUv;varying vec3 vWorld;',
+      'void main(){',
+      ' vec2 p=vWorld.xz;float t=uTime;',
+      ' float flow=sin(vUv.x*22.0-t*2.6+sin(vUv.y*9.0)*1.4);',
+      ' float flow2=sin(vUv.x*7.0-t*1.5+p.y*0.35);',
+      ' vec3 col=mix(vec3(0.07,0.38,0.52),vec3(0.14,0.58,0.62),',
+      '   0.5+0.5*flow2);',
+      ' col+=vec3(0.05,0.09,0.09)*smoothstep(0.55,0.98,flow);',
+      ' vec3 viewDir=normalize(cameraPosition-vWorld);',
+      ' float fres=pow(1.0-max(viewDir.y,0.0),2.0);',
+      ' col=mix(col,vec3(0.49,0.65,0.78),0.10+0.42*fres);',
+      ' vec3 hv=normalize(viewDir+uSunDir);',
+      ' col+=vec3(1.0,0.63,0.31)*pow(max(dot(vec3(0.0,1.0,0.0),hv),0.0),180.0)*2.2;',
+      ' float edge=smoothstep(0.0,0.30,vUv.y)*(1.0-smoothstep(0.70,1.0,vUv.y));',
+      ' float alpha=mix(0.35,0.94,edge);',
+      ' gl_FragColor=vec4(col,alpha);}'].join('\n')});
+  var riverMesh=new THREE.Mesh(riverGeo,riverMat);
+  riverMesh.renderOrder=2;riverMesh.frustumCulled=false;
+  scene.add(riverMesh);
+
+  /* pontes de madeira: tabuleiro arqueado, postes e corrimão;
+     o chão jogável segue bridgeDeckAt (eyeHeight) */
+  BRIDGES.forEach(function(br){
+    var lvl=riverLevel(br.x);
+    for(var u=-21;u<=21;u+=3){
+      var deckY=bridgeDeckY(br,u);
+      var wx=br.x+Math.sin(br.ang)*u,wz=br.z+Math.cos(br.ang)*u;
+      box(MAT.plank,5.4,0.22,3.05,wx,deckY-0.11,wz,br.ang);
+      if(u%6===0){
+        [-2.45,2.45].forEach(function(v){
+          var px=wx+Math.cos(br.ang)*v,pz=wz-Math.sin(br.ang)*v;
+          cyl(MAT.woodD,0.13,0.15,deckY-lvl+2.6,px,
+            (deckY+lvl-2.2)/2+0.4,pz,7);
+          collider(px,pz,0.34,deckY+1.05);
+        });
+      }
+    }
+    [-2.45,2.45].forEach(function(v){
+      for(var u2=-19.5;u2<21;u2+=3){
+        var wx2=br.x+Math.sin(br.ang)*u2+Math.cos(br.ang)*v;
+        var wz2=br.z+Math.cos(br.ang)*u2-Math.sin(br.ang)*v;
+        box(MAT.wood,0.12,0.12,3.1,wx2,bridgeDeckY(br,u2)+0.98,wz2,br.ang);
+        collider(wx2,wz2,0.30,bridgeDeckY(br,u2)+1.0);
+      }
+    });
+  });
+  /* pedras do vau */
+  for(var fi=0;fi<26;fi++){
+    var fx=FORD.x+rr(-16,16),fz=FORD.z+rr(-11,11);
+    if(riverDist(fx,fz)>13)continue;
+    ball(MAT.rock,rr(0.35,0.8),fx,riverLevel(fx)-0.25,fz,0.55);
+  }
+
+  /* ---------- mina: portal, galeria, carris, minério ---------- */
+  (function buildMine(){
+    var y=MINE.y;
+    /* portal de troncos e lintel */
+    [-2.9,2.9].forEach(function(v){
+      cyl(MAT.woodD,0.24,0.28,4.1,MINE.x-0.6,y+2.05,MINE.z+v,9);
+      collider(MINE.x-0.6,MINE.z+v,0.42,y+4.1);
+    });
+    box(MAT.woodD,0.5,0.55,7.0,MINE.x-0.6,y+4.05,MINE.z);
+    /* paredes e teto de rocha da galeria (trincheira tapada) */
+    var wallMat=new THREE.MeshStandardMaterial({color:0x4c4238,
+      roughness:1,metalness:0,side:THREE.DoubleSide});
+    [-3.05,3.05].forEach(function(v){
+      var wall=new THREE.Mesh(
+        new THREE.BoxGeometry(MINE.len+4,5.8,0.9),wallMat);
+      wall.position.set(MINE.x+MINE.len/2,y+2.45,MINE.z+v);
+      scene.add(wall);
+    });
+    var gfloor=new THREE.Mesh(
+      new THREE.BoxGeometry(MINE.len+18,0.14,6.4),
+      new THREE.MeshStandardMaterial({color:0x5d5044,roughness:1}));
+    gfloor.position.set(MINE.x+MINE.len/2-6,y+0.05,MINE.z);
+    scene.add(gfloor);
+    var roof=new THREE.Mesh(
+      new THREE.BoxGeometry(MINE.len+8,1.6,8.6),
+      new THREE.MeshStandardMaterial({color:0x6f6156,roughness:1}));
+    roof.position.set(MINE.x+MINE.len/2,y+4.55,MINE.z);
+    scene.add(roof);
+    /* monte de rocha sobre a galeria, a fundir-se na serra:
+       face rochosa à volta do portal e flancos cobertos, para
+       a entrada se ler como boca de mina na encosta e não
+       como cabana pousada no terreiro */
+    for(var i=0;i<9;i++){
+      var bx=MINE.x+4+i*5.4;
+      ball(MAT.rock,rr(3.4,5.2),bx,y+7.4+rr(0,1.2),
+        MINE.z+rr(-1.6,1.6),0.72);
+    }
+    [[-1.5,-8.5,4.2],[1.5,8.8,4.6],[6,-9.5,5.0],[7,9.6,5.4],
+     [14,-10,5.8],[15,10.2,6.0],[24,-10.4,6.4],[25,10.6,6.6],
+     [36,-10.6,6.8],[37,10.8,7.0],[46,-9,6.2],[46,9.2,6.4],
+     [10,-5,4.4,1.35],[10,5.2,4.6,1.35],[20,0,5.2,1.45],
+     [32,-4,5.6,1.4],[32,4.4,5.8,1.4],[44,0,6.0,1.45]
+     ].forEach(function(rk){
+      var rr2=rk[2];
+      ball(rand()<0.5?MAT.rock:MAT.rockD,rr2,
+        MINE.x+rk[0],y+rr2*(rk[3]||0.52),MINE.z+rk[1],0.78);
+    });
+    collider(MINE.x+1,MINE.z-6.5,3.4,y+5.2);
+    collider(MINE.x+1,MINE.z+6.8,3.6,y+5.4);
+    var back=new THREE.Mesh(new THREE.BoxGeometry(1.2,4.8,7.4),wallMat);
+    back.position.set(MINE.x+MINE.len-0.4,y+2.1,MINE.z);scene.add(back);
+    /* quadros de madeira, lanternas e veios de ferro */
+    var lanternMat=new THREE.MeshStandardMaterial({color:0xffc36b,
+      emissive:0xff9a3c,emissiveIntensity:2.4,roughness:0.4});
+    var oreMat=new THREE.MeshStandardMaterial({color:0x8a4a2e,
+      emissive:0x903c14,emissiveIntensity:0.32,roughness:0.7});
+    for(var u=3;u<MINE.len-2;u+=7){
+      [-2.75,2.75].forEach(function(v){
+        box(MAT.woodD,0.34,3.7,0.34,MINE.x+u,y+1.85,MINE.z+v);
+        collider(MINE.x+u,MINE.z+v,0.36,y+3.7);
+      });
+      box(MAT.woodD,0.36,0.4,6.0,MINE.x+u,y+3.72,MINE.z);
+      var side=(u%14<7)?-2.55:2.55;
+      ball(lanternMat,0.17,MINE.x+u+1.6,y+2.75,MINE.z+side,1.15);
+      cyl(MAT.iron,0.03,0.03,0.55,MINE.x+u+1.6,y+3.2,MINE.z+side,5);
+    }
+    var mineLight=new THREE.PointLight(0xffa050,95,38,1.9);
+    mineLight.position.set(MINE.x+24,y+2.9,MINE.z);
+    scene.add(mineLight);
+    var mineLight2=new THREE.PointLight(0xffa050,55,28,1.9);
+    mineLight2.position.set(MINE.x+7,y+2.9,MINE.z);
+    scene.add(mineLight2);
+    for(var oi=0;oi<34;oi++){
+      var ou=rr(2,MINE.len-3),ov=(rand()<0.5?-2.72:2.72);
+      ball(oreMat,rr(0.10,0.27),MINE.x+ou,y+rr(0.5,3.0),MINE.z+ov,0.8);
+    }
+    /* carris e travessas até ao terreiro */
+    [-0.55,0.55].forEach(function(v){
+      box(MAT.iron,MINE.len+16,0.09,0.09,
+        MINE.x+MINE.len/2-7,y+0.16,MINE.z+v);
+    });
+    for(var su=-13;su<MINE.len;su+=1.7)
+      box(MAT.woodD,0.34,0.09,1.7,MINE.x+su,y+0.07,MINE.z);
+    /* vagoneta com minério ao fundo e outra no terreiro */
+    function cart(cx,cz,ry){
+      var g=new THREE.Group();g.position.set(cx,y,cz);g.rotation.y=ry;
+      var body=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.95,1.25),
+        MAT.iron);body.position.y=0.95;g.add(body);
+      var load=new THREE.Mesh(new THREE.IcosahedronGeometry(0.72,1),
+        oreMat);load.position.y=1.5;load.scale.set(1.15,0.55,0.75);
+      g.add(load);
+      [[-0.7,-0.55],[0.7,-0.55],[-0.7,0.55],[0.7,0.55]].forEach(
+        function(w){
+          var wheel=new THREE.Mesh(
+            new THREE.CylinderGeometry(0.3,0.3,0.12,12),MAT.dark);
+          wheel.rotation.x=Math.PI/2;
+          wheel.position.set(w[0],0.3,w[1]);g.add(wheel);
+        });
+      scene.add(g);collider(cx,cz,1.25,y+1.7);
+    }
+    cart(MINE.x+MINE.len-6,MINE.z,0);
+    cart(MINE.x-11,MINE.z+0.1,0.04);
+    /* colisores das paredes: desliza, nunca atravessa nem prende */
+    for(var cu=0;cu<=MINE.len;cu+=2.4){
+      collider(MINE.x+cu,MINE.z-3.05,0.55,y+4.4);
+      collider(MINE.x+cu,MINE.z+3.05,0.55,y+4.4);
+    }
+    for(var cv2=-2.4;cv2<=2.4;cv2+=1.2)
+      collider(MINE.x+MINE.len-0.4,MINE.z+cv2,0.7,y+4.6);
+    /* terreiro: escombreira, pilhas de pedra/ferro, caixas */
+    cone(matStd(0x7d6a58),9,5.2,1472,gy(1472,292)+2.4,292,12);
+    collider(1472,292,6.5,gy(1472,292)+4.6);
+    for(var pi=0;pi<16;pi++){
+      var px=rr(1478,1548),pz=rr(292,432);
+      if(Math.abs(pz-MINE.z)<7&&px>1490)continue;
+      ball(pi%3?MAT.rock:oreMat,rr(0.4,1.15),px,gy(px,pz)+0.3,pz,0.7);
+    }
+    [[1506,318],[1510,405],[1492,398]].forEach(function(c){
+      box(MAT.plank,1.15,1.15,1.15,c[0],gy(c[0],c[1])+0.58,c[1],rand());
+      collider(c[0],c[1],0.95,gy(c[0],c[1])+1.2);
+    });
+    /* picaretas encostadas e barris */
+    [[1546,346],[1547,374]].forEach(function(c){
+      cyl(MAT.wood,0.045,0.045,1.15,c[0],gy(c[0],c[1])+0.55,c[1],6,0,0.5);
+      box(MAT.iron,0.09,0.09,0.72,c[0]+0.28,gy(c[0],c[1])+1.08,c[1]);
+    });
+    [[1536,330],[1538,392]].forEach(function(c){
+      cyl(MAT.wood,0.42,0.46,0.95,c[0],gy(c[0],c[1])+0.48,c[1],11);
+      collider(c[0],c[1],0.62,gy(c[0],c[1])+1.0);
+    });
+  })();
+
+  /* ---------- acampamentos (pinhal escondido e ribeira) ---------- */
+  function tent(x,z,ry,mat){
+    var y=gy(x,z);
+    var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;
+    var prism=new THREE.Mesh(new THREE.CylinderGeometry(0.01,2.05,4.6,4,1),
+      mat);
+    prism.rotation.z=Math.PI/2;prism.rotation.y=Math.PI/4;
+    prism.scale.set(1,1,0.72);prism.position.y=1.18;
+    g.add(prism);
+    var door=new THREE.Mesh(new THREE.CircleGeometry(0.62,3),MAT.dark);
+    door.position.set(2.32,0.72,0);door.rotation.y=Math.PI/2;
+    door.rotation.z=Math.PI;g.add(door);
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,5.0,6),
+      MAT.woodD);
+    pole.rotation.z=Math.PI/2;pole.position.y=2.42;g.add(pole);
+    scene.add(g);collider(x,z,2.15,y+2.3);
+  }
+  function campfire(x,z){
+    var y=gy(x,z);
+    for(var i=0;i<9;i++){
+      var a=i/9*Math.PI*2;
+      ball(MAT.rockD,rr(0.22,0.38),x+Math.cos(a)*0.85,y+0.16,
+        z+Math.sin(a)*0.85,0.7);
+    }
+    for(var j=0;j<5;j++){
+      var la=j/5*Math.PI*2;
+      cyl(MAT.woodD,0.07,0.09,1.15,x+Math.cos(la)*0.3,y+0.22,
+        z+Math.sin(la)*0.3,6,Math.PI/2.4,la);
+    }
+    var coals=new THREE.Mesh(new THREE.IcosahedronGeometry(0.42,1),
+      new THREE.MeshStandardMaterial({color:0x552211,
+        emissive:0xd95a18,emissiveIntensity:1.15,roughness:1}));
+    coals.position.set(x,y+0.24,z);coals.scale.y=0.5;scene.add(coals);
+    var fl=new THREE.PointLight(0xff8a40,60,26,2);
+    fl.position.set(x,y+1.1,z);scene.add(fl);
+    collider(x,z,1.05,y+0.8);
+  }
+  function crateBarrel(x,z){
+    var y=gy(x,z);
+    box(MAT.plank,1.05,1.05,1.05,x,y+0.53,z,rand()*0.8);
+    cyl(MAT.wood,0.4,0.44,0.92,x+1.25,y+0.46,z+0.3,11);
+    collider(x,z,0.9,y+1.1);collider(x+1.25,z+0.3,0.6,y+0.95);
+  }
+  (function pinhalCamp(){
+    var cx=PINHAL_CAMP.x,cz=PINHAL_CAMP.z;
+    tent(cx-11,cz-7,0.7,MAT.canvasG);
+    tent(cx+10,cz-10,-0.5,MAT.canvas);
+    tent(cx-4,cz+13,2.6,MAT.canvasG);
+    tent(cx+15,cz+8,3.4,MAT.canvas);
+    campfire(cx,cz);
+    crateBarrel(cx+6,cz+4);crateBarrel(cx-8,cz+6);
+    /* varal de secagem e troncos-banco */
+    var y=gy(cx,cz);
+    [-4.5,4.5].forEach(function(off){
+      cyl(MAT.woodD,0.07,0.09,2.2,cx+off,y+1.1,cz-15,6);
+    });
+    box(MAT.woodD,9.2,0.06,0.06,cx,y+2.12,cz-15);
+    [0x8a4a3a,0x5d6d4a,0xb8a888].forEach(function(hex,i){
+      box(matStd(hex,0.9),1.5,1.15,0.05,cx-2.6+i*2.6,y+1.5,cz-15,0.06);
+    });
+    [[-3.4,2.8,0.4],[3.6,2.6,-0.5],[0,-3.8,1.57]].forEach(function(l){
+      cyl(MAT.wood,0.24,0.26,3.4,cx+l[0],gy(cx+l[0],cz+l[1])+0.26,
+        cz+l[1],8,Math.PI/2,l[2]);
+    });
+    /* pilha de lenha */
+    for(var i=0;i<10;i++)
+      cyl(MAT.wood,0.13,0.15,1.7,cx-15+rr(-0.4,0.4),
+        gy(cx-15,cz+2)+0.2+Math.floor(i/4)*0.3,cz+2+rr(-0.5,0.5),
+        7,Math.PI/2,0.2);
+  })();
+  (function ribeiraCamp(){
+    var cx=RIBEIRA_CAMP.x,cz=RIBEIRA_CAMP.z;
+    tent(cx-9,cz-5,1.1,MAT.canvas);
+    tent(cx+8,cz+6,-2.2,MAT.canvasG);
+    tent(cx+2,cz-13,0.2,MAT.canvas);
+    campfire(cx,cz);
+    crateBarrel(cx-5,cz+7);
+    /* canoa virada junto ao rio */
+    var bx=430,bz=1662,by=gy(bx,bz);
+    var hull=ball(MAT.wood,1,bx,by+0.42,bz,0.42);
+    hull.scale.set(2.9,0.42,0.85);hull.rotation.y=0.5;
+    collider(bx,bz,1.7,by+1.0);
+  })();
+
+  /* ---------- hortas da Ribeira: canteiros e culturas ---------- */
+  (function hortas(){
+    var cx=HORTAS.x,cz=HORTAS.z,rot=HORTAS.rot;
+    var cs=Math.cos(rot),sn=Math.sin(rot);
+    function local(lx,lz){return [cx+lx*cs-lz*sn,cz+lx*sn+lz*cs];}
+    var cropSpots=[],tallSpots=[],pumpSpots=[];
+    var bedMat=matStd(0x4e3822);
+    for(var row=0;row<6;row++){
+      var lz=-HORTAS.d/2+10+row*16;
+      var c=local(0,lz);
+      var bed=box(bedMat,HORTAS.w-14,0.42,9.5,c[0],HORTAS.y+0.2,c[1],-rot);
+      for(var lx=-HORTAS.w/2+12;lx<HORTAS.w/2-10;lx+=3.1){
+        for(var off=-3;off<=3;off+=3){
+          var p=local(lx+rr(-0.5,0.5),lz+off+rr(-0.5,0.5));
+          if(row===1||row===4)tallSpots.push(p);
+          else if(row===3&&rand()<0.3)pumpSpots.push(p);
+          else cropSpots.push(p);
+        }
+      }
+    }
+    function instanced(geo,mat,spots,yOff,sc0,sc1,cols){
+      var mesh=new THREE.InstancedMesh(geo,mat,Math.max(spots.length,1));
+      mesh.frustumCulled=false;
+      spots.forEach(function(p,i){
+        var sc=rr(sc0,sc1);
+        _e.set(0,rand()*Math.PI*2,0);_q.setFromEuler(_e);
+        _v.set(p[0],HORTAS.y+yOff,p[1]);_s.set(sc,sc,sc);
+        _m4.compose(_v,_q,_s);mesh.setMatrixAt(i,_m4);
+        if(cols)mesh.setColorAt(i,new THREE.Color(
+          cols[Math.floor(rand()*cols.length)]));
+      });
+      mesh.count=spots.length;scene.add(mesh);
+      return spots.length;
+    }
+    var nCrop=instanced(new THREE.IcosahedronGeometry(0.55,1),
+      matStd(0xffffff,0.9),cropSpots,0.62,0.8,1.35,
+      [0x3e9c40,0x62b83a,0x2b7a31,0x86c646,0x7ca842]);
+    var nTall=instanced(new THREE.ConeGeometry(0.42,2.5,7),
+      matStd(0xffffff,0.9),tallSpots,1.55,0.85,1.2,
+      [0x5c9a36,0x74b446,0x8ab44e]);
+    var nPump=instanced(new THREE.IcosahedronGeometry(0.42,1),
+      matStd(0xd9762e,0.75),pumpSpots,0.5,0.8,1.3,null);
+    RING_COUNTS.culturas=nCrop+nTall+nPump;
+    /* cerca à volta com portão a poente */
+    var hw=HORTAS.w/2+4,hd=HORTAS.d/2+4;
+    function fenceRun(x0,z0,x1,z1,gapAt){
+      var len=Math.hypot(x1-x0,z1-z0),n=Math.floor(len/2.6);
+      for(var i=0;i<=n;i++){
+        var t=i/n;
+        if(gapAt!==undefined&&Math.abs(t-gapAt)<0.045)continue;
+        var p=local(lerp(x0,x1,t),lerp(z0,z1,t));
+        cyl(MAT.woodD,0.06,0.08,1.1,p[0],gy(p[0],p[1])+0.55,p[1],6);
+      }
+      var mid=local((x0+x1)/2,(z0+z1)/2);
+      var ang=Math.atan2(z1-z0,x1-x0);
+      [0.88,0.45].forEach(function(hh){
+        var rail=box(MAT.wood,len,0.12,0.09,mid[0],
+          gy(mid[0],mid[1])+hh,mid[1],-rot-ang);
+      });
+    }
+    fenceRun(-hw,-hd,hw,-hd);fenceRun(hw,-hd,hw,hd);
+    fenceRun(hw,hd,-hw,hd);fenceRun(-hw,hd,-hw,-hd,0.5);
+    /* espantalho */
+    var sp=local(18,-6),sy=gy(sp[0],sp[1]);
+    cyl(MAT.woodD,0.07,0.09,2.5,sp[0],sy+1.25,sp[1],6);
+    box(MAT.woodD,1.7,0.08,0.08,sp[0],sy+1.95,sp[1],0.4);
+    box(matStd(0x8a5a3a,0.9),0.62,0.95,0.3,sp[0],sy+1.55,sp[1],0.4);
+    cone(matStd(0xc9b85c,0.9),0.42,0.34,sp[0],sy+2.42,sp[1],9);
+    ball(matStd(0xd9b48a,0.9),0.24,sp[0],sy+2.18,sp[1],1);
+    collider(sp[0],sp[1],0.4,sy+2.5);
+    /* rego de água a vir do rio */
+    var ditch=box(matStd(0x146b84,0.35),1.7,0.14,72,500,
+      gy(500,1672)+0.1,1672,0.32);
+  })();
+
+  /* ---------- vigias da Serra ---------- */
+  function vigia(site,withRoof){
+    var x=site.x,z=site.z,y=site.y;
+    [[-2,-2],[2,-2],[-2,2],[2,2]].forEach(function(o){
+      cyl(MAT.woodD,0.17,0.21,5.2,x+o[0]*0.82,y+2.6,z+o[1]*0.82,8);
+      collider(x+o[0]*0.82,z+o[1]*0.82,0.4,y+5.2);
+    });
+    box(MAT.plank,5.4,0.24,5.4,x,y+5.05,z);
+    /* meia parede e corrimão, frente aberta para a vista */
+    box(MAT.canvasG,5.4,1.0,0.1,x,y+5.7,z+2.65);
+    box(MAT.wood,5.4,0.1,0.1,x,y+6.15,z-2.65);
+    box(MAT.wood,0.1,0.1,5.4,x-2.65,y+6.15,z);
+    box(MAT.wood,0.1,0.1,5.4,x+2.65,y+6.15,z);
+    if(withRoof){
+      cone(matStd(0xa8894e,0.95),4.6,2.0,x,y+8.15,z,4).rotation.y=Math.PI/4;
+      [[-2.4,-2.4],[2.4,-2.4],[-2.4,2.4],[2.4,2.4]].forEach(function(o){
+        cyl(MAT.woodD,0.09,0.11,2.1,x+o[0],y+6.2,z+o[1],6);
+      });
+    }
+    /* escada */
+    for(var i=0;i<9;i++)
+      box(MAT.wood,1.1,0.09,0.3,x,y+0.55+i*0.52,z-3.3+i*0.14);
+    /* estandarte amarelo da Serra */
+    cyl(MAT.woodD,0.05,0.06,3.2,x+2.4,y+6.6,z-2.4,6);
+    box(matStd(tribeCols.serra,0.85),1.15,0.62,0.05,
+      x+3.0,y+7.75,z-2.4,0.25);
+    crateBarrel(x+5.5,z+3.5);
+  }
+  vigia(VIGIAS[0],true);
+  vigia(VIGIAS[1],false);
+  (function serraShelter(){
+    var x=SERRA_SHELTER.x,z=SERRA_SHELTER.z;
+    tent(x,z,1.2,MAT.canvasG);
+    campfire(x+6,z+4);
+    crateBarrel(x-5,z+5);
+  })();
+
+  /* ---------- vegetação e pedra do anel, com LOD ----------
+     Arbustos verdes, juncos/canaviais nas margens, flores
+     coloridas, erva e pedras: instanciados e só desenhados
+     perto do jogador (chunks por distância). */
+  function lodSet(geo,mat,spots,radius,colors){
+    var mesh=new THREE.InstancedMesh(geo,mat,Math.max(spots.length,1));
+    mesh.frustumCulled=false;mesh.count=0;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(mesh);
+    return {mesh:mesh,spots:spots,radius:radius,colors:colors};
+  }
+  var shrubSpots=[],reedSpots=[],flowerSpots=[],grassSpots=[],rockSpots=[];
+  function ringClear(x,z){
+    var mu=x-MINE.x,mv=z-MINE.z;
+    if(mu>-18&&mu<MINE.len+8&&Math.abs(mv)<10)return true;
+    if(Math.abs(x-HORTAS.x)<HORTAS.w/2+3&&
+       Math.abs(z-HORTAS.z)<HORTAS.d/2+3)return true;
+    if(Math.hypot(x-PINHAL_CAMP.x,z-PINHAL_CAMP.z)<20)return true;
+    if(Math.hypot(x-RIBEIRA_CAMP.x,z-RIBEIRA_CAMP.z)<17)return true;
+    for(var vi2=0;vi2<VIGIAS.length;vi2++)
+      if(Math.hypot(x-VIGIAS[vi2].x,z-VIGIAS[vi2].z)<9)return true;
+    return false;
+  }
+  var tries=0;
+  while(shrubSpots.length<5200&&tries<60000){
+    tries++;
+    var x=rr(-1960,1960),z=rr(-1960,1960);
+    if(Math.abs(x)<=CORE_HALF&&Math.abs(z)<=CORE_HALF)continue;
+    var h=gy(x,z);if(h>175||gridAt(gslope,x,z)>0.62)continue;
+    if(nearestPath(x,z,10).d<5||nearestTrail(x,z,8).d<4)continue;
+    if(z>1180&&riverDist(x,z)<12)continue;
+    if(ringClear(x,z))continue;
+    if(gridAt(gclear,x,z)<2)continue;
+    var terr=territoryAt(x,z);
+    var dens=terr==='pinhal'?0.85:(terr==='ribeira'?0.6:
+      (terr==='serra'?0.45:0.32));
+    if(rand()>dens)continue;
+    shrubSpots.push({x:x,z:z,y:h,sc:rr(0.55,1.5),rot:rand()*6.28,
+      col:[0x2b7a31,0x3e9c40,0x5c8a2e,0x62b83a,0x1e6630,0x4a7a34]
+        [Math.floor(rand()*6)]});
+  }
+  /* juncos e canaviais: faixa viva nas duas margens */
+  for(var di2=0;di2<dense.length;di2++){
+    var p2=dense[di2];
+    for(var rj=0;rj<7;rj++){
+      var side=rand()<0.5?-1:1,off=side*rr(10.5,17);
+      var pn2=dense[Math.min(di2+1,dense.length-1)];
+      var tx2=pn2[0]-p2[0],tz2=pn2[1]-p2[1],tm2=Math.hypot(tx2,tz2)||1;
+      var rx=p2[0]-tz2/tm2*off+rr(-4,4),rz=p2[1]+tx2/tm2*off+rr(-4,4);
+      reedSpots.push({x:rx,z:rz,y:Math.max(gy(rx,rz),riverLevel(rx)-0.4),
+        sc:rr(1.05,1.85),rot:rand()*6.28,
+        col:[0x4a8a3a,0x6da844,0x8aa84e,0xb8a85e][Math.floor(rand()*4)]});
+    }
+  }
+  tries=0;
+  while(flowerSpots.length<3800&&tries<50000){
+    tries++;
+    var fx2=rr(-1960,1960),fz2=rr(-1960,1960);
+    if(Math.abs(fx2)<=CORE_HALF&&Math.abs(fz2)<=CORE_HALF)continue;
+    var fh=gy(fx2,fz2);
+    if(fh>120||gridAt(gslope,fx2,fz2)>0.4)continue;
+    if(nearestPath(fx2,fz2,8).d<3.4)continue;
+    if(fz2>1180&&riverDist(fx2,fz2)<13)continue;
+    if(ringClear(fx2,fz2))continue;
+    if(gridAt(gclear,fx2,fz2)<1)continue;
+    flowerSpots.push({x:fx2,z:fz2,y:fh,sc:rr(0.7,1.25),rot:rand()*6.28,
+      col:[0xf2d13c,0xd98ab4,0xffffff,0xe07a3a,0xa583c4,0xe04a5a]
+        [Math.floor(rand()*6)]});
+  }
+  tries=0;
+  while(grassSpots.length<5200&&tries<60000){
+    tries++;
+    var gx2=rr(-1960,1960),gz2=rr(-1960,1960);
+    if(Math.abs(gx2)<=CORE_HALF&&Math.abs(gz2)<=CORE_HALF)continue;
+    var gh2=gy(gx2,gz2);
+    if(gh2>150||gridAt(gslope,gx2,gz2)>0.5)continue;
+    if(nearestPath(gx2,gz2,8).d<3)continue;
+    if(gz2>1180&&riverDist(gx2,gz2)<11)continue;
+    if(ringClear(gx2,gz2))continue;
+    grassSpots.push({x:gx2,z:gz2,y:gh2,sc:rr(0.7,1.4),rot:rand()*6.28,
+      col:[0x5da23a,0x74b446,0x8fbf3e,0x4f9432][Math.floor(rand()*4)]});
+  }
+  tries=0;
+  while(rockSpots.length<950&&tries<40000){
+    tries++;
+    var rx2=rr(-1960,1960),rz2=rr(-1960,1960);
+    if(Math.abs(rx2)<=CORE_HALF&&Math.abs(rz2)<=CORE_HALF)continue;
+    var terr2=territoryAt(rx2,rz2);
+    var rdens=terr2==='mina'?0.9:(terr2==='serra'?0.65:
+      (terr2==='pinhal'?0.3:0.18));
+    if(rand()>rdens)continue;
+    if(nearestPath(rx2,rz2,10).d<6||nearestTrail(rx2,rz2,8).d<5)continue;
+    if(rz2>1180&&riverDist(rx2,rz2)<14)continue;
+    if(ringClear(rx2,rz2))continue;
+    if(gridAt(gclear,rx2,rz2)<3)continue;
+    var rsc=rr(0.35,1.7);if(rand()<0.14)rsc=rr(1.7,3.1);
+    var ry2=gy(rx2,rz2);
+    rockSpots.push({x:rx2,z:rz2,y:ry2+rsc*0.24,sc:rsc,rot:rand()*6.28,
+      col:[0x8a7a6e,0x9a8a7a,0x77675c,0xa39484][Math.floor(rand()*4)]});
+    if(rsc>1.55)collider(rx2,rz2,rsc*0.82,ry2+rsc*1.05);
+  }
+  var shrubGeo=new THREE.IcosahedronGeometry(0.85,1);
+  shrubGeo.scale(1,0.78,1);
+  var reedGeo=new THREE.ConeGeometry(0.30,2.3,6);
+  reedGeo.translate(0,1.05,0);
+  var flowerGeo=new THREE.IcosahedronGeometry(0.17,0);
+  flowerGeo.translate(0,0.42,0);
+  var grassGeo=new THREE.ConeGeometry(0.34,0.85,6);
+  grassGeo.translate(0,0.4,0);
+  var rockGeo=new THREE.IcosahedronGeometry(1,1);
+  rockGeo.scale(1,0.78,0.88);
+  var lodSets=[
+    lodSet(shrubGeo,matStd(0xffffff,0.95),shrubSpots,320,true),
+    lodSet(reedGeo,matStd(0xffffff,0.9),reedSpots,340,true),
+    lodSet(flowerGeo,matStd(0xffffff,0.8),flowerSpots,190,true),
+    lodSet(grassGeo,matStd(0xffffff,0.95),grassSpots,175,true),
+    lodSet(rockGeo,matStd(0xffffff,1),rockSpots,760,true)];
+  RING_COUNTS.arbustos=shrubSpots.length;
+  RING_COUNTS.juncos=reedSpots.length;
+  RING_COUNTS.flores=flowerSpots.length;
+  RING_COUNTS.erva=grassSpots.length;
+  RING_COUNTS.pedras=rockSpots.length;
+  window.__MB_RING=RING_COUNTS;
+  var lastRingLOD={x:1e9,z:1e9};
+  var _col=new THREE.Color();
+  updateRingLOD=function(px,pz,force){
+    var dx=px-lastRingLOD.x,dz=pz-lastRingLOD.z;
+    if(!force&&dx*dx+dz*dz<35*35)return;
+    lastRingLOD.x=px;lastRingLOD.z=pz;
+    lodSets.forEach(function(set){
+      var n=0,r2=set.radius*set.radius;
+      for(var i=0;i<set.spots.length;i++){
+        var sp=set.spots[i],ddx=sp.x-px,ddz=sp.z-pz;
+        if(ddx*ddx+ddz*ddz>r2)continue;
+        _e.set(0,sp.rot,0);_q.setFromEuler(_e);
+        _v.set(sp.x,sp.y,sp.z);_s.set(sp.sc,sp.sc,sp.sc);
+        _m4.compose(_v,_q,_s);
+        set.mesh.setMatrixAt(n,_m4);
+        if(set.colors)set.mesh.setColorAt(n,_col.setHex(sp.col));
+        n++;
+      }
+      set.mesh.count=n;
+      markInst(set.mesh.instanceMatrix,n,16);
+      if(set.colors)markInst(set.mesh.instanceColor,n,3);
+    });
+  };
+  updateRingLOD(-160,380,true);
+  await yieldFrame('territórios prontos');
+})();
+
 
 /* ================= casas e tendas em aprovação =================
    Geometria real de packs CC0, adaptada aqui: casas dos kits
@@ -11939,7 +13057,7 @@ var WORLD_ANIMALS=[],ANIMAL_FLOCKS=[],TORDO_PARTIES=[],
    naturais por espécie continuam (bandos, varas,
    colónias). Sem pontos no mini-mapa. */
 var ANIMAL_CENTERS=[],ANIMAL_SITES=[],_animalGroupSeq=0;
-var CELL_CENTER_COUNTS=new Array(100).fill(0);
+var CELL_CENTER_COUNTS=new Array(256).fill(0); /* 16x16 quadrículas de 250 m */
 function newAnimalGroup(kind){
   return kind+'#'+(++_animalGroupSeq);
 }
@@ -11948,8 +13066,8 @@ function registerSite(kind,group,x,z){
 }
 function registerCenterOnly(kind,group,x,z){
   ANIMAL_CENTERS.push({kind:kind,group:group,x:x,z:z});
-  CELL_CENTER_COUNTS[clamp(Math.floor((z+HALF)/250),0,9)*10+
-    clamp(Math.floor((x+HALF)/250),0,9)]++;
+  CELL_CENTER_COUNTS[clamp(Math.floor((z+HALF)/250),0,15)*16+
+    clamp(Math.floor((x+HALF)/250),0,15)]++;
 }
 function registerCenter(kind,group,x,z){
   registerCenterOnly(kind,group,x,z);
@@ -11995,8 +13113,8 @@ function centerPenalty(x,z,minD,weight,excludeGroup){
    dos outros para o mesmo canto bom */
 function coveragePenalty(x,z){
   var n=CELL_CENTER_COUNTS[
-    clamp(Math.floor((z+HALF)/250),0,9)*10+
-    clamp(Math.floor((x+HALF)/250),0,9)];
+    clamp(Math.floor((z+HALF)/250),0,15)*16+
+    clamp(Math.floor((x+HALF)/250),0,15)];
   return n*0.42+n*n*0.17;
 }
 var ANIMAL_TIME={value:0};
@@ -12602,11 +13720,17 @@ await yieldFrame('animais no mapa');
     [[-1020,180],[-770,-70],1],   /* orla poente */
     [[1050,620],[820,300],1],     /* orla nascente sul */
     [[-350,1050],[120,820],1],    /* orla sul */
-    [[520,-1020],[250,-760],1]    /* orla norte */
+    [[520,-1020],[250,-760],1],   /* orla norte */
+    /* corredores do anel (v102): passagens para os territórios */
+    [[-320,-1465],[-150,-1480],1],  /* clareiras do pinhal */
+    [[260,-1620],[820,-1500],1],    /* pinhal nascente */
+    [[548,1722],[300,1595],1],      /* hortas e rio */
+    [[-1560,520],[-1465,-118],1],   /* planaltos da serra */
+    [[1462,462],[1040,-1500],1]     /* serra da mina ao canto NE */
   ];
   var TORCAZ_SIZES=[];
   (function(){
-    var plan=[[1,14],[2,9],[3,7],[4,5],[7,2],[8,1],[19,1]];
+    var plan=[[1,14],[2,12],[3,9],[4,6],[7,2],[8,1],[19,1]]; /* +6 partidas no anel */
     plan.forEach(function(pr){
       for(var i=0;i<pr[1];i++)TORCAZ_SIZES.push(pr[0]);});
   })();
@@ -12625,8 +13749,8 @@ await yieldFrame('animais no mapa');
     var use=torcazSiteUse[key]=(torcazSiteUse[key]||0)+1;
     var ang=use*2.39996; /* ângulo de ouro: nunca repete rumo */
     var rad=use===1?0:55+42*Math.sqrt(use-1);
-    var ax=clamp(anchor[0]+Math.cos(ang)*rad,-1120,1120);
-    var az=clamp(anchor[1]+Math.sin(ang)*rad,-1120,1120);
+    var ax=clamp(anchor[0]+Math.cos(ang)*rad,-1880,1880);
+    var az=clamp(anchor[1]+Math.sin(ang)*rad,-1880,1880);
     /* âncora partilhada alarga a procura: sítios da mesma
        âncora não se empilham, espalham-se pelo campo */
     var f=findField(ax,az,Math.min(85+use*14,185),group);
@@ -12645,8 +13769,8 @@ await yieldFrame('animais no mapa');
     var dx3=corr[1][0]-corr[0][0],dz3=corr[1][1]-corr[0][1];
     var dl3=Math.hypot(dx3,dz3)||1;
     var side3=rand()<0.5?-1:1,off3=rr(130,240);
-    var third=[clamp(mx3-dz3/dl3*off3*side3+rr(-60,60),-1050,1050),
-               clamp(mz3+dx3/dl3*off3*side3+rr(-60,60),-1050,1050)];
+    var third=[clamp(mx3-dz3/dl3*off3*side3+rr(-60,60),-1850,1850),
+               clamp(mz3+dx3/dl3*off3*side3+rr(-60,60),-1850,1850)];
     var flockGroup=newAnimalGroup('torcaz');
     var sites=[torcazSite(corr[0],flockGroup),
                torcazSite(corr[1],flockGroup),
@@ -12792,20 +13916,20 @@ await yieldFrame('animais no mapa');
   function robinCellCounts(){
     return CELL_CENTER_COUNTS.slice();
   }
-  for(var ri=0;ri<72;ri++){
+  for(var ri=0;ri<96;ri++){ /* +24 piscos para o anel */
     var home=null,bestScore=1e9,fallback=null,fbScore=1e9;
     var cellCounts=robinCellCounts();
     var lowCells=[];
-    for(var ci2=0;ci2<100;ci2++)lowCells.push(ci2);
+    for(var ci2=0;ci2<256;ci2++)lowCells.push(ci2);
     lowCells.sort(function(a,b){return cellCounts[a]-cellCounts[b];});
-    lowCells=lowCells.slice(0,26);
+    lowCells=lowCells.slice(0,40);
     for(var attempt=0;attempt<300;attempt++){
       var cx,cz,roll=rand();
       if(roll<0.34){
         /* apontado a quadrícula vazia/pouco povoada */
         var cell=pick(lowCells);
-        cx=-HALF+(cell%10)*250+rr(18,232);
-        cz=-HALF+Math.floor(cell/10)*250+rr(18,232);
+        cx=-HALF+(cell%16)*250+rr(18,232);
+        cz=-HALF+Math.floor(cell/16)*250+rr(18,232);
         var nearT=treesNear(cx,cz,42);
         if(nearT.length){
           var tt=pick(nearT);
@@ -14429,6 +15553,8 @@ await yieldFrame('animais no mapa');
     for(var bi=0;bi<WORLD_ANIMALS.length;bi++){
       var b=WORLD_ANIMALS[bi];
       var beh=BEHAVIOUR[b.sp];
+      var birdDist=hasPlayer?Math.hypot(px-b.x,pz-b.z):0;
+      var birdFar=hasPlayer&&birdDist>1600;
       if(b.sp==='pisco'&&hasPlayer&&!b.huntState){
         var pdPi=Math.hypot(px-b.x,pz-b.z);
         b.alertK=(b.alertK||0)+
@@ -14438,6 +15564,10 @@ await yieldFrame('animais no mapa');
       b.cool=Math.max(0,b.cool-dt);
       if(b.huntState){
         huntBirdStep(b,dt,now);
+      }else if(birdFar&&b.state!=='fly'&&b.state!=='flockfly'){
+        /* IA adormecida longe (mapa 4x4): pousada/a nadar a
+           mais de 1,6 km não pensa; em voo continua, para as
+           passagens chegarem ao jogador */
       }else if(b.state==='fly'){
         updateFly(b,dt,now);
       }else if(b.state==='flockfly'){
@@ -14757,7 +15887,10 @@ await yieldFrame('animais no mapa');
 
       dummy.position.set(b.x,b.y,b.z);
       dummy.rotation.set(b.pitch,b.heading,b.bank);
-      var bsm=b.scale*(b.huntScaleMul===undefined?1:b.huntScaleMul);
+      var birdVis=(!hasPlayer||birdDist<
+        ((SOFT_GL||IS_TOUCH)?700:1300))?1:0;
+      var bsm=b.scale*(b.huntScaleMul===undefined?1:b.huntScaleMul)
+        *birdVis;
       dummy.scale.set(bsm,bsm,bsm);
       dummy.updateMatrix();
       variantMeshes[b.variant].setMatrixAt(b.instIdx,dummy.matrix);
@@ -14770,8 +15903,8 @@ await yieldFrame('animais no mapa');
 
       /* sombra suave no chão/água, a desvanecer com a altura */
       var hAbove=Math.max(0,b.y-b.gy);
-      var sr=VARIANTS[b.variant].W*0.34*b.scale+
-        Math.min(hAbove*0.016,0.55);
+      var sr=(VARIANTS[b.variant].W*0.34*b.scale+
+        Math.min(hAbove*0.016,0.55))*birdVis;
       dummy.position.set(b.x+hAbove*0.55,b.gy+0.045,b.z-hAbove*0.16);
       dummy.rotation.set(0,b.heading,0);
       dummy.scale.set(sr,1,sr*0.72);
@@ -15761,6 +16894,26 @@ await yieldFrame('terrestres no mapa');
         forest:0.42,homeR:90,counts:{M:1},spread:2});
     }
   })();
+  /* grupos do anel (v102): distribuição sensata pelos
+     territórios, longe uns dos outros e dos sítios do
+     centro — coelhos nas hortas e clareiras, javalis no
+     pinhal, veados nos planaltos, raposas por todo o anel */
+  [
+    {sp:'coelho',a:[470,1660],forest:0.16,homeR:18,counts:{M:1,F:2,C:2},spread:8},
+    {sp:'coelho',a:[-720,-1560],forest:0.20,homeR:18,counts:{M:1,F:2,C:2},spread:8},
+    {sp:'coelho',a:[-1500,900],forest:0.18,homeR:18,counts:{M:1,F:2,C:1},spread:8},
+    {sp:'coelho',a:[900,1750],forest:0.16,homeR:18,counts:{M:1,F:2,C:2},spread:8},
+    {sp:'javali',a:[-700,-1450],forest:0.42,homeR:50,counts:{F:2,C:2},spread:10},
+    {sp:'javali',a:[500,-1550],forest:0.42,homeR:50,counts:{F:2,C:3},spread:10},
+    {sp:'javali',a:[1450,-500],forest:0.40,homeR:90,counts:{M:1},spread:2},
+    {sp:'javali',a:[-400,1720],forest:0.38,homeR:50,counts:{F:2,C:2},spread:10},
+    {sp:'veado',a:[-1550,-700],forest:0.24,homeR:60,counts:{M:1,F:2,C:1},spread:12},
+    {sp:'veado',a:[-1450,1250],forest:0.24,homeR:60,counts:{M:1,F:2,C:1},spread:12},
+    {sp:'veado',a:[150,-1500],forest:0.28,homeR:60,counts:{M:1,F:1,C:1},spread:12},
+    {sp:'raposa',a:[1550,900],forest:0.28,homeR:75,counts:{M:1,F:1},spread:7},
+    {sp:'raposa',a:[-900,1680],forest:0.26,homeR:75,counts:{M:1},spread:3},
+    {sp:'raposa',a:[1100,-1450],forest:0.30,homeR:75,counts:{F:1},spread:3}
+  ].forEach(function(spec){GROUP_SPECS.push(spec);});
   GROUP_SPECS.forEach(function(spec){
     var g=makeGroup(spec.sp,spec.a[0],spec.a[1],
       spec.forest,spec.homeR);
@@ -16484,6 +17637,12 @@ await yieldFrame('terrestres no mapa');
 
     groups.forEach(function(g){
       var S=SPECIES[g.sp];
+      /* IA adormecida longe (v102, mapa 4x4): grupo a mais
+         de 900 m do jogador não pensa nem anda; acorda ao
+         aproximar. Matrizes ficam como estavam. */
+      g.asleep=hasPlayer&&g.fleeT<=0&&
+        Math.hypot(px-g.cx,pz-g.cz)>900;
+      if(g.asleep)return;
       g.t-=dt;
       if(g.fleeT>0)g.fleeT-=dt;
       /* centro do grupo deriva devagar entre sítios de pasto */
@@ -16532,6 +17691,7 @@ await yieldFrame('terrestres no mapa');
 
     animals.forEach(function(a,ai){
       var S=SPECIES[a.sp],g=a.group;
+      if(g.asleep&&!a.huntState)return;
       a.cool=Math.max(0,a.cool-dt);
       var pd=hasPlayer?Math.hypot(px-a.x,pz-a.z):1e9;
       var threat=hasPlayer?
@@ -16980,9 +18140,14 @@ var paused=false,gameNow=0,suppressLockPauseUntil=0;
 function isCrouching(){return !!(keys.KeyZ||player.crouchTouch);}
 var savedPose=null;
 function eyeHeight(){
-  var eye=terrainHeight(player.x,player.z)+1.7;
+  var ground=terrainHeight(player.x,player.z);
+  var deck=bridgeDeckAt(player.x,player.z);
+  if(deck!==null)ground=Math.max(ground,deck); /* tabuleiro da ponte */
+  var eye=ground+1.7;
   var li=lakeInfo(player.x,player.z);
   if(li&&li.q<1.0)eye=Math.max(eye,li.lake.level+0.62); /* a nadar à superfície */
+  if(player.z>1180&&deck===null&&riverDist(player.x,player.z)<13)
+    eye=Math.max(eye,riverLevel(player.x)+0.62); /* rio: nada-se, não se prende */
   return eye;
 }
 player.y=eyeHeight();
@@ -17002,7 +18167,10 @@ window.__MB_DIAG={
     return{trees:TREE_COUNT,avenue:avenue,bySpecies:bySp,
       mushrooms:MUSHROOM_COUNT,rocks:ROCK_COUNT,rockBySize:ROCK_BY_SIZE,
       rochedos:ROCHEDO_SITES.length,shrubs:SHRUB_COUNT,under:UNDER_COUNT,
-      detailAmp:DETAIL_AMP,softGL:SOFT_GL,touch:IS_TOUCH};
+      detailAmp:DETAIL_AMP,softGL:SOFT_GL,touch:IS_TOUCH,
+      ringTrees:window.__MB_RING_TREES||null,
+      ring:window.__MB_RING||null,
+      size:SIZE,core:CORE_HALF*2};
   },
   near:function(x,z,r){
     var bySp=TREE_SPECIES.map(function(sp){return{name:sp.name,
@@ -17020,7 +18188,7 @@ window.__MB_DIAG={
     player.x=x;player.z=z;player.yaw=-heading*Math.PI/180;
     player.pitch=0.01;player.y=eyeHeight();
     updateTreeLOD(x,z,true);updateShrubLOD(x,z,true);
-    updateRockLOD(x,z,true);updateUnderLOD(x,z,true);
+    updateRockLOD(x,z,true);updateUnderLOD(x,z,true);updateRingLOD(x,z,true);
     return{x:player.x,z:player.z,heading:heading};
   },
   pinePurity:function(){
@@ -17144,17 +18312,17 @@ window.__MB_DIAG={
         minNNsame:same.length?Math.round(Math.min.apply(null,same)):null,
         medianNNsame:median(same)};
     });
-    for(var r=0;r<10;r++)for(var c=0;c<10;c++)
-      out.grid['ABCDEFGHIJ'[c]+(r+1)]=0;
+    for(var r=0;r<16;r++)for(var c=0;c<16;c++)
+      out.grid['ABCDEFGHIJKLMNOP'[c]+(r+1)]=0;
     ANIMAL_CENTERS.forEach(function(ct){
-      var ref='ABCDEFGHIJ'[clamp(Math.floor((ct.x+HALF)/250),0,9)]+
-        (clamp(Math.floor((ct.z+HALF)/250),0,9)+1);
+      var ref='ABCDEFGHIJKLMNOP'[clamp(Math.floor((ct.x+HALF)/250),0,15)]+
+        (clamp(Math.floor((ct.z+HALF)/250),0,15)+1);
       out.grid[ref]++;
     });
     Object.keys(out.grid).forEach(function(ref){
       if(!out.grid[ref])out.emptyCells.push(ref);
     });
-    out.coveredCells=100-out.emptyCells.length;
+    out.coveredCells=256-out.emptyCells.length;
     /* sítios de grupos diferentes: par mais próximo e
        todos os pares abaixo de 40 m, nomeados */
     var siteNN=nnList(ANIMAL_SITES,false);
@@ -17185,8 +18353,8 @@ window.__MB_DIAG={
     out.closestCenters=out.closestCenters.slice(0,10);
     out.centerList=ANIMAL_CENTERS.map(function(c){
       return{kind:c.kind,x:Math.round(c.x),z:Math.round(c.z),
-        cell:'ABCDEFGHIJ'[clamp(Math.floor((c.x+HALF)/250),0,9)]+
-          (clamp(Math.floor((c.z+HALF)/250),0,9)+1)};
+        cell:'ABCDEFGHIJKLMNOP'[clamp(Math.floor((c.x+HALF)/250),0,15)]+
+          (clamp(Math.floor((c.z+HALF)/250),0,15)+1)};
     });
     return out;
   },
@@ -17196,7 +18364,7 @@ window.__MB_DIAG={
       forest:+gridAt(gforest,x,z).toFixed(3)};
   },
   cellTerrain:function(ref){
-    var c='ABCDEFGHIJ'.indexOf(ref[0]),r=parseInt(ref.slice(1),10)-1;
+    var c='ABCDEFGHIJKLMNOP'.indexOf(ref[0]),r=parseInt(ref.slice(1),10)-1;
     var hs=[],min=1e9,max=-1e9;
     for(var i=0;i<=4;i++)for(var j=0;j<=4;j++){
       var x=-HALF+c*250+i*62.5,z=-HALF+r*250+j*62.5;
@@ -17211,7 +18379,7 @@ window.__MB_DIAG={
     player.x=x;player.z=z;player.yaw=-headingDeg*Math.PI/180;
     player.pitch=pitch||0;player.y=eyeHeight();
     updateTreeLOD(x,z,true);updateShrubLOD(x,z,true);
-    updateRockLOD(x,z,true);updateUnderLOD(x,z,true);
+    updateRockLOD(x,z,true);updateUnderLOD(x,z,true);updateRingLOD(x,z,true);
     return{x:player.x,z:player.z};
   },
   cameraFly:function(x,z,alt,headingDeg,pitch){
@@ -17221,7 +18389,7 @@ window.__MB_DIAG={
     player.pitch=pitch||0;player.fly=true;
     player.y=terrainHeight(x,z)+(alt||50);
     updateTreeLOD(x,z,true);updateShrubLOD(x,z,true);
-    updateRockLOD(x,z,true);updateUnderLOD(x,z,true);
+    updateRockLOD(x,z,true);updateUnderLOD(x,z,true);updateRingLOD(x,z,true);
     return{x:player.x,z:player.z,y:player.y};
   },
   playerPos:function(){return{x:player.x,z:player.z,yaw:player.yaw};},
@@ -17236,6 +18404,66 @@ window.__MB_DIAG={
       updateTerrestres(1/30,now);
     }
     return now;
+  },
+  /* prova de travessia do anel: anda rota a rota com a
+     mesma colisão do jogador e mede declive e chão */
+  walkRoute:function(pts){
+    var x=pts[0][0],z=pts[0][1],maxGrade=0,blocked=0,dist=0,worstAt=null;
+    var prevH=terrainHeight(x,z);
+    for(var i=1;i<pts.length;i++){
+      var tx=pts[i][0],tz=pts[i][1];
+      var segLen=Math.hypot(tx-x,tz-z),steps=Math.ceil(segLen/1.2);
+      for(var k=0;k<steps;k++){
+        var nx=x+(tx-x)/(steps-k),nz=z+(tz-z)/(steps-k);
+        var res=resolveRockCollision(nx,nz,terrainHeight(nx,nz),0.38);
+        if(Math.hypot(res[0]-nx,res[1]-nz)>0.9)blocked++;
+        dist+=Math.hypot(res[0]-x,res[1]-z);
+        x=res[0];z=res[1];
+        var deck=bridgeDeckAt(x,z);
+        var h=deck!==null?Math.max(terrainHeight(x,z),deck)
+          :terrainHeight(x,z);
+        var g=Math.abs(h-prevH)/1.2;
+        if(g>maxGrade){maxGrade=g;worstAt=[Math.round(x),Math.round(z)];}
+        prevH=h;
+      }
+    }
+    return{endX:Math.round(x),endZ:Math.round(z),
+      dist:Math.round(dist),maxGrade:+maxGrade.toFixed(2),
+      worstAt:worstAt,blockedSteps:blocked};
+  },
+  walkPath:function(name){
+    var route=null;
+    PATHS.forEach(function(p){if(p.name===name)route=p;});
+    if(!route)return null;
+    var pts=route.pts.filter(function(p,i){
+      return i%4===0||i===route.pts.length-1;})
+      .map(function(p){return [p.x,p.z];});
+    return this.walkRoute(pts);
+  },
+  walkTrail:function(name){
+    var route=null;
+    TRAILS.forEach(function(p){if(p.name===name)route=p;});
+    if(!route)return null;
+    var pts=route.pts.filter(function(p,i){
+      return i%4===0||i===route.pts.length-1;})
+      .map(function(p){return [p.x,p.z];});
+    return this.walkRoute(pts);
+  },
+  ringInfo:function(){
+    return{size:SIZE,core:CORE_HALF*2,
+      campH:+terrainHeight(PINHAL_CAMP.x,PINHAL_CAMP.z).toFixed(1),
+      mineH:+terrainHeight(MINE.x,MINE.z).toFixed(1),
+      galleryEndH:+terrainHeight(MINE.x+40,MINE.z).toFixed(1),
+      hortasH:+terrainHeight(HORTAS.x,HORTAS.z).toFixed(1),
+      riverBedH:+terrainHeight(290,1592).toFixed(1),
+      riverLevel:+riverLevel(290).toFixed(1),
+      fordH:+terrainHeight(FORD.x,FORD.z).toFixed(1),
+      deckH:+(bridgeDeckAt(290,1592)||0).toFixed(1),
+      vigiaH:+terrainHeight(VIGIAS[0].x,VIGIAS[0].z).toFixed(1),
+      zoneN:zoneName(-430,-1630,46),zoneE:zoneName(1600,360,58),
+      zoneS:zoneName(560,1715,14),zoneW:zoneName(-1620,-300,74),
+      ringTrees:window.__MB_RING_TREES,ring:window.__MB_RING,
+      perf:window.__MB_PERF};
   },
   hideHud:function(hide){
     document.querySelectorAll('.hud,#joyBase').forEach(
@@ -17260,11 +18488,11 @@ var coordsEl=document.getElementById('coords'),perfEl=document.getElementById('p
 var minimap=document.getElementById('minimap'),mm=minimap.getContext('2d');
 function fmtSigned(v){return (v>=0?'+':'−')+Math.abs(Math.round(v))+' m';}
 /* Coordenadas do mini mapa: quadrículas de 250 m (a mesma grelha do
-   botão GRELHA), colunas A–J de oeste para este e linhas 1–10 de
-   norte (topo, Z=-1250) para sul. Ex.: E7. */
-function cellCol(x){return clamp(Math.floor((x+HALF)/250),0,9);}
-function cellRow(z){return clamp(Math.floor((z+HALF)/250),0,9);}
-function cellRef(x,z){return 'ABCDEFGHIJ'[cellCol(x)]+(cellRow(z)+1);}
+   botão GRELHA), colunas A–P de oeste para este e linhas 1–16 de
+   norte (topo, Z=-2000) para sul. O centro antigo é D4–M13. */
+function cellCol(x){return clamp(Math.floor((x+HALF)/250),0,15);}
+function cellRow(z){return clamp(Math.floor((z+HALF)/250),0,15);}
+function cellRef(x,z){return 'ABCDEFGHIJKLMNOP'[cellCol(x)]+(cellRow(z)+1);}
 var mapCoordsEl=document.getElementById('mapCoords');
 function headingDeg(){
   var d=(-player.yaw*180/Math.PI)%360;
@@ -17277,7 +18505,7 @@ var CARD=['N','NE','E','SE','S','SO','O','NO'];
    para a página abrir mais depressa. */
 var reliefCanvas=null;
 function buildRelief(){
-  var N=160,cell=SIZE/N;
+  var N=200,cell=SIZE/N;
   var heights=new Float32Array((N+1)*(N+1));
   for(var j=0;j<=N;j++)for(var i=0;i<=N;i++)
     heights[j*(N+1)+i]=terrainHeight(-HALF+i*cell,-HALF+j*cell);
@@ -17315,11 +18543,11 @@ function buildRelief(){
   cx.putImageData(img,0,0);
   /* floresta em manchas: um ponto por árvore, cor da espécie */
   var treeCols=['#2e6b34','#1e5630','#8a9a3a','#7d9b5e','#5d8a35','#d98aa6','#a583c4'];
-  cx.globalAlpha=0.82;
+  cx.globalAlpha=0.26;
   for(var ti3=0;ti3<TREE_ITEMS.length;ti3++){
     var tit=TREE_ITEMS[ti3];
     cx.fillStyle=treeCols[tit.sp];
-    cx.fillRect((tit.x+HALF)/SIZE*N-0.6,(tit.z+HALF)/SIZE*N-0.6,1.25,1.25);
+    cx.fillRect((tit.x+HALF)/SIZE*N-0.45,(tit.z+HALF)/SIZE*N-0.45,0.9,0.9);
   }
   cx.globalAlpha=1;
   return cv;
@@ -17335,6 +18563,66 @@ function drawMinimap(){
   mm.save();mm.translate(M,M);
   mm.imageSmoothingEnabled=true;
   if(reliefCanvas)mm.drawImage(reliefCanvas,0,0,W2,W2);
+  /* territórios do anel: véu de cor por terra, fronteira do
+     centro antigo a tracejado e nomes legíveis. Sem pontos
+     de animais nem de saqueadores — só lugares. */
+  var corePx=CORE_HALF*2*S,ringPx=(HALF-CORE_HALF)*S;
+  mm.fillStyle='rgba(24,92,44,.40)';mm.fillRect(0,0,W2,ringPx);
+  mm.fillStyle='rgba(181,80,46,.38)';mm.fillRect(W2-ringPx,0,ringPx,W2);
+  mm.fillStyle='rgba(20,107,132,.40)';mm.fillRect(0,W2-ringPx,W2,ringPx);
+  mm.fillStyle='rgba(201,162,39,.36)';mm.fillRect(0,0,ringPx,W2);
+  mm.strokeStyle='rgba(255,255,255,.65)';mm.lineWidth=1.6;
+  mm.setLineDash([6,5]);
+  mm.strokeRect(ringPx,ringPx,corePx,corePx);
+  mm.setLineDash([]);
+  /* rio da Ribeira e pontes */
+  mm.strokeStyle='#1e8aa8';mm.lineWidth=5.6;mm.lineJoin='round';
+  mm.lineCap='round';mm.beginPath();
+  RIVER_PTS.forEach(function(rp,i){
+    var rx=(rp[0]+HALF)*S,rz=(rp[1]+HALF)*S;
+    if(i===0)mm.moveTo(rx,rz);else mm.lineTo(rx,rz);
+  });
+  mm.stroke();
+  mm.strokeStyle='#c9a86a';mm.lineWidth=3;
+  BRIDGES.forEach(function(br){
+    mm.beginPath();
+    mm.moveTo((br.x+HALF)*S,(br.z-24+HALF)*S);
+    mm.lineTo((br.x+HALF)*S,(br.z+24+HALF)*S);mm.stroke();
+  });
+  /* hortas, mina, acampamentos e vigias */
+  mm.fillStyle='rgba(90,64,40,.92)';
+  mm.strokeStyle='rgba(98,184,58,.95)';mm.lineWidth=1.6;
+  mm.beginPath();
+  mm.rect((HORTAS.x-HORTAS.w/2+HALF)*S,(HORTAS.z-HORTAS.d/2+HALF)*S,
+    HORTAS.w*S,HORTAS.d*S);mm.fill();mm.stroke();
+  mm.fillStyle='#2e2a26';mm.strokeStyle='#e07830';mm.lineWidth=2;
+  mm.beginPath();
+  mm.arc((MINE.x+HALF)*S,(MINE.z+HALF)*S,5.5,0,Math.PI*2);
+  mm.fill();mm.stroke();
+  [[PINHAL_CAMP,'#2e8b3a'],[RIBEIRA_CAMP,'#1e8aa8']].forEach(function(cp){
+    var px2=(cp[0].x+HALF)*S,pz2=(cp[0].z+HALF)*S;
+    mm.fillStyle=cp[1];mm.strokeStyle='rgba(6,32,21,.9)';mm.lineWidth=1.4;
+    mm.beginPath();mm.moveTo(px2,pz2-6);mm.lineTo(px2+5.5,pz2+4.5);
+    mm.lineTo(px2-5.5,pz2+4.5);mm.closePath();mm.fill();mm.stroke();
+  });
+  VIGIAS.forEach(function(vg){
+    var px3=(vg.x+HALF)*S,pz3=(vg.z+HALF)*S;
+    mm.fillStyle='#e0b62e';mm.strokeStyle='rgba(6,32,21,.9)';mm.lineWidth=1.4;
+    mm.beginPath();mm.rect(px3-4,pz3-4,8,8);mm.fill();mm.stroke();
+  });
+  mm.font='800 13px system-ui,sans-serif';mm.textAlign='center';
+  mm.textBaseline='middle';
+  function terrLabel(txt,x,z,col){
+    var lx=(x+HALF)*S,lz=(z+HALF)*S;
+    mm.fillStyle='rgba(6,32,21,.72)';
+    var wdt=mm.measureText(txt).width+12;
+    mm.fillRect(lx-wdt/2,lz-10,wdt,20);
+    mm.fillStyle=col;mm.fillText(txt,lx,lz+1);
+  }
+  terrLabel('PINHAL',-430,-1720,'#a8e6a0');
+  terrLabel('MINA',1480,120,'#ffb088');
+  terrLabel('RIBEIRA',-260,1720,'#a0dcf0');
+  terrLabel('SERRA',-1430,-80,'#ffe28a');
   /* grelha de coordenadas: linhas de 250 m, mais fortes de 500 em 500 */
   mm.lineWidth=1;
   for(var g=0;g<=SIZE;g+=250){
@@ -17499,7 +18787,7 @@ function drawMinimap(){
   mm.fillStyle='#8a6d2f';mm.fillRect(13+cell,W2-16,cell,6);
   mm.strokeStyle='rgba(6,32,21,.9)';mm.lineWidth=1;
   mm.strokeRect(13.5,W2-15.5,cell*2-1,5);
-  mm.font='700 16px system-ui,sans-serif';mm.textAlign='center';mm.textBaseline='middle';
+  mm.font='700 12px system-ui,sans-serif';mm.textAlign='center';mm.textBaseline='middle';
   mm.fillStyle='#f3e9cf';
   mm.fillText('0',13,W2-28);
   mm.fillText('250',13+cell,W2-28);
@@ -17541,10 +18829,10 @@ function drawMinimap(){
   mm.restore();
   /* letras das colunas (topo) e números das linhas (esquerda);
      a coluna e a linha do jogador a dourado */
-  mm.font='700 20px system-ui,sans-serif';mm.textAlign='center';mm.textBaseline='middle';
-  for(var ci=0;ci<10;ci++){
+  mm.font='700 15px system-ui,sans-serif';mm.textAlign='center';mm.textBaseline='middle';
+  for(var ci=0;ci<16;ci++){
     mm.fillStyle=(ci===cellCol(player.x))?'#ffd968':'#f3e9cf';
-    mm.fillText('ABCDEFGHIJ'[ci],M+(ci+0.5)*cell,M/2+1);
+    mm.fillText('ABCDEFGHIJKLMNOP'[ci],M+(ci+0.5)*cell,M/2+1);
     mm.fillStyle=(ci===cellRow(player.z))?'#ffd968':'#f3e9cf';
     mm.fillText(String(ci+1),M/2,M+(ci+0.5)*cell+1);
   }
@@ -17557,6 +18845,32 @@ function drawMinimap(){
 }
 function zoneName(x,z,h){
   terrainHeight(x,z); /* atualiza _vf/_rf */
+  var terrZ=territoryAt(x,z);
+  if(terrZ!=='centro'){
+    if(Math.hypot(x-PINHAL_CAMP.x,z-PINHAL_CAMP.z)<42)
+      return 'Acampamento d\'Os do Pinhal';
+    if(Math.hypot(x-MINE.x,z-MINE.z)<30)
+      return x>MINE.x-4&&Math.abs(z-MINE.z)<8?
+        'Galeria da mina':'Mina d\'Os da Mina';
+    if(Math.abs(x-HORTAS.x)<HORTAS.w/2+8&&
+       Math.abs(z-HORTAS.z)<HORTAS.d/2+8)
+      return 'Hortas d\'Os da Ribeira';
+    if(Math.hypot(x-RIBEIRA_CAMP.x,z-RIBEIRA_CAMP.z)<38)
+      return 'Acampamento d\'Os da Ribeira';
+    for(var vzi=0;vzi<VIGIAS.length;vzi++)
+      if(Math.hypot(x-VIGIAS[vzi].x,z-VIGIAS[vzi].z)<26)
+        return 'Vigia d\'Os da Serra';
+    if(z>1180&&riverDist(x,z)<15)return 'Rio da Ribeira';
+    if(bridgeDeckAt(x,z)!==null)return 'Ponte do rio';
+    var npZ=nearestPath(x,z,9);
+    if(npZ.d<5.5)return npZ.name;
+    var ntZ=nearestTrail(x,z,7);
+    if(ntZ.d<3.2)return ntZ.name;
+    if(terrZ==='pinhal')return 'Pinhal d\'Os do Pinhal';
+    if(terrZ==='mina')return 'Serra d\'Os da Mina';
+    if(terrZ==='ribeira')return 'Terras baixas d\'Os da Ribeira';
+    return 'Planaltos d\'Os da Serra';
+  }
   var campDx=x-CAMP.x,campDz=z-CAMP.z;
   if(campDx*campDx+campDz*campDz<17*17)return 'Acampamento do planalto';
   var li=lakeInfo(x,z);
@@ -17714,7 +19028,13 @@ var VISTAS=[
   {name:'SUBIDA',x:430,z:-210,tx:680,tz:-420,pitch:0.10},
   {name:'ACAMPAMENTO',x:645,z:-474,tx:664,tz:-480,pitch:-0.03},
   {name:'LAGO ESTE',x:938,z:562,tx:815,tz:468,pitch:-0.04},
-  {name:'PLANALTO ALTO',x:925,z:-1075,tx:-60,tz:260,pitch:-0.06}
+  {name:'PLANALTO ALTO',x:925,z:-1075,tx:-60,tz:260,pitch:-0.06},
+  {name:'PINHAL',x:-430,z:-1578,tx:-430,tz:-1645,pitch:-0.02},
+  {name:'MINA',x:1508,z:360,tx:1595,tz:360,pitch:-0.02},
+  {name:'GALERIA',x:1594,z:360,tx:1645,tz:360,pitch:-0.03},
+  {name:'RIBEIRA',x:290,z:1502,tx:290,tz:1625,pitch:-0.10},
+  {name:'HORTAS',x:448,z:1715,tx:610,tz:1715,pitch:-0.05},
+  {name:'SERRA',x:-1538,z:-300,tx:-1635,tz:-300,pitch:0.03}
 ];
 if(FOREST_SPOT)VISTAS.splice(1,0,{name:'FLORESTA',
   x:FOREST_SPOT.x+30,z:FOREST_SPOT.z+36,
@@ -20064,10 +21384,9 @@ window.HUNT_SENS=1;
       FP_API.huntEnter();
       FP_API.setWeapon(cur);
       refreshHUD();
-      showMsg('Caçada nas passagens: 1/2/3 armas · direito '+
-        'aponta · esquerdo dispara · C cartucho · R recarrega '+
-        '· E cobra · Z abaixa · Esc pausa · patos só nas passagens',
-        5.0);
+      /* ecrã limpo (pedido do Cláudio): sem faixa de ajuda ao
+         entrar — só mini-mapa e arma atual em baixo. As teclas
+         vivem no cartão inicial, na mochila (M) e na pausa. */
     }
     completeReloads();
     var wantAim=(aimHeld||touchAim)&&!player.fly&&!paused&&
@@ -20369,7 +21688,7 @@ function step(now){
     if(lodTimer>0.18){lodTimer=0;updateLOD(player.x,player.z,false,gameNow<4?1:2);}
     updateUnderLOD(player.x,player.z);
     updateTreeLOD(player.x,player.z);updateShrubLOD(player.x,player.z);
-    updateRockLOD(player.x,player.z);
+    updateRockLOD(player.x,player.z);updateRingLOD(player.x,player.z);
     updateHUD(dt);
   }
 
