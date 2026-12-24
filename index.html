@@ -23128,6 +23128,8 @@ window.HUNT_SENS=1;
         tools:JSON.parse(JSON.stringify(S.tools)),
         tool:SURV.tool,deaths:S.deaths,
         nodes:NODES.length,loot:LOOT.length,
+        lootAt:Object.assign({},S.loot),
+        clock:Math.round(gameNow),
         fires:placedFires.length,speedMul:SURV.speedMul,
         prompt:currentPrompt(),
         pos:{x:Math.round(player.x),z:Math.round(player.z)}};
