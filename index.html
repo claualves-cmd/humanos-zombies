@@ -136,10 +136,13 @@
   body.started:not(.testOpen):not(.backpackOpen) #weaponLine{display:block}
   body.touch.started:not(.testOpen):not(.backpackOpen) #weaponLine{
     bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.backpackOpen #mapWrap{display:block}
+  /* mochila aberta: só armas em baixo à esquerda e mapa à
+     direita; título/coordenadas/bússola/botões do topo somem
+     para não taparem o cartão */
   body.backpackOpen #infoBox,body.backpackOpen #compassWrap,
-  body.backpackOpen #topBtns,body.backpackOpen #mapWrap,
-  body.backpackOpen #statusLine{display:block}
-  body.backpackOpen #topBtns{display:flex}
+  body.backpackOpen #topBtns,body.backpackOpen #statusLine{
+    display:none !important}
   body.started.backpackOpen:not(.testOpen) #huntBar{display:flex}
   body.backpackOpen #huntBar{z-index:26}
   /* histórico/saco só na pausa, nunca na mochila */
@@ -173,6 +176,49 @@
     line-height:1.7;color:#e6eeda;text-align:left;margin:0 0 14px}
   #backpackHelp b{color:#ffe9a8}
   .bpBtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+  /* ---------- sobrevivência 2A: menu M, prompt, fade ---------- */
+  #backpackCard{width:min(760px,96vw);text-align:left}
+  #backpackCard h2{text-align:center}
+  #backpackCard .bpSub{text-align:center}
+  .survGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;
+    font-family:system-ui,sans-serif;color:#e6eeda}
+  .survGrid h3{margin:0 0 8px;font-size:12px;letter-spacing:.18em;
+    color:#e8c877}
+  .survBar{display:grid;grid-template-columns:58px 1fr 30px;gap:8px;
+    align-items:center;font-size:12px;font-weight:700;margin:0 0 6px}
+  .survBar b{text-align:right;font-variant-numeric:tabular-nums}
+  .survTrack{height:10px;border-radius:999px;background:rgba(255,255,255,.14);
+    overflow:hidden}
+  .survTrack.slim{height:6px;margin:2px 0 8px}
+  .survFill{height:100%;border-radius:999px;transition:width .3s}
+  .survInv{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;
+    font-weight:600}
+  .survInv b{color:#ffe9a8}
+  .survNote{font-family:system-ui,sans-serif;font-size:12px;
+    line-height:1.55;color:#cfe0c8;margin:8px 0}
+  .survNote b{color:#ffe9a8}
+  .survRow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+  .survBtn{border:1px solid rgba(216,178,90,.65);border-radius:10px;
+    background:rgba(13,61,40,.9);color:#f3e9cf;
+    font-family:system-ui,sans-serif;font-size:12px;font-weight:700;
+    padding:7px 11px;cursor:pointer}
+  .survBtn:disabled{opacity:.38;cursor:not-allowed}
+  .survBtn.danger{background:#8c3a1c;border-color:#ffb08a;color:#fff}
+  .survTool,.survRecipe{display:flex;justify-content:space-between;
+    align-items:center;gap:10px;font-size:12.5px;margin:0 0 7px}
+  .survRecipe small{opacity:.85;font-weight:600}
+  #interactPrompt{left:50%;top:64%;transform:translate(-50%,-50%);
+    display:none;background:rgba(6,34,22,.88);
+    border:1px solid rgba(255,233,168,.65);border-radius:999px;
+    padding:7px 16px;font-family:system-ui,sans-serif;font-size:13px;
+    font-weight:700;color:#f3e9cf;white-space:nowrap;z-index:7;
+    max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #survFade{position:fixed;inset:0;z-index:40;background:#04120b;
+    opacity:0;pointer-events:none;transition:opacity .7s;
+    display:flex;align-items:center;justify-content:center;
+    color:#f3e9cf;font-family:system-ui,sans-serif;font-size:17px;
+    font-weight:700;text-align:center;padding:24px}
+  @media (max-width:760px){.survGrid{grid-template-columns:1fr}}
   @media (max-width:760px){
     #backpackCard{padding:14px 16px 12px}
     #backpackSpace{padding:16px 12px}
@@ -404,7 +450,7 @@
   <div id="mapCoords">—</div>
   <div class="mapLegend">mapa 4×4 km · quadrícula = 250 m (A–P · 1–16) · centro antigo a tracejado · PINHAL norte · MINA este · RIBEIRA sul (rio e hortas) · SERRA oeste · sem pontos de animais</div>
 </div>
-<div class="hud" id="statusLine">M mochila · 1/2/3 armas · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra · WASD anda · Shift corre · Z abaixa · Esc pausa</div>
+<div class="hud" id="statusLine">M mochila · 1/2/3 armas · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra/bebe/assa/descansa/saque · WASD anda · Shift corre · Z abaixa · Esc pausa</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
   <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho PSX (amostra grátis) aprovado e já no mapa repintado de coelho-bravo, corvo PSX em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · 3 armas a nordeste (também no mapa: teclas 1/2/3), botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · NPC homem e mulher Quaternius CC0 a este, junto às armas, à escala real, ainda fora do mapa: botão NPC ▶ vê um de cada vez e cicla parado de arma baixa / andar / apontar / disparar · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span><span id="npcStatus"></span></span></div>
@@ -456,11 +502,13 @@
 <div class="hud" id="huntMsg" role="status"></div>
 <div id="weaponLine" aria-label="Arma atual"></div>
 <div class="hud" id="collectPrompt"></div>
+<div class="hud" id="interactPrompt"></div>
+<div id="survFade" aria-hidden="true"></div>
 <div class="hud" id="huntTouch">
   <button class="btn" id="touchAimBtn" type="button">APONTAR</button>
   <button class="btn fire" id="touchFireBtn" type="button">FOGO</button>
   <button class="btn" id="touchReloadBtn" type="button">RECARREGAR</button>
-  <button class="btn" id="touchCollectBtn" type="button">COBRAR (E)</button>
+  <button class="btn" id="touchCollectBtn" type="button">E · USAR</button>
   <button class="btn" id="touchCartBtn" type="button">CARTUCHO (C)</button>
   <button class="btn" id="touchCrouchBtn" type="button">ABAIXAR</button>
   <button class="btn" id="touchBackpackBtn" type="button">MOCHILA</button>
@@ -475,10 +523,9 @@
     <p class="bpSub">O mundo está parado enquanto a mochila está aberta.<br>
     Armas e cartucho em baixo à esquerda · mapa com as ondas de direção em baixo à direita.<br>
     O histórico do que já caçaste vive só no menu de pausa (Esc).</p>
-    <div id="backpackSpace">O TEU ESPAÇO
-      <small>desenha aqui a mochila à tua maneira — isto é só a estrutura</small></div>
+    <div id="survBody"></div>
     <p id="backpackHelp"><b>1 / 2 / 3</b> armas · <b>C</b> cartucho · <b>R</b> recarrega ·
-    <b>E</b> cobra · <b>Z</b> abaixa · <b>M</b> fecha a mochila · <b>Esc</b> pausa e ajuda</p>
+    <b>E</b> cobra / bebe / assa / descansa / saque · <b>Z</b> abaixa · <b>M</b> fecha a mochila · <b>Esc</b> pausa e ajuda</p>
     <div class="bpBtns">
       <button class="pauseBtn main" id="backpackCloseBtn" type="button">FECHAR (M)</button>
       <button class="pauseBtn" id="backpackPauseBtn" type="button">PAUSA / AJUDA (Esc)</button>
@@ -489,13 +536,17 @@
 <div id="pauseOverlay" role="dialog" aria-label="Pausa">
   <div id="pauseCard">
     <h2>PAUSA</h2>
-    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · mapa 4×4 km · territórios do Pinhal, Mina, Ribeira e Serra · v102</p>
+    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · mapa 4×4 km · territórios do Pinhal, Mina, Ribeira e Serra · sobrevivência 2A1 · v103</p>
     <div class="pauseBtns">
       <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
       <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
       <button class="pauseBtn" id="pauseTestBtn" type="button">CAMPO DE TESTES</button>
       <button class="pauseBtn" id="pauseRestartBtn" type="button">RECOMEÇAR A CAÇADA</button>
+      <button class="pauseBtn" id="pauseRestartSurvBtn" type="button">RECOMEÇAR SOBREVIVÊNCIA (só estados/mochila)</button>
     </div>
+    <div id="pauseSurv" style="font-family:system-ui,sans-serif;
+      font-size:13px;line-height:1.6;color:#e6eeda;text-align:left;
+      margin:14px 0 0"></div>
     <div id="pauseHistory" style="font-family:system-ui,sans-serif;
       font-size:13.5px;line-height:1.65;color:#e6eeda;text-align:left;
       margin:14px 0 0"></div>
@@ -505,7 +556,10 @@
         <b>Shift</b> corre · <b>Z</b> abaixa (segurar)<br>
         <b>Botão direito</b> aponta · <b>esquerdo</b> dispara<br>
         <b>1 / 2 / 3</b> armas · <b>Q</b> ou roda troca<br>
-        <b>C</b> cartucho · <b>R</b> recarrega · <b>E</b> cobra</div>
+        <b>C</b> cartucho · <b>R</b> recarrega · <b>E</b> cobra<br>
+        <b>E</b> bebe na margem · assa na fogueira ·<br>
+        descansa no acampamento · apanha saque<br>
+        <b>M</b> estados, carne e reserva</div>
         <div><b>V</b> vista · <b>F</b> voa · <b>T</b> Campo<br>
         <b>M</b> mochila · <b>Esc</b> pausa / continua<br>
         Ecrã limpo: só mini-mapa e arma atual em baixo;<br>o resto na mochila (M). Histórico aqui na pausa.<br>
@@ -513,6 +567,16 @@
         também dispara (no tordo, não esperes).<br>
         <b>Patos só nas passagens</b>, nunca junto ao lago.</div>
       </div>
+      <p style="margin:12px 0 0"><b>Sobrevivência (2A1):</b> fome, sede,
+      cansaço e saúde atrás do <b>M</b>, com avisos breves antes de dano.
+      Bebe com <b>E</b> na margem de lago/rio, come a carne da caça
+      (crua rende menos e pode cair mal; assada nas fogueiras rende
+      mais) e descansa com <b>E</b> nos acampamentos. Cartuchos
+      <b>finitos</b>: reserva no M e saque pequeno nos acampamentos,
+      mina e hortas, a renovar devagar. Morrer: renasces longe e
+      perdes a carne e a reserva; armas e saco ficam, com o básico
+      de cartuchos. Estados, carne e reserva guardam-se sozinhos
+      neste aparelho; recomeçar sobrevivência aqui na pausa ou no M.</p>
       <p style="margin:12px 0 0">Cartuchos: <b>9/10</b> tordo · <b>7/8</b> coelho ·
       <b>6/7</b> torcaz · <b>aço 4/5</b> pato. Cartucho errado fere sem derrubar —
       e diz-se no ecrã. Fêmea com cria, cria e pisco não contam / não se caçam.
@@ -594,10 +658,15 @@
     Caminhos novos ligam o centro aos quatro territórios pelas<br>
     passagens da serra; trilhos ligam os territórios entre si.<br>
     Sinais, fitas de cor, cercas cortadas e pegadas marcam as<br>
-    fronteiras. <b>Ainda sem gente</b>: sobrevivência, ferramentas,<br>
-    construção, horta funcional e tribos a atacar ficam para<br>
-    as fatias seguintes — nesta, os territórios são lugares<br>
-    para explorar e caçar.<br>
+    fronteiras. <b>Novo na v103 — sobrevivência (fatia 2A1)</b>:<br>
+    <b>fome, sede, cansaço e saúde</b> atrás do <b>M</b> (ecrã limpo,<br>
+    só avisos breves), beber <b>E</b> na margem de lago/rio, carne<br>
+    da caça crua ou <b>assada nas fogueiras</b>, descansar <b>E</b> nos<br>
+    acampamentos e <b>cartuchos finitos</b> com reserva no M e<br>
+    saque nos acampamentos, mina e hortas. Morrer: renasces<br>
+    longe e perdes a carne e a reserva. <b>Ainda sem</b><br>
+    ferramentas/recursos/fabrico (2A2), construção livre<br>
+    (blocos de 1 m, 2B), horta funcional (3) e tribos (4).<br>
     <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>Z</b> abaixa · <b>V</b> muda de vista · <b>F</b> voa · <b>Esc</b> pausa e ajuda.<br>
     No <b>Campo de Testes</b>, ainda em aprovação:<br>
     <b>10 casas de aldeia caiadas e a igreja</b>, telha de barro — térreas, alpendre,<br>
@@ -713,9 +782,10 @@
     mais ao fim do dia — <b>não são para caçar</b>, é vida no lago.<br>
     <b>Vamos caçar!</b> A mochila tem as <b>3 armas</b> nas teclas<br>
     <b>1</b> sobreposta, <b>2</b> semiautomática e <b>3</b> carabina<br>
-    (a roda do rato também troca), com <b>cartuchos ilimitados</b><br>
-    nesta primeira caçada — a reserva mostra <b>∞</b> e só a<br>
-    capacidade da arma e a recarga com <b>R</b> contam. Sem postos<br>
+    (a roda do rato também troca), agora com <b>cartuchos finitos</b>:<br>
+    reserva inicial justa no <b>M</b>, saque pequeno nos<br>
+    acampamentos, mina e hortas a renovar devagar e <b>fabrico</b><br>
+    com ferro, carvão e fibra — cada tiro conta. Sem postos<br>
     fixos nem placas: sais, procuras pelos sons e pelas ondas<br>
     no mini-mapa, <b>botão direito premido aponta</b> — só o<br>
     pontinho nas espingardas, só o círculo na carabina —<br>
@@ -866,7 +936,7 @@
    demorar. buildWorld espera por __MB_DEPS_READY antes da
    primeira etapa; se falhar tudo, erro em portugues com
    RECARREGAR a forcar versao nova, sem ficar "a construir". */
-window.__MB_BOOT_VERSION='v102';
+window.__MB_BOOT_VERSION='v103';
 window.__MB_DEPS_READY=(function(){
   var btn=document.getElementById('enterBtn');
   function say(txt){if(btn)btn.textContent=txt;}
@@ -12123,6 +12193,7 @@ await yieldFrame('campo de testes');
        botao direito, recoil e ciclo do mecanismo a cada tiro;
        huntFp distingue do Campo de Testes (sem etiqueta) */
     var huntFp=false,recoilK=0,cycleT=-1,cycleDur=0.5;
+    var toolMode=false; /* ferramenta na mão (2A): arma some */
     var swayNow={x:0,y:0};
     /* materiais próprios da arma nas mãos (clonados): ao apontar
        a arma e as mãos desvanecem e fica só a mira; os
@@ -12219,8 +12290,14 @@ await yieldFrame('campo de testes');
       },
       /* ----- cacada no mapa vivo ----- */
       huntEnter:function(){
-        huntFp=true;fpMode=true;fpGroup.visible=true;
+        huntFp=true;fpMode=true;fpGroup.visible=!toolMode;
         aimOn=false;aimK=0;
+      },
+      toolMode:function(on){
+        toolMode=!!on;
+        if(toolMode){aimOn=false;aimK=0;
+          fpGroup.visible=false;hideSights();}
+        else if(huntFp)fpGroup.visible=true;
       },
       huntExit:function(){if(huntFp)exitFP();},
       isHunt:function(){return huntFp&&fpMode;},
@@ -12270,6 +12347,11 @@ await yieldFrame('campo de testes');
         applyMechanism(s.w,m);
       });
       if(!fpMode||!fpWeapon)return;
+      if(toolMode){fpGroup.visible=false;aimK=0;hideSights();
+        if(Math.abs(camera.fov-66)>0.01){
+          camera.fov+=(66-camera.fov)*Math.min(1,dt*9);
+          camera.updateProjectionMatrix();}
+        return;}
       aimK+=((aimOn?1:0)-aimK)*Math.min(1,dt*7);
       var kind=fpWeapon.kind;
       var reloadK=0;
@@ -19263,7 +19345,8 @@ function pauseGame(on){
   paused=!!on;
   if(paused){pauseRendered=false;
     if(window.HUNT_DEBUG&&HUNT_DEBUG.fillHistory)
-      HUNT_DEBUG.fillHistory();}
+      HUNT_DEBUG.fillHistory();
+    if(window.SURV&&SURV.fillPause)SURV.fillPause();}
   document.body.classList.toggle('paused',paused);
   keys={};
   if(window.HUNT_API&&paused)HUNT_API.pauseAim();
@@ -19295,6 +19378,7 @@ function setBackpack(on){
   keys={};
   if(backpackOpen){
     paused=true;
+    if(window.SURV&&SURV.renderM)SURV.renderM();
     if(window.HUNT_API)HUNT_API.pauseAim();
     suppressLockPauseUntil=performance.now()+800;
     if(document.pointerLockElement)document.exitPointerLock();
@@ -19496,8 +19580,8 @@ window.addEventListener('resize',function(){
 /* ================= caçada no mapa vivo =================
    Primeira caçada jogável (2026-12-18, Cláudio: "ok...entao...
    vamos caçar!!"). Mochila só com as 3 armas nas teclas 1/2/3
-   (roda do rato também troca), cartuchos ilimitados nesta fase
-   (reserva ∞ no HUD; capacidade e recarga com R contam),
+   (roda do rato também troca), cartuchos FINITOS desde a
+   fatia 2A1 (reserva + saque; capacidade e recarga com R contam),
    sem blind, sem negaças, sem binóculos e sem postos fixos:
    sair, procurar pelos sons/ondas, apontar com o botão direito
    premido (só o pontinho nas espingardas, só o círculo na
@@ -19514,6 +19598,131 @@ window.addEventListener('resize',function(){
    Aço obrigatório em zona húmida; não se dispara para casas,
    acampamento nem palanques. O tiro assusta a caça à volta e
    os cobrados repovoam longe, depois de tempo. */
+/* ================= sobrevivência (fatia 2A1, v103) =================
+   Fome, sede, cansaço e saúde atrás de M; beber/comer/
+   descansar; morte e renascimento; persistência local;
+   cartuchos FINITOS com reserva e saque. Ferramentas,
+   recursos e fabrico: código dormente atrás de
+   SURV_TOOLS_ENABLED, para a fatia 2A2.
+   Construção livre em blocos de 1 m é a fatia 2B seguinte
+   (decisão do Cláudio: liberdade total, peça a peça) — aqui
+   ficam só os ganchos: materiais (madeira/pedra/barro/ferro),
+   martelo e persistência versionada. Horta/fruteiras/bagas e
+   cozinha completa: fatia 3. Tribos/ataques: fatia 4.
+   O estado nasce aqui, antes da caçada, para a reserva de
+   cartuchos e a carne cobrada ligarem sem remendos; o mundo
+   (nós, saque, fogueiras, menu M) constrói-se depois da
+   caçada, no módulo SURV_UPDATE. */
+var SURV_SAVE_KEY='patus2-surv-v1';
+/* Fatia 2A1 (v103): só estados, beber/comer/descansar, morte,
+   persistência e cartuchos finitos. Ferramentas, recursos e
+   fabrico ficam dormentes atrás desta flag para a fatia 2A2 —
+   código provado mas invisível e inalcançável nesta fatia. */
+var SURV_TOOLS_ENABLED=false;
+function survDefaults(){
+  return {v:1,
+    needs:{fome:82,sede:80,energia:88,saude:100},
+    inv:{madeira:0,pedra:0,barro:0,ferro:0,fibra:0,carvao:0,silex:0},
+    meat:{crua:0,assada:0},lig:0,
+    tools:{machado:{dur:75,owned:true},
+      picareta:{dur:55,owned:true},
+      pa:{dur:75,owned:true},
+      martelo:{dur:0,owned:false}},
+    reserve:{'910':24,'78':18,'67':24,'aco':16,'bala':12},
+    nodes:{},loot:{},fires:[],pos:null,deaths:0,
+    guns:{ammo:[2,3,4],cartSel:[2,2,2],loaded:[2,2,2]}};
+}
+function survSanitize(raw){
+  var d=survDefaults();
+  if(!raw||typeof raw!=='object'||raw.v!==1)return d;
+  function num(v,lo,hi,def){
+    v=Number(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):def;}
+  ['fome','sede','energia','saude'].forEach(function(k){
+    if(raw.needs)d.needs[k]=num(raw.needs[k],0,100,d.needs[k]);});
+  Object.keys(d.inv).forEach(function(k){
+    if(raw.inv)d.inv[k]=Math.floor(num(raw.inv[k],0,9999,0));});
+  if(raw.meat){d.meat.crua=Math.floor(num(raw.meat.crua,0,999,0));
+    d.meat.assada=Math.floor(num(raw.meat.assada,0,999,0));}
+  d.lig=Math.floor(num(raw.lig,0,99,0));
+  Object.keys(d.tools).forEach(function(k){
+    if(raw.tools&&raw.tools[k]){
+      d.tools[k].dur=num(raw.tools[k].dur,0,100,d.tools[k].dur);
+      d.tools[k].owned=!!raw.tools[k].owned;}});
+  Object.keys(d.reserve).forEach(function(k){
+    if(raw.reserve)d.reserve[k]=Math.floor(
+      num(raw.reserve[k],0,9999,d.reserve[k]));});
+  if(raw.nodes&&typeof raw.nodes==='object'){
+    var nk=Object.keys(raw.nodes).slice(0,600);
+    nk.forEach(function(id){var n=raw.nodes[id];
+      if(n&&isFinite(n.left)&&isFinite(n.at))
+        d.nodes[id]={left:Math.max(0,Math.floor(n.left)),
+          at:Number(n.at)};});}
+  if(raw.loot&&typeof raw.loot==='object'){
+    Object.keys(raw.loot).slice(0,40).forEach(function(id){
+      if(isFinite(raw.loot[id]))d.loot[id]=Number(raw.loot[id]);});}
+  if(Array.isArray(raw.fires))
+    d.fires=raw.fires.filter(function(f){
+      return f&&isFinite(f.x)&&isFinite(f.z)&&
+        Math.abs(f.x)<1980&&Math.abs(f.z)<1980;}).slice(0,6)
+      .map(function(f){return{x:Number(f.x),z:Number(f.z)};});
+  if(raw.pos&&isFinite(raw.pos.x)&&isFinite(raw.pos.z)&&
+     Math.abs(raw.pos.x)<1970&&Math.abs(raw.pos.z)<1970)
+    d.pos={x:Number(raw.pos.x),z:Number(raw.pos.z),
+      yaw:isFinite(raw.pos.yaw)?Number(raw.pos.yaw):0};
+  d.deaths=Math.floor(num(raw.deaths,0,9999,0));
+  if(raw.guns&&Array.isArray(raw.guns.ammo))
+    for(var gi=0;gi<3;gi++){
+      d.guns.ammo[gi]=Math.floor(num(raw.guns.ammo[gi],0,8,
+        d.guns.ammo[gi]));
+      if(Array.isArray(raw.guns.cartSel))
+        d.guns.cartSel[gi]=Math.floor(num(raw.guns.cartSel[gi],0,3,2));
+      if(Array.isArray(raw.guns.loaded))
+        d.guns.loaded[gi]=Math.floor(num(raw.guns.loaded[gi],0,3,2));
+    }
+  return d;
+}
+var SURV=(function(){
+  var state=survDefaults(),loaded=false,corrupt=false;
+  try{
+    var txt=window.localStorage?
+      window.localStorage.getItem(SURV_SAVE_KEY):null;
+    if(txt){state=survSanitize(JSON.parse(txt));loaded=true;}
+  }catch(e){corrupt=true;state=survDefaults();}
+  var saveT=0;
+  var api={
+    state:state,tool:null,speedMul:1,loaded:loaded,
+    corrupt:corrupt,version:'v103',toolsEnabled:SURV_TOOLS_ENABLED,
+    get reserve(){return state.reserve;},
+    save:function(){
+      try{
+        if(window.localStorage)
+          window.localStorage.setItem(SURV_SAVE_KEY,
+            JSON.stringify(state));
+      }catch(e){}
+    },
+    saveSoon:function(){
+      var now=Date.now();
+      if(now-saveT>1500){saveT=now;api.save();}
+    },
+    reset:function(){
+      var fresh=survDefaults();
+      Object.keys(fresh).forEach(function(k){state[k]=fresh[k];});
+      api.tool=null;api.save();
+    },
+    toolLabel:function(){
+      var names={machado:'Machado',picareta:'Picareta',
+        pa:'Pá',martelo:'Martelo'};
+      if(!api.tool)return '';
+      var t=state.tools[api.tool];
+      return '<b>'+names[api.tool]+'</b> · desgaste '+
+        Math.round(t.dur)+'%'+(t.dur<=0?' · PARTIDO':'')+
+        ' · X troca';
+    }
+  };
+  return api;
+})();
+window.SURV=SURV;
+var SURV_UPDATE=null;
 var HUNT_UPDATE=null;
 window.HUNT_AIM_FACTOR=1;
 window.HUNT_SENS=1;
@@ -19652,15 +19861,22 @@ window.HUNT_SENS=1;
   });
 
   var cur=0;                       /* arma na mão: 0,1,2 */
-  var ammo=[2,3,4];
+  /* cartuchos carregados persistem (2A1): recarregar a página
+     não enche armas nem duplica reserva */
+  var ammo=SURV.state.guns.ammo.slice();
   /* estado POR ARMA: cartucho carregado, cartucho escolhido
      e recarga em curso de cada espingarda. Trocar de arma
      durante a recarga nao enche nada — a recarga acaba
      quando o tempo dela passar, esteja a arma na mao ou
      na mochila. Comeca com 6/7 de torcaz nas duas
      espingardas: um so C chega ao aco 4/5 do pato. */
-  var cartSel=[2,2,2];
-  var loadedCarts=[2,2,2];
+  var cartSel=SURV.state.guns.cartSel.slice();
+  var loadedCarts=SURV.state.guns.loaded.slice();
+  function syncGuns(){SURV.state.guns={ammo:ammo.slice(),
+    cartSel:cartSel.slice(),loaded:loadedCarts.slice()};}
+  SURV.onReset=function(){ammo=[2,3,4];cartSel=[2,2,2];
+    loadedCarts=[2,2,2];reloadUntil=[0,0,0];syncGuns();
+    refreshHUD();};
   var RELOAD_DUR_H=[2.8,2.6,4.2];
   var reloadUntil=[0,0,0];
   var aimHeld=false,touchAim=false;
@@ -19700,6 +19916,7 @@ window.HUNT_SENS=1;
     if(nowS-lastHintAt<2.4&&(prio||0)<2)return;
     lastHintAt=nowS;showMsg(text,2.6,prio||1);
   }
+  SURV.showMsg=showMsg;SURV.refreshHUD=refreshHUD;
   function bagText(){
     var parts=[];
     Object.keys(SPECIES).forEach(function(sp){
@@ -19718,17 +19935,21 @@ window.HUNT_SENS=1;
         var pips='';
         for(var k=0;k<WEAPONS[i].cap;k++)
           pips+=k<ammo[i]?'●':'○';
+        var resI=i===2?SURV.reserve.bala:
+          SURV.reserve[CARTS[cartSel[i]].id];
         am.innerHTML='<span class="pip">'+pips+'</span> '+
-          ammo[i]+'/'+WEAPONS[i].cap+' · ∞';
+          ammo[i]+'/'+WEAPONS[i].cap+' · reserva '+resI;
       }
     });
     if(cartChip){
       if(cur===2)cartChip.innerHTML=
         'Cartucho: <b>Bala de carabina</b> · javali, raposa, veado'+
+        ' · reserva '+SURV.reserve.bala+
         (reloadingWeapon(2)?' · a recarregar…':'');
       else{
         var c=CARTS[cartSel[cur]];
         cartChip.innerHTML='Cartucho: <b>'+c.name+'</b> · '+c.sub+
+          ' · reserva '+SURV.reserve[c.id]+
           ' (C trocar)'+(reloadingWeapon(cur)?' · a recarregar…':
           (loadedCarts[cur]!==cartSel[cur]?' · por carregar (R)':''));
       }
@@ -19738,11 +19959,17 @@ window.HUNT_SENS=1;
     /* ecrã limpo: só a arma atual em baixo */
     var wl=document.getElementById('weaponLine');
     if(wl){
-      var cartName=cur===2?'Bala de carabina':
-        CARTS[cartSel[cur]].name;
-      wl.innerHTML='<b>'+WEAPONS[cur].name+'</b> · '+
-        ammo[cur]+'/'+WEAPONS[cur].cap+' · ∞ · '+cartName+
-        (reloadingWeapon(cur)?' · a recarregar…':'');
+      if(SURV.tool)wl.innerHTML=SURV.toolLabel();
+      else{
+        var cartName=cur===2?'Bala de carabina':
+          CARTS[cartSel[cur]].name;
+        var resCur=cur===2?SURV.reserve.bala:
+          SURV.reserve[CARTS[cartSel[cur]].id];
+        wl.innerHTML='<b>'+WEAPONS[cur].name+'</b> · '+
+          ammo[cur]+'/'+WEAPONS[cur].cap+' · reserva '+resCur+
+          ' · '+cartName+
+          (reloadingWeapon(cur)?' · a recarregar…':'');
+      }
     }
   }
 
@@ -20592,6 +20819,7 @@ window.HUNT_SENS=1;
 
   function fire(){
     if(!active())return;
+    if(SURV.tool)return; /* ferramenta na mão: clique colhe */
     if(player.fly){hint('A voar não se caça — F para pousar.');
       return;}
     if(nowS<cooldownUntil||nowS<switchUntil)return;
@@ -20603,7 +20831,10 @@ window.HUNT_SENS=1;
     var w=WEAPONS[cur];
     if(ammo[cur]<=0){
       if(window.__huntAudio)window.__huntAudio.dryClick();
-      showMsg(w.name+' vazia — R recarrega (reserva ∞).',3.0);
+      showMsg(w.name+' vazia — R recarrega (reserva '+
+        (cur===2?SURV.reserve.bala:
+          SURV.reserve[CARTS[cartSel[cur]].id])+
+        '). Saque nos acampamentos, mina e hortas.',3.4);
       cooldownUntil=nowS+0.35;
       return;
     }
@@ -20616,7 +20847,7 @@ window.HUNT_SENS=1;
     if(!block&&cur!==2)block=wetlandBlock(origin,dir,cart);
     if(block){showMsg(block,3.4,2);cooldownUntil=nowS+0.4;return;}
 
-    ammo[cur]--;
+    ammo[cur]--;syncGuns();SURV.saveSoon();
     cooldownUntil=nowS+w.cooldown;
     if(window.__huntAudio)window.__huntAudio.shot(w.kind);
     FP_API.recoil(w.recoil);
@@ -20824,6 +21055,7 @@ window.HUNT_SENS=1;
   /* ---------- trocar de arma/cartucho, recarregar ---------- */
   function setWeapon(i){
     i=((i%3)+3)%3;
+    if(SURV.onWeapon)SURV.onWeapon();
     if(i===cur&&FP_API.isHunt())return;
     cur=i;switchUntil=nowS+0.42;
     FP_API.setWeapon(i);
@@ -20844,6 +21076,7 @@ window.HUNT_SENS=1;
       return;
     }
     cartSel[cur]=(cartSel[cur]+1)%CARTS.length;
+    syncGuns();SURV.saveSoon();
     showMsg('Cartucho: '+CARTS[cartSel[cur]].name+' · '+
       CARTS[cartSel[cur]].sub,2.4,0);
     if(reloadingWeapon(cur)){
@@ -20856,10 +21089,19 @@ window.HUNT_SENS=1;
   }
   function startReload(){
     if(!active()||player.fly||paused)return;
+    if(SURV.tool){hint('Ferramenta na mão — 1/2/3 volta à arma.',1);
+      return;}
     if(reloadingWeapon(cur))return;
     if(ammo[cur]>=WEAPONS[cur].cap&&
        loadedCarts[cur]===cartSel[cur]){
       hint(WEAPONS[cur].name+' já está cheia.',1);
+      return;
+    }
+    var resId=cur===2?'bala':CARTS[cartSel[cur]].id;
+    if(SURV.reserve[resId]<=0){
+      hint('Sem reserva de '+(cur===2?'balas':
+        CARTS[cartSel[cur]].name.toLowerCase())+
+        ' — saque nos acampamentos, mina e hortas.',2);
       return;
     }
     aimHeld=false;touchAim=false;
@@ -20874,13 +21116,25 @@ window.HUNT_SENS=1;
     for(var i=0;i<3;i++){
       if(reloadUntil[i]&&nowS>=reloadUntil[i]){
         reloadUntil[i]=0;
-        ammo[i]=WEAPONS[i].cap;
-        loadedCarts[i]=cartSel[i];
+        /* cartuchos finitos: trocar de tipo descarrega os
+           carregados de volta à reserva; encher consome da
+           reserva do tipo escolhido — sem exploits de troca */
+        var newId=i===2?'bala':CARTS[cartSel[i]].id;
+        var oldId=i===2?'bala':CARTS[loadedCarts[i]].id;
+        if(oldId!==newId){
+          SURV.reserve[oldId]+=ammo[i];ammo[i]=0;
+        }
+        var need=WEAPONS[i].cap-ammo[i];
+        var take=Math.min(need,SURV.reserve[newId]);
+        SURV.reserve[newId]-=take;ammo[i]+=take;
+        loadedCarts[i]=cartSel[i];syncGuns();
         if(i===cur){
           FP_API.reloadVisual(-1);
           showMsg(WEAPONS[i].name+' carregada — '+
-            ammo[i]+' tiros · reserva ∞.',2.4,0);
+            ammo[i]+' tiros · reserva '+SURV.reserve[newId]+
+            (take<need?' (parcial: reserva curta)':'')+'.',2.6,0);
         }
+        SURV.saveSoon();
         refreshHUD();
       }
     }
@@ -20940,8 +21194,11 @@ window.HUNT_SENS=1;
     }else{
       bag[c.sp]=(bag[c.sp]||0)+1;bagTotal++;
       killLog.push({sp:c.sp,t:Math.round(nowS)});
+      var meatN=SURV.onCollect?SURV.onCollect(c.sp):0;
       /* mensagem breve; o histórico completo só na pausa */
-      showMsg(SPECIES[c.sp].name+' no saco.',2.6);
+      showMsg(SPECIES[c.sp].name+' no saco'+
+        (meatN?' · +'+meatN+' carne crua (M come, fogueira assa)':
+        '')+'.',3.0);
     }
     if(window.__huntAudio)window.__huntAudio.collect();
     a.huntState='gone';a.state='hunt';
@@ -21176,11 +21433,16 @@ window.HUNT_SENS=1;
     else if(e.code==='Digit3')setWeapon(2);
     else if(e.code==='KeyC'&&!player.fly)cycleCart();
     else if(e.code==='KeyR')startReload();
-    else if(e.code==='KeyE'&&!player.fly)collect();
+    else if(e.code==='KeyE'&&!player.fly){
+      if(!collect()&&SURV.interact)SURV.interact();}
     else if(e.code==='KeyQ'&&!player.fly)setWeapon(cur+1);
   });
   canvas.addEventListener('mousedown',function(e){
     if(!active())return;
+    if(SURV.tool){
+      if(e.button===0&&SURV.swing)SURV.swing();
+      return;
+    }
     if(e.button===2)aimHeld=true;
     else if(e.button===0&&(aimHeld||FP_API.aimK()>0.55))fire();
   });
@@ -21216,9 +21478,12 @@ window.HUNT_SENS=1;
     touchAim=!touchAim;
     el.classList.toggle('on',touchAim);
   });
-  bindTouch('touchFireBtn',function(){fire();});
+  bindTouch('touchFireBtn',function(){
+    if(SURV.tool){if(SURV.swing)SURV.swing();}
+    else fire();});
   bindTouch('touchReloadBtn',function(){startReload();});
-  bindTouch('touchCollectBtn',function(){collect();});
+  bindTouch('touchCollectBtn',function(){
+    if(!collect()&&SURV.interact)SURV.interact();});
   bindTouch('touchCartBtn',function(){cycleCart();});
   bindTouch('touchCrouchBtn',function(el){
     player.crouchTouch=!player.crouchTouch;
@@ -21274,6 +21539,7 @@ window.HUNT_SENS=1;
         cartSel:cartSel.slice(),loadedCarts:loadedCarts.slice(),
         reloadUntil:reloadUntil.slice(),now:nowS,paused:paused,
         bag:Object.assign({},bag),
+        reserve:Object.assign({},SURV.reserve),tool:SURV.tool,
         bagTotal:bagTotal,noCredit:noCreditCount,
         carcasses:carcasses.length,wounded:wounded.length,
         respawns:respawns.length,aimK:FP_API?FP_API.aimK():0};
@@ -21296,6 +21562,10 @@ window.HUNT_SENS=1;
         lastPattern:window.__lastPattern||null,
         aimHot:aimHotState};},
     reload:startReload,fire:fire,collect:collect,
+    setAmmo:function(i,n){ammo[i]=n;refreshHUD();},
+    forceCompleteReloads:function(){
+      for(var i=0;i<3;i++)if(reloadUntil[i])reloadUntil[i]=nowS-1;
+      completeReloads();},
     aim:function(v){aimHeld=!!v;},
     nearest:function(sp){
       var best=null,bestD=1e9;
@@ -21390,7 +21660,7 @@ window.HUNT_SENS=1;
     }
     completeReloads();
     var wantAim=(aimHeld||touchAim)&&!player.fly&&!paused&&
-      !reloadingWeapon(cur);
+      !reloadingWeapon(cur)&&!SURV.tool;
     FP_API.setAim(wantAim);
     if(WEAPON_UPDATE)WEAPON_UPDATE(dt,t);
     var aimK=FP_API.aimK();
@@ -21497,6 +21767,1417 @@ window.HUNT_SENS=1;
     if(hudT>0.25){hudT=0;refreshHUD();}
   };
   refreshHUD();
+})();
+
+/* ================= sobrevivência: mundo e regras (2A) =================
+   Ritmos (por minuto de jogo, a andar): sede −1,6 · fome −1,1 ·
+   energia −0,9; a correr ×1,8–2,2. Avisos aos 35/18/0 antes de
+   dano. Saúde recupera +0,35/min alimentado/hidratado/descansado;
+   sede a 0 tira 1,2/min, fome a 0 tira 0,8/min. Ecrã limpo:
+   só mini-mapa + arma/ferramenta em baixo; o resto atrás de M,
+   histórico só na pausa. Sem barras permanentes. */
+(function buildSurvival(){
+  var S=SURV.state;
+  var rand=mulberry(20261223);
+  function rr(a,b){return a+rand()*(b-a);}
+  var TOOL_NAMES={machado:'Machado',picareta:'Picareta',
+    pa:'Pá',martelo:'Martelo'};
+  var TOOL_ORDER=[null,'machado','picareta','pa','martelo'];
+  var RES_NAMES={madeira:'Madeira',pedra:'Pedra',barro:'Barro',
+    ferro:'Ferro',fibra:'Fibra',carvao:'Carvão',silex:'Sílex'};
+  var CART_NAMES={'910':'Chumbo 9/10 · tordo','78':'Chumbo 7/8 · coelho',
+    '67':'Chumbo 6/7 · torcaz','aco':'Aço 4/5 · pato','bala':'Bala de carabina'};
+  var MEAT_YIELD={tordo:1,torcaz:1,pato:1,coelho:1,raposa:2,
+    javali:4,veado:4};
+  var FIRES=[
+    {x:CAMP.x-4,z:CAMP.z,name:'fogueira do acampamento'},
+    {x:PINHAL_CAMP.x,z:PINHAL_CAMP.z,name:'fogueira do Pinhal'},
+    {x:RIBEIRA_CAMP.x,z:RIBEIRA_CAMP.z,name:'fogueira da Ribeira'},
+    {x:SERRA_SHELTER.x+6,z:SERRA_SHELTER.z+4,name:'fogueira da Serra'}];
+  var CAMPS=[
+    {x:CAMP.x,z:CAMP.z,name:'acampamento do planalto'},
+    {x:PINHAL_CAMP.x,z:PINHAL_CAMP.z,name:'acampamento do Pinhal'},
+    {x:RIBEIRA_CAMP.x,z:RIBEIRA_CAMP.z,name:'acampamento da Ribeira'},
+    {x:SERRA_SHELTER.x,z:SERRA_SHELTER.z,name:'abrigo da Serra'}];
+  var SPAWNS=[{x:-160,z:380,name:'planície'},{x:CAMP.x+8,z:CAMP.z+6,name:'acampamento do planalto'},
+    {x:PINHAL_CAMP.x+8,z:PINHAL_CAMP.z+8,name:'acampamento do Pinhal'},
+    {x:RIBEIRA_CAMP.x+8,z:RIBEIRA_CAMP.z+6,name:'acampamento da Ribeira'},
+    {x:SERRA_SHELTER.x+4,z:SERRA_SHELTER.z+8,name:'abrigo da Serra'},
+    {x:165,z:-283,name:'Casa 2'}];
+  var msg=function(t,d,p){if(SURV.showMsg)SURV.showMsg(t,d||3.2,p||1);};
+  var nowGame=0,swingT=9,swingCd=0,interactCd=0,drinkCd=0,
+      cookCd=0,ligCdUntil=0,promptT=0,saveT2=0,dead=false,
+      fadeUntil=0,prevGround=null,fallAccum=0,handHits={};
+  var warnLevel={fome:0,sede:0,energia:0,saude:0};
+  var warnAt={fome:-99,sede:-99,energia:-99,saude:-99};
+
+  /* ---------- sons curtos sintetizados (feedback, não fingem gravação) ---------- */
+  var actx=null;
+  function audio(){
+    if(!actx){try{actx=new (window.AudioContext||
+      window.webkitAudioContext)();}catch(e){}}
+    if(actx&&actx.state==='suspended')actx.resume();
+    return actx;
+  }
+  window.addEventListener('pointerdown',audio);
+  window.addEventListener('keydown',audio);
+  function tone(f0,f1,dur,type,gain){
+    var ac=audio();if(!ac)return;
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(f0,ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(
+      Math.max(30,f1),ac.currentTime+dur);
+    g.gain.setValueAtTime(gain||0.08,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+dur);
+    o.connect(g);g.connect(ac.destination);
+    o.start();o.stop(ac.currentTime+dur+0.02);
+  }
+  function noiseBurst(dur,freq,gain){
+    var ac=audio();if(!ac)return;
+    var n=Math.floor(ac.sampleRate*dur);
+    var buf=ac.createBuffer(1,n,ac.sampleRate);
+    var ch=buf.getChannelData(0);
+    for(var i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);
+    var src=ac.createBufferSource();src.buffer=buf;
+    var f=ac.createBiquadFilter();f.type='bandpass';
+    f.frequency.value=freq;f.Q.value=0.9;
+    var g=ac.createGain();g.gain.value=gain||0.10;
+    src.connect(f);f.connect(g);g.connect(ac.destination);
+    src.start();
+  }
+  var SND={
+    chop:function(){noiseBurst(0.09,700,0.14);tone(140,70,0.10,'triangle',0.06);},
+    stone:function(){noiseBurst(0.07,2100,0.10);tone(320,180,0.07,'square',0.025);},
+    clay:function(){noiseBurst(0.12,420,0.12);},
+    fiber:function(){noiseBurst(0.14,1300,0.07);},
+    drink:function(){noiseBurst(0.45,900,0.06);tone(520,300,0.4,'sine',0.03);},
+    eat:function(){noiseBurst(0.10,600,0.08);
+      setTimeout(function(){noiseBurst(0.10,520,0.07);},160);},
+    cook:function(){noiseBurst(0.55,3400,0.05);},
+    craft:function(){tone(660,660,0.07,'triangle',0.05);
+      setTimeout(function(){tone(880,880,0.09,'triangle',0.05);},90);},
+    loot:function(){tone(740,740,0.08,'triangle',0.05);
+      setTimeout(function(){tone(1100,1100,0.10,'triangle',0.05);},100);},
+    error:function(){tone(160,110,0.16,'square',0.04);},
+    hurt:function(){tone(220,90,0.25,'sawtooth',0.05);},
+    death:function(){tone(196,49,1.4,'sine',0.10);}
+  };
+
+  /* ---------- partículas de colheita ---------- */
+  var PMAX2=320,pGeo2=new THREE.BufferGeometry();
+  var pPos2=new Float32Array(PMAX2*3),pCol2=new Float32Array(PMAX2*3);
+  var parts2=[];
+  for(var pi2=0;pi2<PMAX2;pi2++){pPos2[pi2*3+1]=-80;parts2.push(null);}
+  pGeo2.setAttribute('position',new THREE.BufferAttribute(pPos2,3));
+  pGeo2.setAttribute('color',new THREE.BufferAttribute(pCol2,3));
+  var pMesh2=new THREE.Points(pGeo2,new THREE.PointsMaterial({
+    size:0.14,vertexColors:true,transparent:true,opacity:0.95,
+    depthWrite:false,sizeAttenuation:true}));
+  pMesh2.frustumCulled=false;pMesh2.renderOrder=4;scene.add(pMesh2);
+  var pCur2=0,tmpC2=new THREE.Color();
+  function burst(x,y,z,n,colors,speed){
+    for(var i=0;i<n;i++){
+      var idx=pCur2;pCur2=(pCur2+1)%PMAX2;
+      var a=rand()*Math.PI*2,sp=speed*rr(0.3,1.1);
+      parts2[idx]={x:x,y:y,z:z,vx:Math.cos(a)*sp,
+        vy:rr(0.6,2.0),vz:Math.sin(a)*sp,life:rr(0.4,0.9)};
+      tmpC2.setHex(colors[Math.floor(rand()*colors.length)]);
+      pCol2[idx*3]=tmpC2.r;pCol2[idx*3+1]=tmpC2.g;
+      pCol2[idx*3+2]=tmpC2.b;
+      pPos2[idx*3]=x;pPos2[idx*3+1]=y;pPos2[idx*3+2]=z;
+    }
+  }
+  function updateParts2(dt){
+    for(var i=0;i<PMAX2;i++){
+      var p=parts2[i];if(!p)continue;
+      p.life-=dt;
+      if(p.life<=0){parts2[i]=null;pPos2[i*3+1]=-80;continue;}
+      p.vy-=5.5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+      pPos2[i*3]=p.x;pPos2[i*3+1]=p.y;pPos2[i*3+2]=p.z;
+    }
+    pGeo2.attributes.position.needsUpdate=true;
+    pGeo2.attributes.color.needsUpdate=true;
+  }
+
+  /* ---------- nós de recurso ---------- */
+  function clearOfSites(x,z,pad){
+    if(Math.hypot(x,z)<100)return false;
+    var sites=[CAMP,PINHAL_CAMP,RIBEIRA_CAMP,SERRA_SHELTER,
+      CASA1,CASA2,CASA3,HORTAS];
+    for(var i=0;i<sites.length;i++)
+      if(Math.hypot(x-sites[i].x,z-sites[i].z)<(pad||18))return false;
+    if(x>MINE.x-24&&x<MINE.x+MINE.len+10&&Math.abs(z-MINE.z)<16)
+      return false;
+    return true;
+  }
+  function wetAt(x,z){
+    var li=lakeInfo(x,z);
+    if(li&&li.q<1.02)return true;
+    if(z>1150&&riverDist(x,z)<12)return true;
+    return false;
+  }
+  var NODES=[]; /* {id,type,x,y,z,max,respawnMin,mesh,idx,baseScale,rot} */
+  function nodeLeft(n){
+    var st=S.nodes[n.id];
+    if(!st)return n.max;
+    if(st.left<n.max&&Date.now()>=st.at){
+      delete S.nodes[n.id];refreshNodeVisual(n);return n.max;}
+    return st.left;
+  }
+  function nodeTake(n){
+    var left=nodeLeft(n)-1;
+    S.nodes[n.id]={left:left,
+      at:Date.now()+n.respawnMin*60000};
+    refreshNodeVisual(n);
+    return left;
+  }
+  var _m4s=new THREE.Matrix4(),_qs=new THREE.Quaternion(),
+      _es=new THREE.Euler(),_vs=new THREE.Vector3(),
+      _ss=new THREE.Vector3();
+  function refreshNodeVisual(n){
+    if(!n.mesh)return;
+    var left=nodeLeftSilent(n);
+    var k=n.max?left/n.max:0;
+    var sc=n.baseScale*(left<=0?0.22:(0.45+0.55*k));
+    _es.set(0,n.rot,0);_qs.setFromEuler(_es);
+    _vs.set(n.x,n.y+(n.yOff||0)*sc,n.z);
+    _ss.set(sc,sc*(n.sy||1),sc);
+    _m4s.compose(_vs,_qs,_ss);
+    n.mesh.setMatrixAt(n.idx,_m4s);
+    n.mesh.instanceMatrix.needsUpdate=true;
+  }
+  function nodeLeftSilent(n){
+    var st=S.nodes[n.id];
+    if(!st)return n.max;
+    if(st.left<n.max&&Date.now()>=st.at)return n.max;
+    return st.left;
+  }
+  function makeInstanced(geo,mat,nodes){
+    var mesh=new THREE.InstancedMesh(geo,mat,
+      Math.max(nodes.length,1));
+    mesh.frustumCulled=false;mesh.count=nodes.length;
+    mesh.visible=SURV_TOOLS_ENABLED; /* nós de recurso: 2A2 */
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(mesh);
+    nodes.forEach(function(n,i){n.mesh=mesh;n.idx=i;
+      refreshNodeVisual(n);});
+    return mesh;
+  }
+  var matStdS=function(hex,rough,emis){
+    var m=new THREE.MeshStandardMaterial({color:hex,
+      roughness:rough===undefined?0.95:rough,metalness:0});
+    if(emis){m.emissive=new THREE.Color(emis);
+      m.emissiveIntensity=0.35;}
+    return m;};
+  /* pedra: pedregulhos legíveis, sobretudo serra/mina/encostas */
+  (function stoneNodes(){
+    var list=[],tries=0;
+    while(list.length<240&&tries<30000){
+      tries++;
+      var x=rr(-1950,1950),z=rr(-1950,1950);
+      if(!clearOfSites(x,z,16)||wetAt(x,z))continue;
+      var terr=territoryAt(x,z);
+      var slope=gridAt(gslope,x,z);
+      if(slope<0.14&&terr!=='mina'&&terr!=='serra')continue;
+      if(rand()>(terr==='mina'?0.95:terr==='serra'?0.8:0.45))continue;
+      if(nearestPath(x,z,10).d<5.5)continue;
+      if(nearestTrail(x,z,8).d<4)continue;
+      var dup=false;
+      for(var i=0;i<list.length;i++)
+        if(Math.hypot(x-list[i].x,z-list[i].z)<26){dup=true;break;}
+      if(dup)continue;
+      list.push({id:'pedra'+list.length,type:'pedra',x:x,z:z,
+        y:terrainHeight(x,z),max:5,respawnMin:14,
+        baseScale:rr(0.55,1.05),rot:rand()*6.28,yOff:0.32,sy:0.78});
+    }
+    makeInstanced(new THREE.IcosahedronGeometry(0.85,1),
+      matStdS(0x8d8578,1),list);
+    NODES=NODES.concat(list);
+  })();
+  /* barro: manchas húmidas nas margens dos lagos e do rio */
+  (function clayNodes(){
+    var list=[];
+    LAKES.forEach(function(L,li){
+      var n=15;
+      for(var i=0;i<n;i++){
+        var a=i/n*Math.PI*2+li*0.37;
+        var lx=Math.cos(a)*L.rx*1.10,lz=Math.sin(a)*L.rz*1.10;
+        var c=Math.cos(L.rot),s=Math.sin(L.rot);
+        var x=L.x+lx*c-lz*s,z=L.z+lx*s+lz*c;
+        var h=terrainHeight(x,z);
+        if(Math.abs(h-L.level)>3.2)continue;
+        if(nearestPath(x,z,8).d<4)continue;
+        list.push({id:'barro'+list.length,type:'barro',x:x,z:z,
+          y:Math.max(h,L.level-0.15),max:4,respawnMin:12,
+          baseScale:rr(0.9,1.3),rot:rand()*6.28,yOff:0.05,sy:0.16});
+      }
+    });
+    for(var i2=0;i2<RIVER_PTS.length-1;i2++){
+      var a2=RIVER_PTS[i2],b2=RIVER_PTS[i2+1];
+      for(var t=0.25;t<1;t+=0.5){
+        var side=(list.length%2)?1:-1;
+        var mx=a2[0]+(b2[0]-a2[0])*t,mz=a2[1]+(b2[1]-a2[1])*t;
+        var dx=b2[0]-a2[0],dz=b2[1]-a2[1],m=Math.hypot(dx,dz)||1;
+        var x2=mx-dz/m*14.5*side,z2=mz+dx/m*14.5*side;
+        if(!clearOfSites(x2,z2,14))continue;
+        list.push({id:'barro'+list.length,type:'barro',x:x2,z:z2,
+          y:Math.max(terrainHeight(x2,z2),riverLevel(x2)-0.1),
+          max:4,respawnMin:12,baseScale:rr(0.9,1.3),
+          rot:rand()*6.28,yOff:0.05,sy:0.16});
+      }
+    }
+    makeInstanced(new THREE.CylinderGeometry(1.15,1.3,0.32,11),
+      matStdS(0x9a5f38,1),list);
+    NODES=NODES.concat(list);
+  })();
+  /* fibra: tufos altos de erva com espiga, prados e ribeira */
+  (function fiberNodes(){
+    var list=[],tries=0;
+    while(list.length<220&&tries<30000){
+      tries++;
+      var x=rr(-1950,1950),z=rr(-1950,1950);
+      if(!clearOfSites(x,z,14)||wetAt(x,z))continue;
+      if(gridAt(gslope,x,z)>0.34)continue;
+      if(gridAt(gforest,x,z)>0.62)continue;
+      if(nearestPath(x,z,8).d<4)continue;
+      var dup=false;
+      for(var i=0;i<list.length;i++)
+        if(Math.hypot(x-list[i].x,z-list[i].z)<22){dup=true;break;}
+      if(dup)continue;
+      list.push({id:'fibra'+list.length,type:'fibra',x:x,z:z,
+        y:terrainHeight(x,z),max:3,respawnMin:8,
+        baseScale:rr(0.8,1.25),rot:rand()*6.28,yOff:0.55,sy:1});
+    }
+    makeInstanced(new THREE.ConeGeometry(0.42,1.25,7),
+      matStdS(0xa8a04e,0.95),list);
+    NODES=NODES.concat(list);
+  })();
+  /* ferro: veios na galeria da mina + pilhas no terreiro */
+  (function ironNodes(){
+    var list=[];
+    for(var u=6;u<MINE.len-3;u+=4.4){
+      var side=(list.length%2)?1:-1;
+      list.push({id:'ferro'+list.length,type:'ferro',
+        x:MINE.x+u,z:MINE.z+side*2.45,y:MINE.y+0.55,
+        max:4,respawnMin:20,baseScale:rr(0.75,1.0),
+        rot:rand()*6.28,yOff:0.45,sy:0.9});
+    }
+    [[1506,318],[1510,405],[1492,398],[1478,360]].forEach(
+      function(p){
+        list.push({id:'ferro'+list.length,type:'ferro',
+          x:p[0]+2.2,z:p[1]+1.4,y:terrainHeight(p[0],p[1]),
+          max:4,respawnMin:20,baseScale:0.95,
+          rot:rand()*6.28,yOff:0.4,sy:0.85});
+      });
+    makeInstanced(new THREE.IcosahedronGeometry(0.8,1),
+      matStdS(0x8a4a2e,0.8,0x903c14),list);
+    NODES=NODES.concat(list);
+  })();
+  /* madeira: árvores maduras fora das aleias, sem derrubar a
+     floresta — o nó esgota e regenera; a árvore fica de pé */
+  var treeGrid={};
+  TREE_ITEMS.forEach(function(it,i){
+    if(it.avenue)return;
+    var h=((Math.imul(Math.round(it.x*7),374761393)^
+      Math.imul(Math.round(it.z*7),668265263))>>>0)/4294967295;
+    if(h>0.16)return;
+    var k=Math.floor(it.x/40)+','+Math.floor(it.z/40);
+    if(!treeGrid[k])treeGrid[k]=[];
+    treeGrid[k].push({id:'arv'+i,type:'madeira',x:it.x,z:it.z,
+      y:it.y,max:6,respawnMin:10,baseScale:1,rot:0,tree:it});
+  });
+  var targetRing=new THREE.Mesh(
+    new THREE.RingGeometry(0.55,0.72,24),
+    new THREE.MeshBasicMaterial({color:0xffd968,transparent:true,
+      opacity:0.85,depthWrite:false,side:THREE.DoubleSide}));
+  targetRing.rotation.x=-Math.PI/2;targetRing.visible=false;
+  targetRing.renderOrder=3;scene.add(targetRing);
+
+  var NODE_BY_ID={};
+  NODES.forEach(function(n){NODE_BY_ID[n.id]=n;});
+  function nearestNode(maxD){
+    var best=null,bestD=maxD||3.6;
+    var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+    function consider(n){
+      var dx=n.x-player.x,dz=n.z-player.z;
+      var d=Math.hypot(dx,dz);
+      if(d>bestD)return;
+      if(d>1.4&&(dx*fx+dz*fz)/Math.max(d,0.01)<0.25)return;
+      if(Math.abs((player.y-1.7)-n.y)>3.4)return;
+      best=n;bestD=d;
+    }
+    for(var i=0;i<NODES.length;i++){
+      var n=NODES[i];
+      if(Math.abs(n.x-player.x)>4||Math.abs(n.z-player.z)>4)continue;
+      consider(n);
+    }
+    var cx=Math.floor(player.x/40),cz=Math.floor(player.z/40);
+    for(var gz=cz-1;gz<=cz+1;gz++)for(var gx=cx-1;gx<=cx+1;gx++){
+      var arr=treeGrid[gx+','+gz];if(!arr)continue;
+      for(var j=0;j<arr.length;j++)consider(arr[j]);
+    }
+    return best?{node:best,d:bestD}:null;
+  }
+
+  /* ---------- saque pequeno e legível (renova devagar) ---------- */
+  var LOOT=[
+    {id:'camp',x:CAMP.x+6.5,z:CAMP.z+3.5,place:'acampamento',
+      table:[['67',6],['78',4]]},
+    {id:'pinhal',x:PINHAL_CAMP.x+6,z:PINHAL_CAMP.z+4,
+      place:'acampamento do Pinhal',table:[['910',7],['67',4]]},
+    {id:'ribeira',x:RIBEIRA_CAMP.x-5,z:RIBEIRA_CAMP.z+7,
+      place:'acampamento da Ribeira',table:[['aco',6],['910',4]]},
+    {id:'mina1',x:1506,z:318,place:'terreiro da mina',
+      table:[['bala',5],['aco',4]]},
+    {id:'mina2',x:1492,z:398,place:'terreiro da mina',
+      table:[['bala',4],['67',5]]},
+    {id:'hortas',x:492,z:1676,place:'hortas da Ribeira',
+      table:[['910',6],['78',6]]},
+    {id:'casa1',x:20.5,z:218.5,place:'Casa 1',
+      table:[['67',5],['910',4]]},
+    {id:'casa2',x:165.5,z:-283.5,place:'Casa 2',
+      table:[['78',5],['67',4]]},
+    {id:'casa3',x:-601.5,z:-343.5,place:'Casa 3',
+      table:[['910',5],['bala',3]]},
+    {id:'serra',x:SERRA_SHELTER.x-5,z:SERRA_SHELTER.z+5,
+      place:'abrigo da Serra',table:[['bala',5],['910',4]]},
+    {id:'vigia',x:VIGIAS[0].x+5.5,z:VIGIAS[0].z+3.5,
+      place:'vigia da Serra',table:[['bala',4],['67',4]]}];
+  LOOT.forEach(function(L){
+    var y=terrainHeight(L.x,L.z);
+    var g=new THREE.Group();g.position.set(L.x,y,L.z);
+    g.rotation.y=rand()*6.28;
+    var crate=new THREE.Mesh(new THREE.BoxGeometry(0.78,0.5,0.58),
+      matStdS(0x7a5c38,0.95));
+    crate.position.y=0.25;g.add(crate);
+    var lid=new THREE.Mesh(new THREE.BoxGeometry(0.84,0.09,0.64),
+      matStdS(0x93744a,0.95));
+    lid.position.y=0.53;lid.rotation.z=0.10;g.add(lid);
+    for(var i=0;i<4;i++){
+      var sh=new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035,0.035,0.16,7),
+        matStdS(i%2?0xb5502e:0xc9a227,0.55));
+      sh.position.set(-0.22+i*0.15,0.62,0.08*(i%2?1:-1));
+      sh.rotation.z=Math.PI/2.3;g.add(sh);
+    }
+    scene.add(g);L.mesh=g;L.y=y;L.mesh.visible=lootReady(L);
+  });
+  function lootReady(L){
+    var at=S.loot[L.id];
+    return !at||Date.now()>=at;
+  }
+  function nearestLoot(){
+    var best=null,bestD=3.4;
+    LOOT.forEach(function(L){
+      if(!lootReady(L))return;
+      var d=Math.hypot(player.x-L.x,player.z-L.z);
+      if(d<bestD){bestD=d;best=L;}
+    });
+    return best;
+  }
+  function doLoot(L){
+    var parts=[];
+    L.table.forEach(function(t){
+      var n=t[1]+Math.floor(rand()*3);
+      S.reserve[t[0]]+=n;
+      parts.push(n+'× '+(t[0]==='bala'?'bala':t[0]==='aco'?
+        'aço 4/5':'chumbo '+t[0].replace('910','9/10')
+        .replace('78','7/8').replace('67','6/7')));
+    });
+    if(SURV_TOOLS_ENABLED&&rand()<0.45){
+      var f=2+Math.floor(rand()*3);
+      S.inv.fibra+=f;parts.push(f+' fibra');}
+    if(SURV_TOOLS_ENABLED&&rand()<0.30){
+      S.inv.carvao+=2;parts.push('2 carvão');}
+    if(rand()<0.22){S.lig+=1;parts.push('1 ligadura');}
+    S.loot[L.id]=Date.now()+25*60000;
+    if(L.mesh)L.mesh.visible=false;
+    SND.loot();
+    msg('Saque ('+L.place+'): '+parts.join(' · ')+
+      '. Renova devagar.',4.2,1);
+    SURV.save();if(SURV.refreshHUD)SURV.refreshHUD();
+  }
+
+  /* ---------- fogueiras do jogador (simples, máx. 6) ---------- */
+  var placedFires=[];
+  function buildPlacedFire(x,z){
+    var y=terrainHeight(x,z);
+    var g=new THREE.Group();g.position.set(x,y,z);
+    for(var i=0;i<8;i++){
+      var a=i/8*Math.PI*2;
+      var st=new THREE.Mesh(new THREE.IcosahedronGeometry(0.20,0),
+        matStdS(0x6e675c,1));
+      st.position.set(Math.cos(a)*0.62,0.12,Math.sin(a)*0.62);
+      st.scale.y=0.7;g.add(st);
+    }
+    for(var j=0;j<4;j++){
+      var log=new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06,0.08,0.95,6),
+        matStdS(0x5d4028,1));
+      var la=j/4*Math.PI*2;
+      log.position.set(Math.cos(la)*0.22,0.16,Math.sin(la)*0.22);
+      log.rotation.z=Math.PI/2.4;log.rotation.y=la;g.add(log);
+    }
+    var flame=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.95,8),
+      new THREE.MeshBasicMaterial({color:0xff8a3c,
+        transparent:true,opacity:0.88}));
+    flame.position.y=0.62;g.add(flame);
+    var core=new THREE.Mesh(new THREE.ConeGeometry(0.18,0.6,8),
+      new THREE.MeshBasicMaterial({color:0xffd968,
+        transparent:true,opacity:0.95}));
+    core.position.y=0.52;g.add(core);
+    scene.add(g);
+    var col={x:x,z:z,r:0.85,top:y+0.7};
+    ROCK_COLLIDERS.push(col);
+    var key=Math.floor(x/40)+','+Math.floor(z/40);
+    if(!ROCK_GRID[key])ROCK_GRID[key]=[];
+    ROCK_GRID[key].push(col);
+    var rec={x:x,z:z,name:'a tua fogueira',group:g,
+      flame:flame,core:core,col:col,own:true};
+    placedFires.push(rec);
+    return rec;
+  }
+  (S.fires||[]).forEach(function(f){buildPlacedFire(f.x,f.z);});
+  function removeFireCollider(rec){
+    var i=ROCK_COLLIDERS.indexOf(rec.col);
+    if(i>=0)ROCK_COLLIDERS.splice(i,1);
+    var key=Math.floor(rec.x/40)+','+Math.floor(rec.z/40);
+    var arr=ROCK_GRID[key];
+    if(arr){var j=arr.indexOf(rec.col);if(j>=0)arr.splice(j,1);}
+  }
+  function allFires(){return FIRES.concat(placedFires);}
+  function nearestFire(maxD){
+    var best=null,bestD=maxD||3.4;
+    allFires().forEach(function(f){
+      var d=Math.hypot(player.x-f.x,player.z-f.z);
+      if(d<bestD){bestD=d;best=f;}
+    });
+    return best;
+  }
+  function nearestCamp(maxD){
+    var best=null,bestD=maxD||10;
+    CAMPS.forEach(function(c){
+      var d=Math.hypot(player.x-c.x,player.z-c.z);
+      if(d<bestD){bestD=d;best=c;}
+    });
+    return best;
+  }
+  function atWaterEdge(){
+    var li=lakeInfo(player.x,player.z);
+    if(li&&li.q>=0.78&&li.q<=1.5)
+      return li.lake.name;
+    if(player.z>1150&&riverDist(player.x,player.z)<17)
+      return 'rio da Ribeira';
+    return null;
+  }
+  function inDeepWater(){
+    var li=lakeInfo(player.x,player.z);
+    if(li&&li.q<0.78)return true;
+    if(player.z>1150&&riverDist(player.x,player.z)<10.5)
+      return true;
+    return false;
+  }
+
+  /* ---------- ferramentas na mão (vista simples, sem HUD novo) ---------- */
+  var toolGroup=new THREE.Group();
+  toolGroup.position.set(0.37,-0.38,-0.66);
+  toolGroup.scale.set(0.85,0.85,0.85);
+  toolGroup.rotation.set(0.25,-0.18,0.10);
+  toolGroup.visible=false;
+  camera.add(toolGroup);
+  var toolMeshes={};
+  function buildToolMesh(id){
+    var g=new THREE.Group();
+    var wood=matStdS(0x8a6238,0.9),steel=matStdS(0x9aa2a8,0.45),
+        dark=matStdS(0x4c4238,0.7),skin=matStdS(0xc98e64,0.85);
+    var handle=new THREE.Mesh(
+      new THREE.CylinderGeometry(0.021,0.026,0.62,8),wood);
+    handle.position.y=0.10;g.add(handle);
+    var fist=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.10,0.075),
+      skin);
+    fist.position.y=-0.10;g.add(fist);
+    if(id==='machado'){
+      var head=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.13,0.24),
+        steel);
+      head.position.set(0,0.36,-0.07);head.rotation.x=0.12;g.add(head);
+      var edge=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.15,0.10),
+        matStdS(0xc8ced4,0.35));
+      edge.position.set(0,0.36,-0.20);g.add(edge);
+    }else if(id==='picareta'){
+      [-1,1].forEach(function(s){
+        var pick=new THREE.Mesh(
+          new THREE.CylinderGeometry(0.012,0.030,0.34,7),steel);
+        pick.position.set(0,0.38,s*0.14);
+        pick.rotation.x=s*1.15;g.add(pick);
+      });
+      var hub=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.09,0.10),
+        dark);
+      hub.position.y=0.40;g.add(hub);
+    }else if(id==='pa'){
+      var blade=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.26,0.025),
+        steel);
+      blade.position.y=0.48;blade.rotation.x=0.18;g.add(blade);
+      var grip=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.016,6,12),
+        wood);
+      grip.position.y=-0.24;g.add(grip);
+    }else if(id==='martelo'){
+      var mh=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.09,0.26),
+        dark);
+      mh.position.y=0.38;g.add(mh);
+      var face=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.05,10),
+        steel);
+      face.position.set(0,0.38,-0.15);face.rotation.x=Math.PI/2;
+      g.add(face);
+    }
+    g.rotation.x=0.5;
+    return g;
+  }
+  Object.keys(TOOL_NAMES).forEach(function(id){
+    toolMeshes[id]=buildToolMesh(id);
+    toolMeshes[id].visible=false;
+    toolGroup.add(toolMeshes[id]);
+  });
+  function equipTool(id){
+    if(id&&!SURV_TOOLS_ENABLED)return false;
+    if(id&&!S.tools[id].owned){
+      msg(TOOL_NAMES[id]+' ainda não tens — fabrica no M.',3,1);
+      SND.error();return false;
+    }
+    SURV.tool=id;
+    Object.keys(toolMeshes).forEach(function(k){
+      toolMeshes[k].visible=(k===id);});
+    toolGroup.visible=!!id;
+    if(FP_API&&FP_API.toolMode)FP_API.toolMode(!!id);
+    if(id)msg(TOOL_NAMES[id]+' na mão · desgaste '+
+      Math.round(S.tools[id].dur)+'% · clique usa · X troca',2.6,0);
+    if(SURV.refreshHUD)SURV.refreshHUD();
+    return true;
+  }
+  SURV.equipTool=equipTool;
+  SURV.onWeapon=function(){if(SURV.tool)equipTool(null);};
+  function cycleTool(){
+    if(!SURV_TOOLS_ENABLED)return;
+    var i=TOOL_ORDER.indexOf(SURV.tool);
+    for(var k=1;k<=TOOL_ORDER.length;k++){
+      var nxt=TOOL_ORDER[(i+k)%TOOL_ORDER.length];
+      if(!nxt||S.tools[nxt].owned){equipTool(nxt);return;}
+    }
+  }
+
+  /* ---------- colher ---------- */
+  var HARVEST={
+    madeira:{tool:'machado',wear:2.2,hand:3,colors:[0xc9a876,0x8a6238,0x5d8a3a],
+      snd:'chop',label:'árvore'},
+    pedra:{tool:'picareta',alt:'martelo',wear:2.6,hand:4,
+      colors:[0xb8b0a0,0x8d8578,0xe2dcc8],snd:'stone',label:'pedregulho'},
+    barro:{tool:'pa',wear:1.8,hand:2,colors:[0x9a5f38,0x7a4a2c,0xc98a5a],
+      snd:'clay',label:'mancha de barro'},
+    ferro:{tool:'picareta',alt:'martelo',wear:3.0,hand:0,
+      colors:[0xb5502e,0x8a4a2e,0xe08a4a],snd:'stone',label:'veio de ferro'},
+    fibra:{tool:null,wear:0,hand:1,colors:[0xa8a04e,0x7ca842,0xd8d08a],
+      snd:'fiber',label:'tufo de fibra'}};
+  function harvestHit(n,byHand){
+    var cfg=HARVEST[n.type];
+    var left=nodeLeft(n);
+    if(left<=0){
+      msg('Esgotado por agora — regenera devagar ('+
+        n.respawnMin+' min).',2.8,1);
+      return false;
+    }
+    var tool=SURV.tool;
+    var rate=1; /* golpes por unidade */
+    if(byHand||!tool){
+      if(cfg.hand===0){
+        msg('Ferro à mão não sai — picareta (X) e clique.',3,1);
+        SND.error();return false;
+      }
+      rate=cfg.hand;
+    }else{
+      if(S.tools[tool].dur<=0){
+        msg(TOOL_NAMES[tool]+' partido — repara ou fabrica no M. '+
+          'À mão: E junto ao recurso.',3.4,1);
+        SND.error();return false;
+      }
+      if(cfg.tool&&tool!==cfg.tool&&tool!==cfg.alt){
+        msg('Aqui pede '+TOOL_NAMES[cfg.tool].toLowerCase()+
+          ' (X troca de ferramenta).',3,1);
+        SND.error();return false;
+      }
+      if(tool===cfg.alt)rate=2; /* martelo: mais lento */
+      S.tools[tool].dur=Math.max(0,S.tools[tool].dur-cfg.wear);
+      if(S.tools[tool].dur<=0)
+        msg(TOOL_NAMES[tool]+' partiu-se! Repara no M.',3.6,2);
+    }
+    swingT=0;
+    SND[cfg.snd]();
+    burst(n.x,(n.y||terrainHeight(n.x,n.z))+0.7,n.z,10,
+      cfg.colors,1.1);
+    S.needs.energia=Math.max(0,S.needs.energia-0.10);
+    var key=n.id;
+    handHits[key]=(handHits[key]||0)+1;
+    if(handHits[key]<rate){
+      msg('A '+(n.type==='madeira'?'cortar':n.type==='fibra'?
+        'apanhar':'trabalhar')+'… ('+handHits[key]+'/'+rate+')',1.4,0);
+      if(SURV.refreshHUD)SURV.refreshHUD();
+      return true;
+    }
+    handHits[key]=0;
+    var leftAfter=nodeTake(n);
+    S.inv[n.type]+=1;
+    var extra='';
+    var roll=rand();
+    if(n.type==='pedra'&&roll<0.18){S.inv.silex++;extra=' · +1 sílex';}
+    else if(n.type==='ferro'&&roll<0.25){S.inv.carvao++;
+      extra=' · +1 carvão';}
+    else if(n.type==='madeira'&&roll<0.15){S.inv.fibra++;
+      extra=' · +1 fibra';}
+    else if(n.type==='barro'&&roll<0.10){S.inv.pedra++;
+      extra=' · +1 pedra';}
+    msg('+1 '+RES_NAMES[n.type].toLowerCase()+' ('+
+      S.inv[n.type]+' na mochila)'+extra+
+      (leftAfter>0?' · restam '+leftAfter:' · esgotado'),2.4,0);
+    SURV.saveSoon();
+    if(SURV.refreshHUD)SURV.refreshHUD();
+    return true;
+  }
+  SURV.swing=function(){
+    if(!started||testOpen||paused||player.fly||dead)return;
+    if(nowGame<swingCd)return;
+    swingCd=nowGame+0.55;swingT=0;
+    var near=nearestNode(3.8);
+    if(near)harvestHit(near.node,false);
+    else noiseBurst(0.06,900,0.04);
+  };
+
+  /* ---------- comer, beber, cozinhar, descansar ---------- */
+  function eat(kind){
+    if(S.meat[kind]<=0){msg('Sem carne '+
+      (kind==='crua'?'crua':'assada')+' — caça e cobra com E.',3,1);
+      SND.error();return false;}
+    S.meat[kind]--;
+    SND.eat();
+    if(kind==='assada'){
+      S.needs.fome=Math.min(100,S.needs.fome+38);
+      S.needs.saude=Math.min(100,S.needs.saude+2);
+      msg('Carne assada: fome aliviada a sério.',3,1);
+    }else{
+      S.needs.fome=Math.min(100,S.needs.fome+18);
+      if(rand()<0.25){
+        S.needs.saude=Math.max(1,S.needs.saude-6);
+        S.needs.sede=Math.max(0,S.needs.sede-8);
+        msg('Carne crua caiu mal — saúde e sede ressentiram-se. '+
+          'Assa na fogueira.',3.8,2);
+        SND.hurt();
+      }else msg('Carne crua: mata a fome, mas assada rende mais.',
+        3,1);
+    }
+    SURV.save();renderM();
+    return true;
+  }
+  function drink(){
+    var where=atWaterEdge();
+    if(!where)return false;
+    if(nowGame<drinkCd)return true;
+    if(S.needs.sede>93){msg('Não tens sede agora.',2.4,0);
+      return true;}
+    drinkCd=nowGame+6;
+    S.needs.sede=Math.min(100,S.needs.sede+55);
+    S.needs.energia=Math.min(100,S.needs.energia+2);
+    SND.drink();
+    burst(player.x,player.y-1.1,player.z,8,
+      [0x9fd4e8,0xe4f4f2],0.7);
+    msg('Bebeste no '+where+'. Sede aliviada.',3,1);
+    SURV.saveSoon();
+    return true;
+  }
+  function cook(){
+    var fire=nearestFire(3.6);
+    if(!fire)return false;
+    if(nowGame<cookCd)return true;
+    if(S.meat.crua<=0){
+      msg('Sem carne crua para assar — caça e cobra com E.',3,1);
+      return true;
+    }
+    cookCd=nowGame+0.9;
+    S.meat.crua--;S.meat.assada++;
+    SND.cook();
+    burst(fire.x,terrainHeight(fire.x,fire.z)+0.8,fire.z,10,
+      [0xffd968,0xff8a3c,0xc9c9c9],0.8);
+    msg('Carne assada na '+fire.name+' ('+S.meat.assada+
+      ' pronta'+(S.meat.assada>1?'s':'')+' · comer no M).',3,1);
+    SURV.saveSoon();renderM();
+    return true;
+  }
+  var fadeEl=document.getElementById('survFade');
+  function fade(text,ms){
+    if(!fadeEl)return;
+    fadeEl.textContent=text||'';
+    fadeEl.style.opacity='1';
+    fadeUntil=performance.now()+(ms||2200);
+    setTimeout(function(){
+      if(performance.now()>=fadeUntil-60)
+        fadeEl.style.opacity='0';
+    },ms||2200);
+  }
+  function sleep(){
+    var camp=nearestCamp(11);
+    if(!camp)return false;
+    if(S.needs.energia>92){
+      msg('Ainda não tens sono — gasta o dia no monte.',3,1);
+      return true;
+    }
+    fade('A descansar no '+camp.name+'…',2400);
+    S.needs.energia=100;
+    S.needs.fome=Math.max(6,S.needs.fome-14);
+    S.needs.sede=Math.max(6,S.needs.sede-16);
+    if(S.needs.fome>25&&S.needs.sede>25)
+      S.needs.saude=Math.min(100,S.needs.saude+10);
+    gameNow+=5400; /* hora e meia de relógio do jogo, em segurança */
+    warnLevel={fome:0,sede:0,energia:0,saude:0};
+    setTimeout(function(){
+      msg('Acordaste descansado no '+camp.name+
+        '. Fome e sede apertam um pouco.',3.6,1);
+    },2450);
+    SURV.save();
+    return true;
+  }
+  SURV.interact=function(){
+    if(!started||testOpen||paused||player.fly||dead)return false;
+    if(nowGame<interactCd)return true;
+    var loot=nearestLoot();
+    if(loot){interactCd=nowGame+0.6;doLoot(loot);return true;}
+    var fire=nearestFire(3.6);
+    if(fire&&S.meat.crua>0){interactCd=nowGame+0.4;return cook();}
+    var camp=nearestCamp(11);
+    if(camp&&S.needs.energia<=92){
+      interactCd=nowGame+0.6;return sleep();}
+    if(atWaterEdge()){interactCd=nowGame+0.4;return drink();}
+    if(fire){interactCd=nowGame+0.4;return cook();}
+    if(camp){interactCd=nowGame+0.4;return sleep();}
+    if(!SURV_TOOLS_ENABLED)return false;
+    var near=nearestNode(3.8);
+    if(near){
+      if(nowGame<swingCd)return true;
+      swingCd=nowGame+0.55;swingT=0;
+      var cfg2=HARVEST[near.node.type];
+      var toolOk=SURV.tool&&S.tools[SURV.tool].dur>0&&
+        (!cfg2.tool||SURV.tool===cfg2.tool||SURV.tool===cfg2.alt);
+      return harvestHit(near.node,!toolOk);
+    }
+    return false;
+  };
+  SURV.onCollect=function(sp){
+    var n=MEAT_YIELD[sp]||1;
+    S.meat.crua+=n;
+    SURV.saveSoon();
+    return n;
+  };
+
+  /* ---------- morte e renascimento ---------- */
+  function die(cause){
+    if(dead)return;
+    dead=true;S.deaths++;
+    SND.death();
+    fade('Caíste no monte'+(cause?' — '+cause:'')+
+      '. Acordas longe, sem a mochila…',3200);
+    var dx=player.x,dz=player.z,best=SPAWNS[0],bestD=-1;
+    SPAWNS.forEach(function(sp){
+      var d=Math.hypot(sp.x-dx,sp.z-dz);
+      if(d>bestD){bestD=d;best=sp;}
+    });
+    /* perde recursos, carne, ligaduras e reserva; ficam armas,
+       saco de caça e ferramentas gastas, com o básico para
+       não haver beco sem saída */
+    Object.keys(S.inv).forEach(function(k){S.inv[k]=0;});
+    S.meat.crua=0;S.meat.assada=0;S.lig=0;
+    S.reserve={'910':4,'78':0,'67':6,'aco':0,'bala':2};
+    Object.keys(S.tools).forEach(function(k){
+      if(S.tools[k].owned)
+        S.tools[k].dur=Math.min(S.tools[k].dur,25);});
+    S.needs={fome:55,sede:55,energia:70,saude:70};
+    warnLevel={fome:0,sede:0,energia:0,saude:0};
+    setTimeout(function(){
+      player.x=best.x;player.z=best.z;player.fly=false;
+      player.vx=0;player.vz=0;
+      player.y=eyeHeight();
+      try{updateLOD(player.x,player.z,true);
+        updateTreeLOD(player.x,player.z,true);
+        updateShrubLOD(player.x,player.z,true);
+        updateRockLOD(player.x,player.z,true);
+        updateUnderLOD(player.x,player.z,true);
+        updateRingLOD(player.x,player.z,true);}catch(e){}
+      dead=false;
+      msg('Acordaste no '+best.name+', longe de onde caíste. '+
+        'Perdeste a carne e a reserva; ficaste com armas, saco '+
+        'e o básico de cartuchos.',5,2);
+      if(SURV.refreshHUD)SURV.refreshHUD();
+      SURV.save();
+    },3250);
+    SURV.save();
+  }
+
+  /* ---------- crafting ---------- */
+  function canPay(cost){
+    return Object.keys(cost).every(function(k){
+      return S.inv[k]>=cost[k];});
+  }
+  function pay(cost){
+    Object.keys(cost).forEach(function(k){S.inv[k]-=cost[k];});
+  }
+  function costText(cost){
+    return Object.keys(cost).map(function(k){
+      return cost[k]+' '+RES_NAMES[k].toLowerCase();}).join(' + ');
+  }
+  var RECIPES=[
+    {id:'martelo',name:'Martelo',cost:{madeira:2,pedra:3,fibra:1},
+      note:'pedra/ferro devagar; construção na fatia 2B',
+      show:function(){return !S.tools.martelo.owned;},
+      make:function(){S.tools.martelo={dur:100,owned:true};}},
+    {id:'machado-novo',name:'Machado novo',
+      cost:{madeira:3,pedra:2,fibra:1},note:'madeira das árvores',
+      show:function(){return !S.tools.machado.owned||
+        S.tools.machado.dur<=0;},
+      make:function(){S.tools.machado={dur:100,owned:true};}},
+    {id:'picareta-nova',name:'Picareta nova',
+      cost:{madeira:3,pedra:3,fibra:1},note:'pedra e ferro da mina',
+      show:function(){return !S.tools.picareta.owned||
+        S.tools.picareta.dur<=0;},
+      make:function(){S.tools.picareta={dur:100,owned:true};}},
+    {id:'pa-nova',name:'Pá nova',cost:{madeira:2,pedra:2,fibra:1},
+      note:'barro nas margens',
+      show:function(){return !S.tools.pa.owned||S.tools.pa.dur<=0;},
+      make:function(){S.tools.pa={dur:100,owned:true};}},
+    {id:'ligadura',name:'Ligadura',cost:{fibra:2},
+      note:'+18 saúde ao usar (no M)',
+      make:function(){S.lig++;}},
+    {id:'fogueira',name:'Fogueira simples',
+      cost:{madeira:5,pedra:3},
+      note:'assar carne e fazer carvão; máx. 6 no mapa',
+      make:function(){return placeFire();}},
+    {id:'carvao',name:'Carvão ×2',cost:{madeira:2},
+      note:'junto a uma fogueira',
+      show:function(){return !!nearestFire(4.5);},
+      make:function(){S.inv.carvao+=2;}}];
+  ['910','78','67','aco'].forEach(function(id){
+    RECIPES.push({id:'cart-'+id,
+      name:'Cartuchos ×8 — '+CART_NAMES[id],
+      cost:{ferro:2,carvao:1,fibra:2},
+      note:'ferro da mina, carvão da fogueira, fibra dos tufos',
+      make:function(){S.reserve[id]+=8;}});
+  });
+  RECIPES.push({id:'balas',name:'Balas de carabina ×5',
+    cost:{ferro:3,carvao:1},note:'javali, raposa e veado',
+    make:function(){S.reserve.bala+=5;}});
+  function placeFire(){
+    if(placedFires.length>=6){
+      msg('Já tens 6 fogueiras no mapa — desmonta uma (M, junto dela).',
+        3.6,1);return false;
+    }
+    var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+    var x=player.x+fx*2.2,z=player.z+fz*2.2;
+    if(wetAt(x,z)||Math.hypot(x,z)<100){
+      msg('Aqui não: água ou Campo de Testes. Procura chão seco.',3.4,1);
+      return false;
+    }
+    if(nearestFire(6)){
+      msg('Já há uma fogueira aqui perto.',3,1);return false;
+    }
+    buildPlacedFire(x,z);
+    S.fires=placedFires.map(function(f){return{x:f.x,z:f.z};});
+    msg('Fogueira acesa. E assa carne crua junto dela.',3.4,1);
+    return true;
+  }
+  function craft(id){
+    var r=null;
+    RECIPES.forEach(function(x){if(x.id===id)r=x;});
+    if(!r)return false;
+    if(!canPay(r.cost)){
+      msg('Falta material: '+costText(r.cost)+'.',3.2,1);
+      SND.error();return false;
+    }
+    pay(r.cost);
+    var ok=r.make();
+    if(ok===false){ /* devolve o custo */
+      Object.keys(r.cost).forEach(function(k){S.inv[k]+=r.cost[k];});
+      renderM();return false;
+    }
+    SND.craft();
+    msg(r.name+' feito.',2.8,1);
+    SURV.save();renderM();
+    if(SURV.refreshHUD)SURV.refreshHUD();
+    return true;
+  }
+  function repairTool(id){
+    var t=S.tools[id];
+    if(!t.owned||t.dur>=100)return false;
+    var cost=(id==='picareta'||id==='martelo')?
+      {madeira:1,ferro:1}:{madeira:1,pedra:1};
+    if(!canPay(cost)){
+      msg('Reparar '+TOOL_NAMES[id].toLowerCase()+' pede '+
+        costText(cost)+'.',3.2,1);SND.error();return false;
+    }
+    pay(cost);
+    t.dur=Math.min(100,t.dur+60);
+    SND.craft();
+    msg(TOOL_NAMES[id]+' reparado — desgaste '+
+      Math.round(t.dur)+'%.',3,1);
+    SURV.save();renderM();
+    if(SURV.refreshHUD)SURV.refreshHUD();
+    return true;
+  }
+
+  /* ---------- menu M (estrutura para o Cláudio idealizar) ---------- */
+  var survBody=document.getElementById('survBody');
+  function bar(label,val,color){
+    var v=Math.max(0,Math.min(100,Math.round(val)));
+    return '<div class="survBar"><span>'+label+'</span>'+
+      '<div class="survTrack"><div class="survFill" style="width:'+
+      v+'%;background:'+color+'"></div></div><b>'+v+'</b></div>';
+  }
+  function btn(act,label,dis,cls){
+    return '<button type="button" class="survBtn '+(cls||'')+
+      '" data-act="'+act+'"'+(dis?' disabled':'')+'>'+label+
+      '</button>';
+  }
+  function renderM(){
+    if(!survBody)return;
+    var n=S.needs;
+    var h='<div class="survGrid"><section><h3>ESTADO</h3>'+
+      bar('Saúde',n.saude,'#c94f3d')+bar('Fome',n.fome,'#d98a2e')+
+      bar('Sede',n.sede,'#3d8ac9')+bar('Energia',n.energia,'#7ca842')+
+      '<p class="survNote">Beber: <b>E</b> na margem de lago/rio. '+
+      'Descansar: <b>E</b> num acampamento. Comer aqui em baixo.</p>'+
+      '<div class="survRow">'+
+      btn('eat-assada','Comer carne assada ('+S.meat.assada+')',
+        S.meat.assada<=0)+
+      btn('eat-crua','Comer carne crua ('+S.meat.crua+')',
+        S.meat.crua<=0)+
+      btn('lig','Usar ligadura ('+S.lig+')',
+        S.lig<=0||n.saude>92)+'</div>'+
+      '<p class="survNote">Assada: +38 fome. Crua: +18 e pode '+
+      'cair mal. Assar: <b>E</b> junto a fogueira com carne crua.</p>'+
+      '</section>';
+    h+='<section><h3>MOCHILA</h3><div class="survInv">';
+    if(SURV_TOOLS_ENABLED)Object.keys(RES_NAMES).forEach(
+      function(k){
+        h+='<span>'+RES_NAMES[k]+' <b>'+S.inv[k]+'</b></span>';});
+    h+='<span>Carne crua <b>'+S.meat.crua+'</b></span>'+
+      '<span>Carne assada <b>'+S.meat.assada+'</b></span>'+
+      '<span>Ligaduras <b>'+S.lig+'</b></span></div>'+
+      '<h3 style="margin-top:10px">RESERVA DE CARTUCHOS</h3>'+
+      '<div class="survInv">';
+    ['910','78','67','aco','bala'].forEach(function(k){
+      h+='<span>'+CART_NAMES[k]+' <b>'+S.reserve[k]+'</b></span>';});
+    h+='</div><p class="survNote">Cartuchos finitos: saque nos '+
+      'acampamentos, mina e hortas (renova em ~25 min). '+
+      'Nunca ficas sem caminho de volta.</p></section>';
+    if(SURV_TOOLS_ENABLED){h+='<section><h3>FERRAMENTAS · '+
+      'X troca na mão</h3>';
+    Object.keys(TOOL_NAMES).forEach(function(id){
+      var t=S.tools[id];
+      h+='<div class="survTool"><span><b>'+TOOL_NAMES[id]+'</b> '+
+        (t.owned?(t.dur<=0?'· PARTIDO':'· '+Math.round(t.dur)+'%')
+          :'· ainda não tens')+'</span>'+
+        (t.owned?btn('equip-'+id,
+          SURV.tool===id?'Na mão ✓':'Pôr na mão',
+          t.dur<=0&&SURV.tool!==id):'')+
+        (t.owned&&t.dur<100?btn('repair-'+id,'Reparar +60 ('+
+          costText((id==='picareta'||id==='martelo')?
+            {madeira:1,ferro:1}:{madeira:1,pedra:1})+')',
+          !canPay((id==='picareta'||id==='martelo')?
+            {madeira:1,ferro:1}:{madeira:1,pedra:1})):'')+
+        '</div>'+
+        (t.owned?'<div class="survTrack slim"><div class="survFill" '+
+          'style="width:'+Math.round(t.dur)+'%;background:'+
+          (t.dur<=0?'#c94f3d':t.dur<30?'#d98a2e':'#c8a75a')+
+          '"></div></div>':'');
+    });
+    h+='<p class="survNote">Machado: madeira · Picareta: pedra e '+
+      'ferro · Pá: barro · Martelo: pedra devagar (construção em '+
+      'blocos de 1 m é a fatia 2B). À mão com <b>E</b>, mais lento.</p>'+
+      '</section>';
+    h+='<section><h3>FABRICAR</h3>';
+    RECIPES.forEach(function(r){
+      if(r.show&&!r.show())return;
+      h+='<div class="survRecipe"><span><b>'+r.name+'</b><br>'+
+        '<small>'+costText(r.cost)+' · '+r.note+'</small></span>'+
+        btn('craft-'+r.id,'Fazer',!canPay(r.cost))+'</div>';
+    });
+    var ownFire=null;
+    placedFires.forEach(function(f){
+      if(Math.hypot(player.x-f.x,player.z-f.z)<4.5)ownFire=f;});
+    if(ownFire)h+='<div class="survRecipe"><span><b>Desmontar '+
+      'esta fogueira</b><br><small>devolve 2 madeira</small></span>'+
+      btn('unfire','Desmontar')+'</div>';
+    h+='</section>';}h+='</div>';
+    h+='<div id="backpackSpace">O TEU ESPAÇO'+
+      '<small>desenha aqui a mochila à tua maneira — a estrutura '+
+      'de cima é só o essencial jogável da fatia 2A1</small></div>';
+    h+='<p class="survNote" style="text-align:left">Morrer: '+
+      'renasces longe num sítio seguro e perdes a carne e a '+
+      'reserva; armas e saco de caça ficam, com o básico de '+
+      'cartuchos. O jogo guarda sozinho neste aparelho '+
+      '(estados, carne, reserva e posição). Ferramentas, '+
+      'recursos e fabrico, construção livre, horta funcional '+
+      'e tribos ainda não existem — fatias seguintes.</p>';
+    h+='<div class="survRow" style="justify-content:center">'+
+      btn('restart-surv',restartArmed?
+        'TENS A CERTEZA? TOCA OUTRA VEZ':
+        'RECOMEÇAR SOBREVIVÊNCIA','',restartArmed?'danger':'')+
+      '</div>';
+    survBody.innerHTML=h;
+  }
+  var restartArmed=false;
+  function restartSurvival(){
+    if(!restartArmed){restartArmed=true;renderM();
+      fillPause();return;}
+    restartArmed=false;
+    placedFires.forEach(function(f){
+      scene.remove(f.group);removeFireCollider(f);});
+    placedFires.length=0;
+    LOOT.forEach(function(L){if(L.mesh)L.mesh.visible=true;});
+    SURV.reset();
+    S=SURV.state;
+    if(SURV.onReset)SURV.onReset();
+    NODES.forEach(function(n){refreshNodeVisual(n);});
+    equipTool(null);
+    warnLevel={fome:0,sede:0,energia:0,saude:0};
+    msg('Sobrevivência recomeçada: estados, carne e reserva '+
+      'novos. Saco de caça intacto.',4.4,1);
+    renderM();fillPause();
+    if(SURV.refreshHUD)SURV.refreshHUD();
+  }
+  if(survBody)survBody.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-act]'):null;
+    if(!b||b.disabled)return;
+    var act=b.getAttribute('data-act');
+    if(act!=='restart-surv')restartArmed=false;
+    if(act==='eat-assada')eat('assada');
+    else if(act==='eat-crua')eat('crua');
+    else if(act==='lig'){
+      if(S.lig>0&&nowGame>=ligCdUntil){
+        S.lig--;ligCdUntil=nowGame+30;
+        S.needs.saude=Math.min(100,S.needs.saude+18);
+        SND.craft();msg('Ligadura posta: +18 saúde.',3,1);
+        SURV.save();renderM();
+      }
+    }
+    else if(act.indexOf('equip-')===0)
+      equipTool(act.slice(6)===SURV.tool?null:act.slice(6)),renderM();
+    else if(act.indexOf('repair-')===0)repairTool(act.slice(7));
+    else if(act.indexOf('craft-')===0)craft(act.slice(6));
+    else if(act==='unfire'){
+      var idx=-1;
+      placedFires.forEach(function(f,i){
+        if(Math.hypot(player.x-f.x,player.z-f.z)<4.5)idx=i;});
+      if(idx>=0){
+        scene.remove(placedFires[idx].group);
+        removeFireCollider(placedFires[idx]);
+        placedFires.splice(idx,1);
+        S.fires=placedFires.map(function(f){
+          return{x:f.x,z:f.z};});
+        S.inv.madeira+=2;SND.craft();
+        msg('Fogueira desmontada: +2 madeira.',3,1);
+        SURV.save();renderM();
+      }
+    }
+    else if(act==='restart-surv')restartSurvival();
+  });
+  SURV.renderM=renderM;
+
+  /* ---------- pausa: resumo de sobrevivência (histórico fica aqui) ---------- */
+  function fillPause(){
+    var el=document.getElementById('pauseSurv');
+    if(!el)return;
+    var n=S.needs;
+    el.innerHTML='<b style="color:#ffe9a8">Sobrevivência</b> · '+
+      'saúde '+Math.round(n.saude)+' · fome '+Math.round(n.fome)+
+      ' · sede '+Math.round(n.sede)+' · energia '+
+      Math.round(n.energia)+'<br>Reserva: 9/10 ×'+S.reserve['910']+
+      ' · 7/8 ×'+S.reserve['78']+' · 6/7 ×'+S.reserve['67']+
+      ' · aço ×'+S.reserve.aco+' · balas ×'+S.reserve.bala+
+      (S.deaths?' · quedas no monte: '+S.deaths:'')+
+      '<br><span style="opacity:.85">Morrer: renasces longe e '+
+      'perdes a carne e a reserva; armas e saco ficam, com o '+
+      'básico de cartuchos. Estados e mochila no M.</span>';
+    var rb=document.getElementById('pauseRestartSurvBtn');
+    if(rb)rb.textContent=restartArmed?
+      'TENS A CERTEZA? SOBREVIVÊNCIA DO ZERO — TOCA OUTRA VEZ':
+      'RECOMEÇAR SOBREVIVÊNCIA (só estados/mochila)';
+  }
+  SURV.fillPause=fillPause;
+  var prb=document.getElementById('pauseRestartSurvBtn');
+  if(prb)prb.addEventListener('click',function(){
+    restartSurvival();});
+
+  /* ---------- teclas e clique da ferramenta ---------- */
+  window.addEventListener('keydown',function(e){
+    if(!started||testOpen||paused||e.repeat||
+       e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.code==='KeyX'&&!player.fly)cycleTool();
+  });
+
+  /* ---------- prompt de interação (transitório, sem HUD novo) ---------- */
+  var promptEl=document.getElementById('interactPrompt');
+  function currentPrompt(){
+    if(!started||testOpen||paused||player.fly||dead)return null;
+    var loot=nearestLoot();
+    if(loot)return 'E — saque ('+loot.place+')';
+    var fire=nearestFire(3.6);
+    if(fire&&S.meat.crua>0)
+      return 'E — assar carne crua ('+S.meat.crua+') na '+fire.name;
+    var camp=nearestCamp(11);
+    if(camp&&S.needs.energia<=92)
+      return 'E — descansar no '+camp.name;
+    var water=atWaterEdge();
+    if(water&&S.needs.sede<=93)return 'E — beber ('+water+')';
+    if(fire)return 'Fogueira · carne crua assa aqui com E';
+    if(camp)return camp.name+' · E descansa quando houver sono';
+    if(!SURV_TOOLS_ENABLED)return null;
+    var near=nearestNode(3.8);
+    if(near){
+      var n=near.node,cfg=HARVEST[n.type],left=nodeLeftSilent(n);
+      if(left<=0)return cfg.label+' esgotado — regenera em ~'+
+        n.respawnMin+' min';
+      if(SURV.tool){
+        if(S.tools[SURV.tool].dur<=0)
+          return TOOL_NAMES[SURV.tool]+' partido — M repara · E à mão';
+        if(cfg.tool&&SURV.tool!==cfg.tool&&SURV.tool!==cfg.alt)
+          return cfg.label+': pede '+TOOL_NAMES[cfg.tool]+' (X) · '+
+            'restam '+left;
+        return 'Clique — '+RES_NAMES[n.type].toLowerCase()+
+          ' ('+cfg.label+') · restam '+left;
+      }
+      return 'E — apanhar '+RES_NAMES[n.type].toLowerCase()+
+        ' à mão (lento) · X ferramenta · restam '+left;
+    }
+    return null;
+  }
+
+  /* ---------- posição guardada ---------- */
+  if(S.pos){
+    var li0=lakeInfo(S.pos.x,S.pos.z);
+    if(!(li0&&li0.q<0.9)&&Math.hypot(S.pos.x,S.pos.z)>100){
+      player.x=S.pos.x;player.z=S.pos.z;player.yaw=S.pos.yaw||0;
+      player.y=eyeHeight();
+    }
+  }
+  if(SURV.corrupt)
+    setTimeout(function(){
+      msg('Save de sobrevivência ilegível foi ignorado — '+
+        'começas do zero, sem bloquear o jogo.',4.4,2);
+    },1500);
+
+  /* ---------- ciclo ---------- */
+  function warnCheck(key,label,hintText){
+    var v=S.needs[key];
+    var lvl=v<=0?3:(v<18?2:(v<35?1:0));
+    if(lvl>warnLevel[key]&&(lvl>=2||nowGame-warnAt[key]>45)){
+      warnAt[key]=nowGame;
+      msg(lvl===3?label+' no limite — a saúde está a cair. '+hintText:
+        lvl===2?label+' crítica. '+hintText:
+        label+' a apertar. '+hintText,3.8,lvl>=2?2:1);
+      if(lvl>=2)SND.hurt();
+    }
+    warnLevel[key]=lvl;
+  }
+  var prevPX=null,prevPZ=null;
+  SURV_UPDATE=function(dt,t){
+    nowGame=t;
+    if(dt<=0){
+      if(promptEl)promptEl.style.display='none';
+      targetRing.visible=false;
+      return;
+    }
+    updateParts2(dt);
+    /* chama das fogueiras do jogador */
+    placedFires.forEach(function(f,i){
+      var k=1+Math.sin(t*11+i*2.3)*0.10;
+      f.flame.scale.set(k,1+Math.sin(t*13.7+i)*0.16,k);
+      f.core.scale.set(1,1+Math.cos(t*12.3+i)*0.14,1);
+    });
+    if(!started||testOpen){
+      toolGroup.visible=false;
+      if(promptEl)promptEl.style.display='none';
+      targetRing.visible=false;
+      prevGround=null;prevPX=null;prevPZ=null;
+      return;
+    }
+    toolGroup.visible=!!SURV.tool;
+    /* balanço da ferramenta */
+    swingT+=dt;
+    if(toolGroup.visible){
+      var sw=swingT<0.42?Math.sin(swingT/0.42*Math.PI):0;
+      var bob=Math.sin(player.bobPhase*2)*player.bobAmp*0.6;
+      toolGroup.position.set(0.37,-0.38+bob-sw*0.06,-0.66-sw*0.10);
+      toolGroup.rotation.set(0.25-sw*1.15,-0.18,0.10-sw*0.25);
+    }
+    /* prompt + anel do nó alvo */
+    promptT+=dt;
+    if(promptT>0.12){
+      promptT=0;
+      var txt=currentPrompt();
+      if(promptEl){
+        if(txt){promptEl.textContent=txt;
+          promptEl.style.display='block';}
+        else promptEl.style.display='none';
+      }
+      var near=(!paused&&!player.fly&&SURV_TOOLS_ENABLED)?
+        nearestNode(3.8):null;
+      if(near&&nodeLeftSilent(near.node)>0){
+        targetRing.visible=true;
+        targetRing.position.set(near.node.x,
+          terrainHeight(near.node.x,near.node.z)+0.09,near.node.z);
+        targetRing.material.opacity=
+          0.6+0.3*Math.sin(t*3.4);
+      }else targetRing.visible=false;
+      /* saque que renovou volta a ver-se */
+      LOOT.forEach(function(L){
+        if(L.mesh)L.mesh.visible=lootReady(L);});
+      /* nós regenerados voltam ao tamanho cheio */
+      Object.keys(S.nodes).forEach(function(id){
+        var st=S.nodes[id];
+        if(st.left<(NODE_BY_ID[id]?NODE_BY_ID[id].max:99)&&
+           Date.now()>=st.at){
+          delete S.nodes[id];
+          if(NODE_BY_ID[id])refreshNodeVisual(NODE_BY_ID[id]);
+        }});
+    }
+    if(paused||dead)return;
+    /* ritmos */
+    var speedMag=Math.hypot(player.vx,player.vz);
+    var running=speedMag>9&&!player.fly;
+    var deep=inDeepWater()&&!player.fly;
+    var act=running?1.9:(speedMag>1?1.15:0.85);
+    if(isCrouching())act*=0.85;
+    var perMin=dt/60;
+    if(!player.fly){
+      S.needs.sede=Math.max(0,S.needs.sede-1.6*act*perMin);
+      S.needs.fome=Math.max(0,S.needs.fome-1.1*act*perMin);
+      S.needs.energia=Math.max(0,S.needs.energia-
+        0.9*(running?2.2:act)*(deep?3:1)*perMin);
+    }
+    var n=S.needs;
+    if(n.sede<=0)n.saude-=1.2*perMin;
+    if(n.fome<=0)n.saude-=0.8*perMin;
+    if(n.energia<=0)n.saude-=deep?2.5*perMin:0.4*perMin;
+    if(n.fome>35&&n.sede>35&&n.energia>20&&n.saude<100)
+      n.saude=Math.min(100,n.saude+0.35*perMin);
+    n.saude=Math.max(0,Math.min(100,n.saude));
+    warnCheck('sede','Sede','Bebe com E na margem de um lago ou do rio.');
+    warnCheck('fome','Fome','Caça, cobra com E e come no M (assada rende mais).');
+    warnCheck('energia','Cansaço','Descansa com E num acampamento.');
+    if(n.saude<35&&nowGame-warnAt.saude>60){
+      warnAt.saude=nowGame;
+      msg('Saúde baixa ('+Math.round(n.saude)+') — come, bebe, '+
+        'descansa ou usa ligadura no M.',3.8,2);
+    }
+    /* queda de escarpa: descida rápida e longa magoa */
+    var ground=terrainHeight(player.x,player.z);
+    if(prevPX!==null&&Math.hypot(player.x-prevPX,player.z-prevPZ)>30){
+      prevGround=null;fallAccum=0; /* teleporte/vista, não queda */
+    }
+    prevPX=player.x;prevPZ=player.z;
+    if(!player.fly&&prevGround!==null&&dt>0.001){
+      var drop=prevGround-ground;
+      var rate=drop/dt;
+      if(rate>7)fallAccum+=drop;
+      else{
+        if(fallAccum>5){
+          var dmg=Math.min(45,(fallAccum-5)*5);
+          n.saude=Math.max(0,n.saude-dmg);
+          SND.hurt();
+          msg('Queda de '+fallAccum.toFixed(0)+' m — saúde −'+
+            Math.round(dmg)+'.',3.8,2);
+        }
+        fallAccum=0;
+      }
+    }else fallAccum=0;
+    prevGround=ground;
+    /* velocidade conforme o corpo */
+    var mul=1;
+    if(n.energia<8)mul*=0.45;else if(n.energia<15)mul*=0.62;
+    if(n.saude<25)mul*=0.85;
+    if(n.fome<=0||n.sede<=0)mul*=0.85;
+    SURV.speedMul=mul;
+    if(n.saude<=0&&!player.fly)
+      die(n.sede<=0?'sede':n.fome<=0?'fome':
+        deep?'água profunda':'ferimentos');
+    /* guardar posição e estados, devagar */
+    saveT2+=dt;
+    if(saveT2>8){
+      saveT2=0;
+      S.pos={x:Math.round(player.x),z:Math.round(player.z),
+        yaw:player.yaw};
+      SURV.save();
+    }
+  };
+  window.addEventListener('beforeunload',function(){
+    S.pos={x:Math.round(player.x),z:Math.round(player.z),
+      yaw:player.yaw};
+    SURV.save();
+  });
+
+  /* ---------- provas (consola/probe) ---------- */
+  window.SURV_DEBUG={
+    state:function(){
+      return {needs:Object.assign({},S.needs),
+        inv:Object.assign({},S.inv),meat:Object.assign({},S.meat),
+        lig:S.lig,reserve:Object.assign({},S.reserve),
+        tools:JSON.parse(JSON.stringify(S.tools)),
+        tool:SURV.tool,deaths:S.deaths,
+        nodes:NODES.length,loot:LOOT.length,
+        fires:placedFires.length,speedMul:SURV.speedMul,
+        prompt:currentPrompt(),
+        pos:{x:Math.round(player.x),z:Math.round(player.z)}};
+    },
+    setNeeds:function(o){Object.assign(S.needs,o);renderM();},
+    give:function(o){Object.assign(S.inv,o);renderM();},
+    giveMeat:function(c,a){S.meat.crua+=c||0;S.meat.assada+=a||0;
+      renderM();},
+    equip:equipTool,craft:craft,repair:repairTool,eat:eat,
+    interact:function(){return SURV.interact();},
+    swing:function(){swingCd=0;SURV.swing();},
+    nearestNode:function(){
+      var near=nearestNode(60);
+      return near?{id:near.node.id,type:near.node.type,
+        x:near.node.x,z:near.node.z,d:near.d,
+        left:nodeLeftSilent(near.node)}:null;},
+    gotoNode:function(type){
+      var best=null,bestD=1e18;
+      var pool=type==='madeira'?[]:NODES;
+      if(type==='madeira'){
+        Object.keys(treeGrid).forEach(function(k){
+          treeGrid[k].forEach(function(n){
+            var d=Math.hypot(n.x-player.x,n.z-player.z);
+            if(d<bestD){bestD=d;best=n;}});
+        });
+      }else pool.forEach(function(n){
+        if(n.type!==type)return;
+        var d=Math.hypot(n.x-player.x,n.z-player.z);
+        if(d<bestD){bestD=d;best=n;}
+      });
+      if(!best)return null;
+      player.x=best.x+1.8;player.z=best.z+1.8;player.fly=false;
+      player.yaw=Math.atan2(-(best.x-player.x),-(best.z-player.z));
+      player.y=eyeHeight();
+      return {id:best.id,type:best.type,x:best.x,z:best.z,
+        left:nodeLeftSilent(best)};
+    },
+    goto:function(x,z){
+      player.x=x;player.z=z;player.fly=false;
+      player.y=eyeHeight();
+      return {x:x,z:z};},
+    die:function(){die('prova');},
+    clearCd:function(){swingCd=0;interactCd=0;drinkCd=0;cookCd=0;},
+    sleep:sleep,drink:drink,cook:cook,
+    breakTool:function(id){S.tools[id].dur=0;renderM();},
+    save:function(){SURV.save();return SURV_SAVE_KEY;},
+    restart:function(){restartArmed=true;restartSurvival();}
+  };
+  renderM();
+  fillPause();
 })();
 
 /* ================= ciclo principal ================= */
@@ -21612,6 +23293,8 @@ function step(now){
          Ctrl+W fechava o separador no Chrome. */
       if(!player.fly&&isCrouching())
         speed*=0.42;
+      /* corpo cansado/ferido anda mais devagar (2A) */
+      if(!player.fly&&window.SURV)speed*=SURV.speedMul;
       fwd/=Math.max(m,1);str/=Math.max(m,1);
     }
     var sin=Math.sin(player.yaw),cos=Math.cos(player.yaw);
@@ -21684,6 +23367,7 @@ function step(now){
     camera.rotation.order='YXZ';
     camera.rotation.set(player.pitch,player.yaw,player.roll);
     if(HUNT_UPDATE)HUNT_UPDATE(dt,nowS);
+    if(SURV_UPDATE)SURV_UPDATE(dt,nowS);
     lodTimer+=dt;
     if(lodTimer>0.18){lodTimer=0;updateLOD(player.x,player.z,false,gameNow<4?1:2);}
     updateUnderLOD(player.x,player.z);
