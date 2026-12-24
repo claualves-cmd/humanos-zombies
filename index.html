@@ -151,7 +151,8 @@
   body.backpackOpen #compassWrap,body.backpackOpen #topBtns{z-index:26}
   body.backpackOpen #statusLine{z-index:26}
   #backpackOverlay{position:fixed;inset:0;z-index:25;display:none;
-    align-items:center;justify-content:center;padding:16px;
+    align-items:center;justify-content:center;
+    padding:16px 16px 96px;
     background:radial-gradient(ellipse at 50% 42%,
       rgba(8,30,20,.30),rgba(4,18,12,.68));
     backdrop-filter:blur(2px)}
@@ -159,7 +160,7 @@
   #backpackCard{background:rgba(6,34,22,.94);
     border:1px solid rgba(216,178,90,.7);border-radius:18px;
     padding:20px 24px 18px;width:min(560px,94vw);
-    max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;
+    max-height:calc(100dvh - 112px);overflow-y:auto;text-align:center;
     box-shadow:0 22px 60px rgba(0,0,0,.55)}
   #backpackCard h2{margin:0;font-size:26px;letter-spacing:.22em;
     color:#e8c877}
@@ -525,7 +526,8 @@
     O histórico do que já caçaste vive só no menu de pausa (Esc).</p>
     <div id="survBody"></div>
     <p id="backpackHelp"><b>1 / 2 / 3</b> armas · <b>C</b> cartucho · <b>R</b> recarrega ·
-    <b>E</b> cobra / bebe / assa / descansa / saque · <b>Z</b> abaixa · <b>M</b> fecha a mochila · <b>Esc</b> pausa e ajuda</p>
+    <b>E</b> cobra / bebe / assa / descansa / saque / apanha à mão · <b>X</b> ferramenta (clique usa) ·
+    <b>Z</b> abaixa · <b>M</b> fecha a mochila · <b>Esc</b> pausa e ajuda</p>
     <div class="bpBtns">
       <button class="pauseBtn main" id="backpackCloseBtn" type="button">FECHAR (M)</button>
       <button class="pauseBtn" id="backpackPauseBtn" type="button">PAUSA / AJUDA (Esc)</button>
@@ -536,7 +538,7 @@
 <div id="pauseOverlay" role="dialog" aria-label="Pausa">
   <div id="pauseCard">
     <h2>PAUSA</h2>
-    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · mapa 4×4 km · territórios do Pinhal, Mina, Ribeira e Serra · sobrevivência 2A1 · v103</p>
+    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · mapa 4×4 km · territórios do Pinhal, Mina, Ribeira e Serra · sobrevivência 2A2 · v104</p>
     <div class="pauseBtns">
       <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
       <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
@@ -559,7 +561,8 @@
         <b>C</b> cartucho · <b>R</b> recarrega · <b>E</b> cobra<br>
         <b>E</b> bebe na margem · assa na fogueira ·<br>
         descansa no acampamento · apanha saque<br>
-        <b>M</b> estados, carne e reserva</div>
+        <b>X</b> ferramenta · <b>clique</b> colhe · <b>E</b> à mão<br>
+        <b>M</b> estados, recursos e fabrico</div>
         <div><b>V</b> vista · <b>F</b> voa · <b>T</b> Campo<br>
         <b>M</b> mochila · <b>Esc</b> pausa / continua<br>
         Ecrã limpo: só mini-mapa e arma atual em baixo;<br>o resto na mochila (M). Histórico aqui na pausa.<br>
@@ -567,16 +570,24 @@
         também dispara (no tordo, não esperes).<br>
         <b>Patos só nas passagens</b>, nunca junto ao lago.</div>
       </div>
-      <p style="margin:12px 0 0"><b>Sobrevivência (2A1):</b> fome, sede,
+      <p style="margin:12px 0 0"><b>Sobrevivência (2A2):</b> fome, sede,
       cansaço e saúde atrás do <b>M</b>, com avisos breves antes de dano.
       Bebe com <b>E</b> na margem de lago/rio, come a carne da caça
       (crua rende menos e pode cair mal; assada nas fogueiras rende
-      mais) e descansa com <b>E</b> nos acampamentos. Cartuchos
-      <b>finitos</b>: reserva no M e saque pequeno nos acampamentos,
-      mina e hortas, a renovar devagar. Morrer: renasces longe e
-      perdes a carne e a reserva; armas e saco ficam, com o básico
-      de cartuchos. Estados, carne e reserva guardam-se sozinhos
-      neste aparelho; recomeçar sobrevivência aqui na pausa ou no M.</p>
+      mais) e descansa com <b>E</b> nos acampamentos. <b>Ferramentas</b>
+      com <b>X</b> (clique usa, desgaste por uso, partida não serve):
+      machado corta <b>madeira</b> nas árvores, picareta tira
+      <b>pedra</b> dos pedregulhos e <b>ferro</b> dos veios da mina,
+      pá tira <b>barro</b> nas margens, martelo ajuda devagar;
+      fibra dos tufos e o básico apanham-se à mão com <b>E</b>.
+      No <b>M</b> fabricas e reparas ferramentas, cartuchos, fogueira
+      e ligadura. Cartuchos <b>finitos</b>: reserva no M, saque nos
+      acampamentos, mina e hortas a renovar devagar, e fabrico.
+      Morrer: renasces longe e perdes recursos, carne e reserva;
+      armas, saco e ferramentas gastas ficam. Tudo se guarda
+      sozinho neste aparelho; recomeçar sobrevivência aqui ou no M.
+      Construção em blocos de 1 m (2B), horta (3) e tribos (4)
+      ainda não existem.</p>
       <p style="margin:12px 0 0">Cartuchos: <b>9/10</b> tordo · <b>7/8</b> coelho ·
       <b>6/7</b> torcaz · <b>aço 4/5</b> pato. Cartucho errado fere sem derrubar —
       e diz-se no ecrã. Fêmea com cria, cria e pisco não contam / não se caçam.
@@ -658,15 +669,20 @@
     Caminhos novos ligam o centro aos quatro territórios pelas<br>
     passagens da serra; trilhos ligam os territórios entre si.<br>
     Sinais, fitas de cor, cercas cortadas e pegadas marcam as<br>
-    fronteiras. <b>Novo na v103 — sobrevivência (fatia 2A1)</b>:<br>
-    <b>fome, sede, cansaço e saúde</b> atrás do <b>M</b> (ecrã limpo,<br>
-    só avisos breves), beber <b>E</b> na margem de lago/rio, carne<br>
-    da caça crua ou <b>assada nas fogueiras</b>, descansar <b>E</b> nos<br>
-    acampamentos e <b>cartuchos finitos</b> com reserva no M e<br>
-    saque nos acampamentos, mina e hortas. Morrer: renasces<br>
-    longe e perdes a carne e a reserva. <b>Ainda sem</b><br>
-    ferramentas/recursos/fabrico (2A2), construção livre<br>
-    (blocos de 1 m, 2B), horta funcional (3) e tribos (4).<br>
+    fronteiras. <b>Novo na v104 — ferramentas, recursos e<br>
+    fabrico (fatia 2A2)</b>: <b>X</b> troca de ferramenta e o clique<br>
+    usa — <b>machado</b> corta madeira nas árvores, <b>picareta</b><br>
+    tira pedra dos pedregulhos e ferro dos veios da mina,<br>
+    <b>pá</b> tira barro nas margens, <b>martelo</b> ajuda devagar;<br>
+    desgaste por uso e partida não serve. Fibra e o básico<br>
+    apanham-se à mão com <b>E</b>. No <b>M</b>: estados, recursos,<br>
+    fabricar/reparar ferramentas, cartuchos, fogueira e<br>
+    ligadura. Fome, sede, cansaço e saúde atrás do M, beber<br>
+    E na margem, carne crua ou assada, descansar E nos<br>
+    acampamentos, cartuchos finitos com saque e fabrico.<br>
+    Morrer: renasces longe e perdes recursos, carne e<br>
+    reserva. <b>Ainda sem</b> construção livre (blocos de 1 m,<br>
+    2B), horta funcional (3) e tribos/ataques (4).<br>
     <b>WASD</b> anda · rato olha (clica uma vez) · <b>Shift</b> corre · <b>Z</b> abaixa · <b>V</b> muda de vista · <b>F</b> voa · <b>Esc</b> pausa e ajuda.<br>
     No <b>Campo de Testes</b>, ainda em aprovação:<br>
     <b>10 casas de aldeia caiadas e a igreja</b>, telha de barro — térreas, alpendre,<br>
@@ -936,7 +952,7 @@
    demorar. buildWorld espera por __MB_DEPS_READY antes da
    primeira etapa; se falhar tudo, erro em portugues com
    RECARREGAR a forcar versao nova, sem ficar "a construir". */
-window.__MB_BOOT_VERSION='v103';
+window.__MB_BOOT_VERSION='v104';
 window.__MB_DEPS_READY=(function(){
   var btn=document.getElementById('enterBtn');
   function say(txt){if(btn)btn.textContent=txt;}
@@ -19598,29 +19614,33 @@ window.addEventListener('resize',function(){
    Aço obrigatório em zona húmida; não se dispara para casas,
    acampamento nem palanques. O tiro assusta a caça à volta e
    os cobrados repovoam longe, depois de tempo. */
-/* ================= sobrevivência (fatia 2A1, v103) =================
+/* ============ sobrevivência (fatias 2A1+2A2, v104) ============
    Fome, sede, cansaço e saúde atrás de M; beber/comer/
    descansar; morte e renascimento; persistência local;
-   cartuchos FINITOS com reserva e saque. Ferramentas,
-   recursos e fabrico: código dormente atrás de
-   SURV_TOOLS_ENABLED, para a fatia 2A2.
+   cartuchos FINITOS com reserva, saque e fabrico.
+   Ferramentas (X, clique usa, desgaste), recursos em nós
+   finitos que regeneram e crafting atrás do M: fatia 2A2.
    Construção livre em blocos de 1 m é a fatia 2B seguinte
-   (decisão do Cláudio: liberdade total, peça a peça) — aqui
-   ficam só os ganchos: materiais (madeira/pedra/barro/ferro),
-   martelo e persistência versionada. Horta/fruteiras/bagas e
-   cozinha completa: fatia 3. Tribos/ataques: fatia 4.
+   (decisão do Cláudio: liberdade total, peça a peça) — os
+   materiais (madeira/pedra/barro/ferro), o martelo e a
+   persistência versionada já cá estão para ela.
+   Horta/fruteiras/bagas e cozinha completa: fatia 3.
+   Tribos/ataques: fatia 4.
    O estado nasce aqui, antes da caçada, para a reserva de
    cartuchos e a carne cobrada ligarem sem remendos; o mundo
    (nós, saque, fogueiras, menu M) constrói-se depois da
    caçada, no módulo SURV_UPDATE. */
 var SURV_SAVE_KEY='patus2-surv-v1';
-/* Fatia 2A1 (v103): só estados, beber/comer/descansar, morte,
-   persistência e cartuchos finitos. Ferramentas, recursos e
-   fabrico ficam dormentes atrás desta flag para a fatia 2A2 —
-   código provado mas invisível e inalcançável nesta fatia. */
-var SURV_TOOLS_ENABLED=false;
+/* Fatia 2A2 (v104): ferramentas, recursos e fabrico ATIVOS.
+   O código nasceu dormente na v103 atrás desta flag; foi
+   auditado, corrigido (interação E junto a margens/fogueiras,
+   anel do nó na mina, reparação com sílex, save v2 com
+   migração do v1 da v103) e só então ligado. Construção em
+   blocos de 1 m continua a ser a fatia 2B; horta/cozinha
+   completa a 3; tribos/ataques a 4 — não fingir que existem. */
+var SURV_TOOLS_ENABLED=true;
 function survDefaults(){
-  return {v:1,
+  return {v:2,
     needs:{fome:82,sede:80,energia:88,saude:100},
     inv:{madeira:0,pedra:0,barro:0,ferro:0,fibra:0,carvao:0,silex:0},
     meat:{crua:0,assada:0},lig:0,
@@ -19634,7 +19654,11 @@ function survDefaults(){
 }
 function survSanitize(raw){
   var d=survDefaults();
-  if(!raw||typeof raw!=='object'||raw.v!==1)return d;
+  /* migração: save v1 (v103, só estados/reserva) e v2 (2A2,
+     com recursos/ferramentas/nós) entram sem perder nada;
+     save corrompido ou de versão desconhecida não bloqueia */
+  if(!raw||typeof raw!=='object'||(raw.v!==1&&raw.v!==2))
+    return d;
   function num(v,lo,hi,def){
     v=Number(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):def;}
   ['fome','sede','energia','saude'].forEach(function(k){
@@ -19652,7 +19676,7 @@ function survSanitize(raw){
     if(raw.reserve)d.reserve[k]=Math.floor(
       num(raw.reserve[k],0,9999,d.reserve[k]));});
   if(raw.nodes&&typeof raw.nodes==='object'){
-    var nk=Object.keys(raw.nodes).slice(0,600);
+    var nk=Object.keys(raw.nodes).slice(0,4000);
     nk.forEach(function(id){var n=raw.nodes[id];
       if(n&&isFinite(n.left)&&isFinite(n.at))
         d.nodes[id]={left:Math.max(0,Math.floor(n.left)),
@@ -19691,7 +19715,7 @@ var SURV=(function(){
   var saveT=0;
   var api={
     state:state,tool:null,speedMul:1,loaded:loaded,
-    corrupt:corrupt,version:'v103',toolsEnabled:SURV_TOOLS_ENABLED,
+    corrupt:corrupt,version:'v104',toolsEnabled:SURV_TOOLS_ENABLED,
     get reserve(){return state.reserve;},
     save:function(){
       try{
@@ -19703,6 +19727,13 @@ var SURV=(function(){
     saveSoon:function(){
       var now=Date.now();
       if(now-saveT>1500){saveT=now;api.save();}
+      else if(!api._saveTimer){
+        /* trailing: o último ganho/desgaste também grava,
+           mesmo se o separador fechar logo a seguir */
+        api._saveTimer=setTimeout(function(){
+          api._saveTimer=null;saveT=Date.now();api.save();
+        },1600);
+      }
     },
     reset:function(){
       var fresh=survDefaults();
@@ -21918,19 +21949,50 @@ window.HUNT_SENS=1;
     return false;
   }
   var NODES=[]; /* {id,type,x,y,z,max,respawnMin,mesh,idx,baseScale,rot} */
-  function nodeLeft(n){
+  /* Regeneração PARCIAL e lenta: respawnMin é o tempo de
+     encher o nó todo; volta 1 unidade de cada vez
+     (respawnMin/max). No save, at é o instante do último
+     avanço da regeneração (checkpoint <= agora). Saves do
+     parcial anterior guardavam at no futuro (expiração):
+     lêem-se como "cheio nesse instante", sem perder nem
+     duplicar unidades. */
+  function nodeRegen(n){
     var st=S.nodes[n.id];
-    if(!st)return n.max;
-    if(st.left<n.max&&Date.now()>=st.at){
-      delete S.nodes[n.id];refreshNodeVisual(n);return n.max;}
-    return st.left;
+    if(!st)return {left:n.max,at:0,gained:0};
+    var now=Date.now(),full=n.respawnMin*60000;
+    var interval=full/Math.max(1,n.max);
+    var base=st.at>now?st.at-full:st.at;
+    var gained=Math.max(0,Math.floor((now-base)/interval));
+    var left=Math.min(n.max,Math.max(0,st.left)+gained);
+    return {left:left,at:base+gained*interval,gained:gained,
+      interval:interval,base:base};
+  }
+  function nodeLeft(n){
+    var r=nodeRegen(n);
+    if(r.left>=n.max){
+      if(S.nodes[n.id]){delete S.nodes[n.id];
+        refreshNodeVisual(n);}
+      return n.max;
+    }
+    if(r.gained>0||(S.nodes[n.id]&&S.nodes[n.id].at>Date.now())){
+      S.nodes[n.id]={left:r.left,at:r.at};
+      refreshNodeVisual(n);
+    }
+    return r.left;
   }
   function nodeTake(n){
     var left=nodeLeft(n)-1;
+    var prev=S.nodes[n.id];
     S.nodes[n.id]={left:left,
-      at:Date.now()+n.respawnMin*60000};
+      at:prev?prev.at:Date.now()};
     refreshNodeVisual(n);
     return left;
+  }
+  function nodeNextMin(n){
+    var r=nodeRegen(n);
+    if(r.left>=n.max)return 0;
+    var ms=r.interval-(Date.now()-r.at);
+    return Math.max(1,Math.ceil(ms/60000));
   }
   var _m4s=new THREE.Matrix4(),_qs=new THREE.Quaternion(),
       _es=new THREE.Euler(),_vs=new THREE.Vector3(),
@@ -21948,16 +22010,13 @@ window.HUNT_SENS=1;
     n.mesh.instanceMatrix.needsUpdate=true;
   }
   function nodeLeftSilent(n){
-    var st=S.nodes[n.id];
-    if(!st)return n.max;
-    if(st.left<n.max&&Date.now()>=st.at)return n.max;
-    return st.left;
+    return nodeRegen(n).left;
   }
   function makeInstanced(geo,mat,nodes){
     var mesh=new THREE.InstancedMesh(geo,mat,
       Math.max(nodes.length,1));
     mesh.frustumCulled=false;mesh.count=nodes.length;
-    mesh.visible=SURV_TOOLS_ENABLED; /* nós de recurso: 2A2 */
+    mesh.visible=SURV_TOOLS_ENABLED; /* nós de recurso (2A2) */
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(mesh);
     nodes.forEach(function(n,i){n.mesh=mesh;n.idx=i;
@@ -22074,14 +22133,17 @@ window.HUNT_SENS=1;
       matStdS(0x8a4a2e,0.8,0x903c14),list);
     NODES=NODES.concat(list);
   })();
-  /* madeira: árvores maduras fora das aleias, sem derrubar a
-     floresta — o nó esgota e regenera; a árvore fica de pé */
+  /* madeira: árvores apropriadas fora das aleias — pinheiro,
+     conífera, carvalho e sobreiro (oliveira, cerejeira e
+     jacarandá não dão madeira de construção), sem derrubar a
+     floresta: o nó esgota e regenera; a árvore fica de pé */
   var treeGrid={};
   TREE_ITEMS.forEach(function(it,i){
     if(it.avenue)return;
+    if(it.sp!==0&&it.sp!==1&&it.sp!==2&&it.sp!==4)return;
     var h=((Math.imul(Math.round(it.x*7),374761393)^
       Math.imul(Math.round(it.z*7),668265263))>>>0)/4294967295;
-    if(h>0.16)return;
+    if(h>0.24)return;
     var k=Math.floor(it.x/40)+','+Math.floor(it.z/40);
     if(!treeGrid[k])treeGrid[k]=[];
     treeGrid[k].push({id:'arv'+i,type:'madeira',x:it.x,z:it.z,
@@ -22096,6 +22158,10 @@ window.HUNT_SENS=1;
 
   var NODE_BY_ID={};
   NODES.forEach(function(n){NODE_BY_ID[n.id]=n;});
+  /* árvores também no registo: regeneração, recomeço e save
+     tratam a madeira como os outros nós */
+  Object.keys(treeGrid).forEach(function(k){
+    treeGrid[k].forEach(function(n){NODE_BY_ID[n.id]=n;});});
   function nearestNode(maxD){
     var best=null,bestD=maxD||3.6;
     var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
@@ -22109,7 +22175,7 @@ window.HUNT_SENS=1;
     }
     for(var i=0;i<NODES.length;i++){
       var n=NODES[i];
-      if(Math.abs(n.x-player.x)>4||Math.abs(n.z-player.z)>4)continue;
+      if(Math.abs(n.x-player.x)>bestD||Math.abs(n.z-player.z)>bestD)continue;
       consider(n);
     }
     var cx=Math.floor(player.x/40),cz=Math.floor(player.z/40);
@@ -22281,16 +22347,18 @@ window.HUNT_SENS=1;
 
   /* ---------- ferramentas na mão (vista simples, sem HUD novo) ---------- */
   var toolGroup=new THREE.Group();
-  toolGroup.position.set(0.37,-0.38,-0.66);
-  toolGroup.scale.set(0.85,0.85,0.85);
+  toolGroup.position.set(0.35,-0.37,-0.64);
+  toolGroup.scale.set(0.72,0.72,0.72);
   toolGroup.rotation.set(0.25,-0.18,0.10);
   toolGroup.visible=false;
   camera.add(toolGroup);
   var toolMeshes={};
   function buildToolMesh(id){
     var g=new THREE.Group();
-    var wood=matStdS(0x8a6238,0.9),steel=matStdS(0x9aa2a8,0.45),
-        dark=matStdS(0x4c4238,0.7),skin=matStdS(0xc98e64,0.85);
+    var wood=matStdS(0x8a6238,0.9,0x1c1208),
+        steel=matStdS(0x9aa2a8,0.45,0x23282c),
+        dark=matStdS(0x4c4238,0.7,0x100c08),
+        skin=matStdS(0xc98e64,0.85,0x180e06);
     var handle=new THREE.Mesh(
       new THREE.CylinderGeometry(0.021,0.026,0.62,8),wood);
     handle.position.y=0.10;g.add(handle);
@@ -22298,12 +22366,15 @@ window.HUNT_SENS=1;
       skin);
     fist.position.y=-0.10;g.add(fist);
     if(id==='machado'){
-      var head=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.13,0.24),
+      var head=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.17,0.19),
         steel);
-      head.position.set(0,0.36,-0.07);head.rotation.x=0.12;g.add(head);
-      var edge=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.15,0.10),
-        matStdS(0xc8ced4,0.35));
-      edge.position.set(0,0.36,-0.20);g.add(edge);
+      head.position.set(0,0.37,-0.05);head.rotation.x=0.12;g.add(head);
+      var edge=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.20,0.07),
+        matStdS(0xd4dae0,0.35,0x2c3136));
+      edge.position.set(0,0.37,-0.165);edge.rotation.x=0.12;g.add(edge);
+      var poll=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.09,0.07),
+        dark);
+      poll.position.set(0,0.37,0.075);g.add(poll);
     }else if(id==='picareta'){
       [-1,1].forEach(function(s){
         var pick=new THREE.Mesh(
@@ -22315,9 +22386,17 @@ window.HUNT_SENS=1;
         dark);
       hub.position.y=0.40;g.add(hub);
     }else if(id==='pa'){
-      var blade=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.26,0.025),
-        steel);
-      blade.position.y=0.48;blade.rotation.x=0.18;g.add(blade);
+      var socket=new THREE.Mesh(
+        new THREE.CylinderGeometry(0.028,0.034,0.12,8),dark);
+      socket.position.y=0.42;g.add(socket);
+      var blade=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.25,0.02),
+        matStdS(0xb4bcc2,0.4,0x2a3034));
+      blade.position.y=0.58;blade.rotation.x=0.30;
+      blade.rotation.y=0.14;g.add(blade);
+      var tip=new THREE.Mesh(new THREE.CylinderGeometry(0.001,0.085,0.10,4),
+        matStdS(0xb4bcc2,0.4,0x2a3034));
+      tip.position.y=0.735;tip.rotation.x=0.30;
+      tip.rotation.y=Math.PI/4+0.14;tip.scale.z=0.18;g.add(tip);
       var grip=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.016,6,12),
         wood);
       grip.position.y=-0.24;g.add(grip);
@@ -22350,7 +22429,10 @@ window.HUNT_SENS=1;
     toolGroup.visible=!!id;
     if(FP_API&&FP_API.toolMode)FP_API.toolMode(!!id);
     if(id)msg(TOOL_NAMES[id]+' na mão · desgaste '+
-      Math.round(S.tools[id].dur)+'% · clique usa · X troca',2.6,0);
+      Math.round(S.tools[id].dur)+'%'+
+      (S.tools[id].dur<=0?' · PARTIDO — repara no M':
+        ' · clique usa')+' · X troca',2.6,
+      S.tools[id].dur<=0?1:0);
     if(SURV.refreshHUD)SURV.refreshHUD();
     return true;
   }
@@ -22381,8 +22463,8 @@ window.HUNT_SENS=1;
     var cfg=HARVEST[n.type];
     var left=nodeLeft(n);
     if(left<=0){
-      msg('Esgotado por agora — regenera devagar ('+
-        n.respawnMin+' min).',2.8,1);
+      msg('Esgotado por agora — volta devagar, 1 de cada vez '+
+        '(próximo em ~'+nodeNextMin(n)+' min).',2.8,1);
       return false;
     }
     var tool=SURV.tool;
@@ -22414,7 +22496,9 @@ window.HUNT_SENS=1;
     burst(n.x,(n.y||terrainHeight(n.x,n.z))+0.7,n.z,10,
       cfg.colors,1.1);
     S.needs.energia=Math.max(0,S.needs.energia-0.10);
-    var key=n.id;
+    /* progresso por recurso, não por nó: mudar de árvore a
+       meio não deita fora os golpes já dados à mão/martelo */
+    var key=n.type;
     handHits[key]=(handHits[key]||0)+1;
     if(handHits[key]<rate){
       msg('A '+(n.type==='madeira'?'cortar':n.type==='fibra'?
@@ -22547,16 +22631,33 @@ window.HUNT_SENS=1;
     if(nowGame<interactCd)return true;
     var loot=nearestLoot();
     if(loot){interactCd=nowGame+0.6;doLoot(loot);return true;}
+    /* ferramenta certa na mão junto ao nó: E trabalha o nó
+       (o clique também), sem o beber/assar/descansar tapar
+       a colheita — ex.: pá na margem do barro com sede */
+    if(SURV_TOOLS_ENABLED&&SURV.tool){
+      var nearT=nearestNode(3.8);
+      if(nearT){
+        var cfgT=HARVEST[nearT.node.type];
+        if(S.tools[SURV.tool].dur>0&&
+           (!cfgT.tool||SURV.tool===cfgT.tool||
+            SURV.tool===cfgT.alt)){
+          if(nowGame<swingCd)return true;
+          swingCd=nowGame+0.55;swingT=0;
+          return harvestHit(nearT.node,false);
+        }
+      }
+    }
     var fire=nearestFire(3.6);
     if(fire&&S.meat.crua>0){interactCd=nowGame+0.4;return cook();}
     var camp=nearestCamp(11);
     if(camp&&S.needs.energia<=92){
       interactCd=nowGame+0.6;return sleep();}
-    if(atWaterEdge()){interactCd=nowGame+0.4;return drink();}
-    if(fire){interactCd=nowGame+0.4;return cook();}
-    if(camp){interactCd=nowGame+0.4;return sleep();}
-    if(!SURV_TOOLS_ENABLED)return false;
-    var near=nearestNode(3.8);
+    if(atWaterEdge()&&S.needs.sede<=93){
+      interactCd=nowGame+0.4;return drink();}
+    /* nó de recurso antes dos fallbacks: sem sede, o E junto
+       ao barro da margem apanha barro em vez de dizer
+       "não tens sede" e bloquear a colheita à mão */
+    var near=SURV_TOOLS_ENABLED?nearestNode(3.8):null;
     if(near){
       if(nowGame<swingCd)return true;
       swingCd=nowGame+0.55;swingT=0;
@@ -22565,6 +22666,9 @@ window.HUNT_SENS=1;
         (!cfg2.tool||SURV.tool===cfg2.tool||SURV.tool===cfg2.alt);
       return harvestHit(near.node,!toolOk);
     }
+    if(fire){interactCd=nowGame+0.4;return cook();}
+    if(camp){interactCd=nowGame+0.4;return sleep();}
+    if(atWaterEdge()){interactCd=nowGame+0.4;return drink();}
     return false;
   };
   SURV.onCollect=function(sp){
@@ -22609,8 +22713,9 @@ window.HUNT_SENS=1;
         updateRingLOD(player.x,player.z,true);}catch(e){}
       dead=false;
       msg('Acordaste no '+best.name+', longe de onde caíste. '+
-        'Perdeste a carne e a reserva; ficaste com armas, saco '+
-        'e o básico de cartuchos.',5,2);
+        'Perdeste recursos, carne e reserva; armas, saco e '+
+        'ferramentas gastas ficaram — o básico apanha-se à '+
+        'mão (E) e fabrica-se no M.',5.5,2);
       if(SURV.refreshHUD)SURV.refreshHUD();
       SURV.save();
     },3250);
@@ -22632,7 +22737,8 @@ window.HUNT_SENS=1;
   var RECIPES=[
     {id:'martelo',name:'Martelo',cost:{madeira:2,pedra:3,fibra:1},
       note:'pedra/ferro devagar; construção na fatia 2B',
-      show:function(){return !S.tools.martelo.owned;},
+      show:function(){return !S.tools.martelo.owned||
+        S.tools.martelo.dur<=0;},
       make:function(){S.tools.martelo={dur:100,owned:true};}},
     {id:'machado-novo',name:'Machado novo',
       cost:{madeira:3,pedra:2,fibra:1},note:'madeira das árvores',
@@ -22662,12 +22768,12 @@ window.HUNT_SENS=1;
   ['910','78','67','aco'].forEach(function(id){
     RECIPES.push({id:'cart-'+id,
       name:'Cartuchos ×8 — '+CART_NAMES[id],
-      cost:{ferro:2,carvao:1,fibra:2},
+      cost:{ferro:1,carvao:1,fibra:2},
       note:'ferro da mina, carvão da fogueira, fibra dos tufos',
       make:function(){S.reserve[id]+=8;}});
   });
   RECIPES.push({id:'balas',name:'Balas de carabina ×5',
-    cost:{ferro:3,carvao:1},note:'javali, raposa e veado',
+    cost:{ferro:2,carvao:1},note:'javali, raposa e veado',
     make:function(){S.reserve.bala+=5;}});
   function placeFire(){
     if(placedFires.length>=6){
@@ -22708,16 +22814,22 @@ window.HUNT_SENS=1;
     if(SURV.refreshHUD)SURV.refreshHUD();
     return true;
   }
+  /* reparar +60: 1 madeira + 1 pedra (ou 1 sílex, que sai
+     dos pedregulhos, no lugar da pedra). Sem beco: mesmo com
+     tudo partido, madeira/pedra/fibra apanham-se à mão com E
+     e fabricam-se ferramentas novas no M. */
+  function canRepair(){
+    return S.inv.madeira>=1&&(S.inv.pedra>=1||S.inv.silex>=1);}
   function repairTool(id){
     var t=S.tools[id];
     if(!t.owned||t.dur>=100)return false;
-    var cost=(id==='picareta'||id==='martelo')?
-      {madeira:1,ferro:1}:{madeira:1,pedra:1};
-    if(!canPay(cost)){
-      msg('Reparar '+TOOL_NAMES[id].toLowerCase()+' pede '+
-        costText(cost)+'.',3.2,1);SND.error();return false;
+    if(!canRepair()){
+      msg('Reparar '+TOOL_NAMES[id].toLowerCase()+
+        ' pede 1 madeira + 1 pedra (ou 1 sílex).',3.2,1);
+      SND.error();return false;
     }
-    pay(cost);
+    S.inv.madeira-=1;
+    if(S.inv.pedra>=1)S.inv.pedra-=1;else S.inv.silex-=1;
     t.dur=Math.min(100,t.dur+60);
     SND.craft();
     msg(TOOL_NAMES[id]+' reparado — desgaste '+
@@ -22770,8 +22882,8 @@ window.HUNT_SENS=1;
     ['910','78','67','aco','bala'].forEach(function(k){
       h+='<span>'+CART_NAMES[k]+' <b>'+S.reserve[k]+'</b></span>';});
     h+='</div><p class="survNote">Cartuchos finitos: saque nos '+
-      'acampamentos, mina e hortas (renova em ~25 min). '+
-      'Nunca ficas sem caminho de volta.</p></section>';
+      'acampamentos, mina e hortas (renova em ~25 min) e '+
+      'fabrico em baixo. Nunca ficas sem caminho de volta.</p></section>';
     if(SURV_TOOLS_ENABLED){h+='<section><h3>FERRAMENTAS · '+
       'X troca na mão</h3>';
     Object.keys(TOOL_NAMES).forEach(function(id){
@@ -22782,20 +22894,23 @@ window.HUNT_SENS=1;
         (t.owned?btn('equip-'+id,
           SURV.tool===id?'Na mão ✓':'Pôr na mão',
           t.dur<=0&&SURV.tool!==id):'')+
-        (t.owned&&t.dur<100?btn('repair-'+id,'Reparar +60 ('+
-          costText((id==='picareta'||id==='martelo')?
-            {madeira:1,ferro:1}:{madeira:1,pedra:1})+')',
-          !canPay((id==='picareta'||id==='martelo')?
-            {madeira:1,ferro:1}:{madeira:1,pedra:1})):'')+
+        (t.owned&&t.dur<100?btn('repair-'+id,
+          'Reparar +60 (1 madeira + 1 pedra/sílex)',
+          !canRepair()):'')+
         '</div>'+
         (t.owned?'<div class="survTrack slim"><div class="survFill" '+
           'style="width:'+Math.round(t.dur)+'%;background:'+
           (t.dur<=0?'#c94f3d':t.dur<30?'#d98a2e':'#c8a75a')+
           '"></div></div>':'');
     });
-    h+='<p class="survNote">Machado: madeira · Picareta: pedra e '+
-      'ferro · Pá: barro · Martelo: pedra devagar (construção em '+
-      'blocos de 1 m é a fatia 2B). À mão com <b>E</b>, mais lento.</p>'+
+    h+='<p class="survNote">Machado: madeira das árvores · '+
+      'Picareta: pedra e ferro da mina · Pá: barro nas margens · '+
+      'Martelo: pedra/ferro devagar (construção em blocos de 1 m '+
+      'é a fatia 2B — o barro guarda-se para ela). Fibra dos '+
+      'tufos apanha-se à mão; sílex sai dos pedregulhos e serve '+
+      'na reparação. À mão com <b>E</b>, mais lento; ferramenta '+
+      'errada recusa e diz qual pede. Partida não serve até '+
+      'reparar ou fabricar outra.</p>'+
       '</section>';
     h+='<section><h3>FABRICAR</h3>';
     RECIPES.forEach(function(r){
@@ -22813,14 +22928,16 @@ window.HUNT_SENS=1;
     h+='</section>';}h+='</div>';
     h+='<div id="backpackSpace">O TEU ESPAÇO'+
       '<small>desenha aqui a mochila à tua maneira — a estrutura '+
-      'de cima é só o essencial jogável da fatia 2A1</small></div>';
+      'de cima é só o essencial jogável da fatia 2A2</small></div>';
     h+='<p class="survNote" style="text-align:left">Morrer: '+
-      'renasces longe num sítio seguro e perdes a carne e a '+
-      'reserva; armas e saco de caça ficam, com o básico de '+
-      'cartuchos. O jogo guarda sozinho neste aparelho '+
-      '(estados, carne, reserva e posição). Ferramentas, '+
-      'recursos e fabrico, construção livre, horta funcional '+
-      'e tribos ainda não existem — fatias seguintes.</p>';
+      'renasces longe num sítio seguro e perdes recursos, carne '+
+      'e reserva; armas, saco de caça e ferramentas gastas '+
+      'ficam, com o básico de cartuchos. O jogo guarda sozinho '+
+      'neste aparelho (estados, recursos, ferramentas e '+
+      'desgaste, nós colhidos, fogueiras, reserva e posição). '+
+      'Construção livre em blocos de 1 m (2B), horta funcional '+
+      'e cozinha completa (3) e tribos/ataques (4) ainda não '+
+      'existem — fatias seguintes.</p>';
     h+='<div class="survRow" style="justify-content:center">'+
       btn('restart-surv',restartArmed?
         'TENS A CERTEZA? TOCA OUTRA VEZ':
@@ -22838,13 +22955,14 @@ window.HUNT_SENS=1;
     placedFires.length=0;
     LOOT.forEach(function(L){if(L.mesh)L.mesh.visible=true;});
     SURV.reset();
-    S=SURV.state;
+    S=SURV.state;handHits={};
     if(SURV.onReset)SURV.onReset();
     NODES.forEach(function(n){refreshNodeVisual(n);});
     equipTool(null);
     warnLevel={fome:0,sede:0,energia:0,saude:0};
-    msg('Sobrevivência recomeçada: estados, carne e reserva '+
-      'novos. Saco de caça intacto.',4.4,1);
+    msg('Sobrevivência recomeçada: estados, recursos, '+
+      'ferramentas, carne e reserva novos; nós e saque '+
+      'renovados. Saco de caça intacto.',4.4,1);
     renderM();fillPause();
     if(SURV.refreshHUD)SURV.refreshHUD();
   }
@@ -22898,9 +23016,14 @@ window.HUNT_SENS=1;
       ' · 7/8 ×'+S.reserve['78']+' · 6/7 ×'+S.reserve['67']+
       ' · aço ×'+S.reserve.aco+' · balas ×'+S.reserve.bala+
       (S.deaths?' · quedas no monte: '+S.deaths:'')+
+      '<br>Mochila: madeira '+S.inv.madeira+' · pedra '+
+      S.inv.pedra+' · barro '+S.inv.barro+' · ferro '+
+      S.inv.ferro+' · fibra '+S.inv.fibra+' · carvão '+
+      S.inv.carvao+' · sílex '+S.inv.silex+
       '<br><span style="opacity:.85">Morrer: renasces longe e '+
-      'perdes a carne e a reserva; armas e saco ficam, com o '+
-      'básico de cartuchos. Estados e mochila no M.</span>';
+      'perdes recursos, carne e reserva; armas, saco e '+
+      'ferramentas gastas ficam. Ferramentas, recursos e '+
+      'fabrico no M (X troca de ferramenta).</span>';
     var rb=document.getElementById('pauseRestartSurvBtn');
     if(rb)rb.textContent=restartArmed?
       'TENS A CERTEZA? SOBREVIVÊNCIA DO ZERO — TOCA OUTRA VEZ':
@@ -22925,21 +23048,22 @@ window.HUNT_SENS=1;
     var loot=nearestLoot();
     if(loot)return 'E — saque ('+loot.place+')';
     var fire=nearestFire(3.6);
-    if(fire&&S.meat.crua>0)
-      return 'E — assar carne crua ('+S.meat.crua+') na '+fire.name;
     var camp=nearestCamp(11);
-    if(camp&&S.needs.energia<=92)
-      return 'E — descansar no '+camp.name;
     var water=atWaterEdge();
-    if(water&&S.needs.sede<=93)return 'E — beber ('+water+')';
-    if(fire)return 'Fogueira · carne crua assa aqui com E';
-    if(camp)return camp.name+' · E descansa quando houver sono';
-    if(!SURV_TOOLS_ENABLED)return null;
-    var near=nearestNode(3.8);
+    var near=SURV_TOOLS_ENABLED?nearestNode(3.8):null;
+    /* com ferramenta na mão junto ao nó, o prompt é do nó:
+       clique/E colhem, sem o beber tapar o barro da margem */
+    if(!(near&&SURV.tool)){
+      if(fire&&S.meat.crua>0)
+        return 'E — assar carne crua ('+S.meat.crua+') na '+fire.name;
+      if(camp&&S.needs.energia<=92)
+        return 'E — descansar no '+camp.name;
+      if(water&&S.needs.sede<=93)return 'E — beber ('+water+')';
+    }
     if(near){
       var n=near.node,cfg=HARVEST[n.type],left=nodeLeftSilent(n);
-      if(left<=0)return cfg.label+' esgotado — regenera em ~'+
-        n.respawnMin+' min';
+      if(left<=0)return cfg.label+' esgotado — próximo em ~'+
+        nodeNextMin(n)+' min';
       if(SURV.tool){
         if(S.tools[SURV.tool].dur<=0)
           return TOOL_NAMES[SURV.tool]+' partido — M repara · E à mão';
@@ -22952,6 +23076,8 @@ window.HUNT_SENS=1;
       return 'E — apanhar '+RES_NAMES[n.type].toLowerCase()+
         ' à mão (lento) · X ferramenta · restam '+left;
     }
+    if(fire)return 'Fogueira · carne crua assa aqui com E';
+    if(camp)return camp.name+' · E descansa quando houver sono';
     return null;
   }
 
@@ -23010,7 +23136,7 @@ window.HUNT_SENS=1;
     if(toolGroup.visible){
       var sw=swingT<0.42?Math.sin(swingT/0.42*Math.PI):0;
       var bob=Math.sin(player.bobPhase*2)*player.bobAmp*0.6;
-      toolGroup.position.set(0.37,-0.38+bob-sw*0.06,-0.66-sw*0.10);
+      toolGroup.position.set(0.35,-0.37+bob-sw*0.06,-0.64-sw*0.10);
       toolGroup.rotation.set(0.25-sw*1.15,-0.18,0.10-sw*0.25);
     }
     /* prompt + anel do nó alvo */
@@ -23028,21 +23154,24 @@ window.HUNT_SENS=1;
       if(near&&nodeLeftSilent(near.node)>0){
         targetRing.visible=true;
         targetRing.position.set(near.node.x,
-          terrainHeight(near.node.x,near.node.z)+0.09,near.node.z);
+          (near.node.y!==undefined?near.node.y:
+            terrainHeight(near.node.x,near.node.z))+0.09,
+          near.node.z);
         targetRing.material.opacity=
           0.6+0.3*Math.sin(t*3.4);
       }else targetRing.visible=false;
       /* saque que renovou volta a ver-se */
       LOOT.forEach(function(L){
         if(L.mesh)L.mesh.visible=lootReady(L);});
-      /* nós regenerados voltam ao tamanho cheio */
+      /* nós regeneram 1 unidade de cada vez e o tamanho
+         acompanha; cheio sai do save */
       Object.keys(S.nodes).forEach(function(id){
-        var st=S.nodes[id];
-        if(st.left<(NODE_BY_ID[id]?NODE_BY_ID[id].max:99)&&
-           Date.now()>=st.at){
-          delete S.nodes[id];
-          if(NODE_BY_ID[id])refreshNodeVisual(NODE_BY_ID[id]);
-        }});
+        var nd=NODE_BY_ID[id];
+        if(!nd){delete S.nodes[id];return;}
+        var before=S.nodes[id].left;
+        var left=nodeLeft(nd);
+        if(left!==before)refreshNodeVisual(nd);
+      });
     }
     if(paused||dead)return;
     /* ritmos */
