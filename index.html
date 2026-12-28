@@ -576,7 +576,7 @@
 <div id="pauseOverlay" role="dialog" aria-label="Pausa">
   <div id="pauseCard">
     <h2>PAUSA</h2>
-    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · coutada 800×800 m · 100% caça · ribeira real · v107 (mapa grande arquivado: ?mapa=grande)</p>
+    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · coutada 800×800 m · 100% caça · ribeira real · v107 + javali NPC local (mapa grande arquivado: ?mapa=grande)</p>
     <div class="pauseBtns">
       <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
       <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
@@ -888,8 +888,9 @@
     orlas, aleias e margens — onde torcazes, patos e tordos<br>
     cruzam a várias altitudes. Caçáveis: <b>torcaz, pato-real<br>
     (só na passagem, proibido junto ao lago), tordo e<br>
-    coelho</b> com espingarda; <b>javali, raposa e veado</b> com<br>
-    carabina, na zona vital. Pisco, rãs, borboletas, libelinhas<br>
+    coelho</b> com espingarda; <b>raposa e veado</b> com<br>
+    carabina, na zona vital. <b>Javali é NPC de vida selvagem:
+    fuça, vigia e foge, não se caça.</b> Pisco, rãs, borboletas, libelinhas<br>
     e crias <b>não se caçam</b>; fêmea com cria não conta para o<br>
     saco. Começas com <b>chumbo 6/7 de torcaz</b> carregado;<br>
     um <b>C</b> chega ao <b>aço 4/5 do pato</b> — chumbo em zona<br>
@@ -982,6 +983,10 @@
     javali, veado sika e raposa by Kobo Assets<br>
     (https://kobo-assets.itch.io/japanese-low-poly-animals) —<br>
     uso comercial livre, sem crédito obrigatório.<br>
+    Javali NPC da coutada: WildWoods 3D Free Starter by
+    mertaksu29 (https://mertaksu29.itch.io/wildwoods-3d-animated-wildlife-pack),
+    uso comercial e modificação permitidos; clips de comer/fuçar
+    e alerta preparados para o jogo.<br>
     PSX Animals Free by heyheythere -
     https://heyheythere.itch.io/psx-animals - CC BY 4.0<br>
     <b>Sons reais no mapa</b>, com o fundo por baixo de cada animal<br>
@@ -1027,7 +1032,7 @@
    demorar. buildWorld espera por __MB_DEPS_READY antes da
    primeira etapa; se falhar tudo, erro em portugues com
    RECARREGAR a forcar versao nova, sem ficar "a construir". */
-window.__MB_BOOT_VERSION='v107';
+window.__MB_BOOT_VERSION='v107-javali-npc';
 window.__MB_DEPS_READY=(function(){
   var btn=document.getElementById('enterBtn');
   function say(txt){if(btn)btn.textContent=txt;}
@@ -10502,7 +10507,7 @@ var ANIMAL_SPECS=[
    src:'assets/terrestres-data.js',
    clips:['Idle','Eat','Sit_Up','Dig','Walk','Trot','Run'],
    x:-24,z:-29,rot:-0.12,w:1.6,h:1.1,d:1.6,focusR:3.6},
-  {id:'javali',name:'Javali',sub:'castanho · ×1,8 · real ~1,17 m · já no mapa',
+  {id:'javali',name:'Javali antigo',sub:'castanho · ×1,8 · real ~1,17 m · só referência',
    kind:'animal',file:'assets/javali.glb',scale:1.8,tint:0,ground:true,
    src:'assets/terrestres-data.js',
    clips:['Idle','Walk','Run','Interact','Roar'],
@@ -18526,6 +18531,154 @@ await yieldFrame('terrestres no mapa');
   tShadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(tShadow);
 
+  /* Javali WildWoods NPC (2026-12-28, escolha do Cláudio):
+     substitui só o desenho procedural dos javalis da coutada,
+     mantendo grupos, âncoras, rotinas, fuga e ida à água.
+     Modelo/texturas/clips vão empacotados em
+     assets/terrestres-data.js, sem GLB reconhecível no export;
+     reduzir exposição não é cura jurídica. Se os dados
+     falharem, o javali procedural antigo continua como rede
+     de segurança em vez de a coutada ficar sem javalis. */
+  var javaliNpc={status:'a carregar',count:0,groups:0,
+    clips:[],error:null};
+  window.__MB_JAVALI_NPC=javaliNpc;
+  function cloneSkinned(source){
+    var sourceLookup=new Map(),cloneLookup=new Map();
+    var cloned=source.clone();
+    (function parallel(a,b){
+      sourceLookup.set(b,a);cloneLookup.set(a,b);
+      for(var i=0;i<a.children.length;i++)
+        parallel(a.children[i],b.children[i]);
+    })(source,cloned);
+    cloned.traverse(function(node){
+      if(!node.isSkinnedMesh)return;
+      var src=sourceLookup.get(node);
+      node.skeleton=src.skeleton.clone();
+      node.bindMatrix.copy(src.bindMatrix);
+      node.skeleton.bones=src.skeleton.bones.map(function(bone){
+        return cloneLookup.get(bone);});
+      node.bind(node.skeleton,node.bindMatrix);
+    });
+    return cloned;
+  }
+  function installJavaliNpc(gltf){
+    var boars=animals.filter(function(a){return a.sp==='javali';});
+    var clipNames=['Idle','Walk','Run','Eat','Alert'];
+    javaliNpc.clips=gltf.animations.map(function(c){return c.name;});
+    var mats={};
+    boars.forEach(function(a){
+      var model=cloneSkinned(gltf.scene);
+      model.name='javali-npc';
+      model.traverse(function(o){
+        if(!o.isMesh)return;
+        o.frustumCulled=false;
+        if(!mats[a.sex]){
+          mats[a.sex]=o.material.clone();
+          if(a.sex==='F')mats[a.sex].color.setRGB(0.96,0.94,0.92);
+          if(a.sex==='C')mats[a.sex].color.setRGB(1.10,1.04,0.94);
+        }
+        o.material=mats[a.sex];
+      });
+      a.npcScale=(a.sex==='M'?1.02:(a.sex==='F'?0.93:0.50))*
+        rr(0.96,1.04);
+      a.npcModel=model;
+      a.npcMixer=new THREE.AnimationMixer(model);
+      a.npcActions={};a.npcClip=null;
+      clipNames.forEach(function(name){
+        var clip=THREE.AnimationClip.findByName(
+          gltf.animations,name);
+        if(!clip)return;
+        var act=a.npcMixer.clipAction(clip);
+        if(name==='Alert'){
+          act.setLoop(THREE.LoopOnce,1);
+          act.clampWhenFinished=true;
+        }else{
+          act.setLoop(THREE.LoopRepeat,Infinity);
+          act.time=rand()*clip.duration;
+        }
+        a.npcActions[name]=act;
+      });
+      model.position.set(a.x,a.y,a.z);
+      model.rotation.y=a.heading;
+      model.scale.setScalar(a.npcScale);
+      scene.add(model);
+    });
+    ['javaliM','javaliF','javaliCria'].forEach(function(key){
+      if(variantMeshes[key])variantMeshes[key].visible=false;});
+    javaliNpc.status='pronto';
+    javaliNpc.count=boars.length;
+    javaliNpc.groups=groups.filter(function(g){
+      return g.sp==='javali';}).length;
+  }
+  function javaliNpcFail(err){
+    javaliNpc.status='erro';
+    javaliNpc.error=String((err&&err.message)||err||'desconhecido');
+    if(window.console)console.warn('javali NPC',err);
+  }
+  (function loadJavaliNpc(){
+    function parseData(){
+      var data=window.ANIMAL_GLB_GZ&&
+        window.ANIMAL_GLB_GZ['mata-npc-01'];
+      if(data)delete window.ANIMAL_GLB_GZ['mata-npc-01'];
+      if(!data||!window.DecompressionStream||!window.Blob||
+         !Blob.prototype.stream){
+        javaliNpcFail('dados internos indisponíveis');return;
+      }
+      try{
+        var bin=atob(data),bytes=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        var stream=new Blob([bytes]).stream()
+          .pipeThrough(new DecompressionStream('gzip'));
+        new Response(stream).arrayBuffer().then(function(buf){
+          new THREE.GLTFLoader().parse(buf,'',
+            installJavaliNpc,javaliNpcFail);
+        }).catch(javaliNpcFail);
+      }catch(e){javaliNpcFail(e);}
+    }
+    if(window.ANIMAL_GLB_GZ&&
+       window.ANIMAL_GLB_GZ['mata-npc-01']){parseData();return;}
+    var script=document.createElement('script');
+    script.src='assets/terrestres-data.js?v='+
+      window.__MB_BOOT_VERSION;
+    script.onload=parseData;
+    script.onerror=function(){javaliNpcFail(
+      'assets/terrestres-data.js não carregou');};
+    document.head.appendChild(script);
+  })();
+  function syncJavaliNpc(a,dt,camD){
+    if(!a.npcModel)return false;
+    var model=a.npcModel;
+    model.visible=camD<320;
+    if(!model.visible)return true;
+    var clip='Idle';
+    if(a.state==='flee'&&(a.fleeDelay||0)>0)clip='Alert';
+    else if(a.state==='flee')clip='Run';
+    else if(a.state==='alert'||a.state==='emerge')clip='Alert';
+    else if(a.state==='move'&&a.speed>0.12)clip='Walk';
+    else if(a.state==='graze'||a.state==='settle')clip='Eat';
+    if(!a.npcActions[clip])clip='Idle';
+    if(a.npcClip!==clip){
+      var prev=a.npcClip?a.npcActions[a.npcClip]:null;
+      var next=a.npcActions[clip];
+      if(prev&&prev!==next)prev.fadeOut(0.22);
+      if(next){
+        next.reset();next.fadeIn(0.22);next.play();
+      }
+      a.npcClip=clip;
+    }
+    var act=a.npcActions[clip];
+    if(act){
+      act.timeScale=clip==='Walk'
+        ?clamp(a.speed/0.75,0.65,1.45)
+        :(clip==='Run'?clamp(a.speed/6.8,0.85,1.35):1);
+    }
+    if(camD<260)a.npcMixer.update(dt);
+    model.position.set(a.x,a.y,a.z);
+    model.rotation.set(a.pitch*0.35,a.heading,a.bank*0.5);
+    model.scale.setScalar(a.npcScale);
+    return true;
+  }
+
   /* ----- covas refeitas (veredicto 2026-12-23: "as covas
      dos coelhos sao feias" — discos castanhos planos com uma
      fendinha, liam-se como tampas). Agora cada cova é uma
@@ -19019,6 +19172,11 @@ await yieldFrame('terrestres no mapa');
   }
   function startFlee(g,px,pz,shot){
     if(g.streamTrip)endStreamTrip(g,true);
+    /* vara a fugir pela orla levanta aves próximas: susto
+       local curto, sem transformar o javali em tiro nem
+       espantar a coutada inteira */
+    if(g.sp==='javali'&&window.HUNT_BIRD_API)
+      window.HUNT_BIRD_API.scareShot(g.cx,g.cz,0.18);
     g.fleeT=rr(7,12);
     g.dangerT=shot?rr(20,34):rr(10,18);
     g.members.forEach(function(a){
@@ -19578,6 +19736,7 @@ await yieldFrame('terrestres no mapa');
       var hideK=a.hideK===undefined?1:a.hideK;
       var vis=(camD<650?1:0)*
         (a.huntScaleMul===undefined?1:a.huntScaleMul)*hideK;
+      if(a.sp==='javali'&&syncJavaliNpc(a,dt,camD))vis=0;
       var sinkY=(a.state==='hidden'||a.state==='emerge')?
         (1-hideK)*-0.30:0;
       dummy.position.set(a.x,a.y+sinkY,a.z);
@@ -19590,7 +19749,8 @@ await yieldFrame('terrestres no mapa');
       st[so]=a.phase;st[so+1]=a.gait;
       st[so+2]=a.graze;st[so+3]=a.alert;
       /* sombra suave elíptica */
-      var sr=QUAD_VARIANTS[a.variant].L*0.52*a.scale;
+      var sr=a.npcModel?a.npcScale*0.78:
+        QUAD_VARIANTS[a.variant].L*0.52*a.scale;
       dummy.position.set(a.x+0.35,gy+0.05,a.z-0.12);
       dummy.rotation.set(0,a.heading,0);
       dummy.scale.set(sr*0.72*vis,1,sr*vis);
@@ -22001,6 +22161,9 @@ window.HUNT_SENS=1;
         S.r*b.scale*(flying?1.06:0.92));
     });
     if(window.HUNT_TER_API)window.HUNT_TER_API.animals.forEach(function(a){
+      /* javali NPC: nunca alvo, mira vermelha, hit, morto,
+         cobrança, saco ou histórico; tiro perto só assusta */
+      if(a.sp==='javali')return;
       if((a.huntState&&a.huntState!=='down')||
          a.state==='hidden')return;
       var S=SPECIES[a.sp];if(!S)return;
