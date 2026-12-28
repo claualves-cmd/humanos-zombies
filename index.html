@@ -408,6 +408,33 @@
     font-size:13px;padding:10px 12px;border-radius:10px;line-height:1.45}
   #err button{font:inherit;font-weight:800;padding:5px 13px;border-radius:999px;
     border:0;cursor:pointer;margin-left:8px;background:#fff;color:#6d1408}
+  /* Faisão corrigido + telemóvel retrato (2026-12-28):
+     botões mínimos à direita, arma acima do joystick e
+     mini-mapa livre em baixo; CONSTRUIR fora da coutada. */
+  body.coutada .buildHelp,body.coutada #touchBuildBtn,body.coutada #buildBar,
+  body.coutada #buildPrompt{display:none !important}
+  @media (max-width:760px) and (orientation:portrait){
+    body.touch #huntTouch{right:max(6px,env(safe-area-inset-right,0px));
+      top:calc(104px + env(safe-area-inset-top,0px));gap:5px}
+    body.touch #huntTouch .btn{min-width:78px;width:78px;min-height:34px;
+      font-size:9.5px;letter-spacing:0;line-height:1.05;padding:5px 4px;border-radius:9px;
+      background:rgba(8,42,27,.68)}
+    body.touch #huntTouch .btn.fire{min-height:44px;font-size:11px;
+      background:rgba(140,58,28,.82)}
+    body.touch.started:not(.testOpen):not(.backpackOpen) #weaponLine{
+      left:max(8px,env(safe-area-inset-left,0px));right:auto;
+      bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      max-width:min(218px,calc(100vw - 142px));font-size:11px;
+      line-height:1.25;padding:6px 9px}
+    body.touch #mapWrap{right:max(8px,env(safe-area-inset-right,0px));
+      bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      width:104px}
+    body.touch #minimap{width:104px;height:104px}
+    body.touch #mapCoords{font-size:10px;padding:2px 4px 3px}
+    body.touch #joyBase{width:92px;height:92px;left:12px;
+      bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.touch #joyKnob{width:42px;height:42px}
+  }
   @media (max-width:760px){
     /* telemóvel: HUD compacto e translúcido, sem tapar o mundo;
        info técnica escondida, controlos secundários atrás do ··· */
@@ -476,7 +503,7 @@
   <div id="mapCoords">—</div>
   <div class="mapLegend">coutada 800×800 m · quadrícula = 100 m (A–H · 1–8) · ribeira, lagos e caminhos · sem pontos de animais</div>
 </div>
-<div class="hud" id="statusLine">M mochila · B construir (martelo) · semiautomática de 3 tiros · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra/bebe/assa/descansa/saque/porta · WASD anda · Shift corre · Z abaixa · Esc pausa</div>
+<div class="hud" id="statusLine">M mochila · semiautomática de 3 tiros · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra/bebe/assa/descansa/saque/porta · WASD anda · Shift corre · Z abaixa · Esc pausa</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
   <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho PSX (amostra grátis) aprovado e já no mapa repintado de coelho-bravo, corvo PSX em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · a semiautomática de 3 tiros a nordeste (a única arma), botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · NPC homem e mulher Quaternius CC0 a este, junto às armas, à escala real, ainda fora do mapa: botão NPC ▶ vê um de cada vez e cicla parado de arma baixa / andar / apontar / disparar · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span><span id="npcStatus"></span></span></div>
@@ -543,7 +570,6 @@
   <button class="btn" id="touchCollectBtn" type="button">E · USAR</button>
   <button class="btn" id="touchCartBtn" type="button">CARTUCHO (C)</button>
   <button class="btn" id="touchCrouchBtn" type="button">ABAIXAR</button>
-  <button class="btn" id="touchBuildBtn" type="button">CONSTRUIR (B)</button>
   <button class="btn" id="touchBackpackBtn" type="button">MOCHILA</button>
   <button class="btn" id="touchPauseBtn" type="button">PAUSA</button>
 </div>
@@ -559,7 +585,6 @@
     <div id="survBody"></div>
     <p id="backpackHelp"><b>Semiautomática de 3 tiros</b> · <b>C</b> cartucho por ave · <b>R</b> recarrega ·
     <b>E</b> cobra / bebe / assa / descansa / saque / apanha à mão / porta · <b>X</b> ferramenta (clique usa) ·
-    <b>B</b> construir em blocos de 1 m (martelo) ·
     <b>Z</b> abaixa · <b>M</b> fecha a mochila · <b>Esc</b> pausa e ajuda</p>
     <div class="bpBtns">
       <button class="pauseBtn main" id="backpackCloseBtn" type="button">FECHAR (M)</button>
@@ -595,8 +620,6 @@
         <b>E</b> bebe na margem · assa na fogueira ·<br>
         descansa no acampamento · apanha saque<br>
         <b>X</b> ferramenta · <b>clique</b> colhe · <b>E</b> à mão<br>
-        <b>B</b> construir 1 m · <b>Tab/Q/E</b> forma · <b>G</b> material<br>
-        <b>R</b> roda peça · <b>U</b> desfaz lote · <b>E</b> porta<br>
         <b>M</b> estados, recursos e fabrico</div>
         <div><b>V</b> vista · <b>F</b> voa · <b>T</b> Campo<br>
         <b>M</b> mochila · <b>Esc</b> pausa / continua<br>
@@ -623,7 +646,7 @@
       também fica de pé. Tudo se guarda sozinho neste aparelho;
       recomeçar sobrevivência aqui ou no M apaga estados,
       mochila <b>e a base construída</b> (pede confirmação).</p>
-      <p style="margin:12px 0 0"><b>Construção livre em blocos de
+      <p class="buildHelp" style="margin:12px 0 0"><b>Construção livre em blocos de
       1 m (2B1, v105):</b> <b>B</b> entra/sai com o martelo na mão
       (fabrica-o no M; gasta desgaste por peça). A <b>primeira
       fundação</b> define o ângulo da grelha da base — nasce
@@ -1022,7 +1045,7 @@
    demorar. buildWorld espera por __MB_DEPS_READY antes da
    primeira etapa; se falhar tudo, erro em portugues com
    RECARREGAR a forcar versao nova, sem ficar "a construir". */
-window.__MB_BOOT_VERSION='v107-ronda-resto';
+window.__MB_BOOT_VERSION='v107-faisao-corrigido-local';
 window.__MB_DEPS_READY=(function(){
   var btn=document.getElementById('enterBtn');
   function say(txt){if(btn)btn.textContent=txt;}
@@ -1763,6 +1786,7 @@ function lakeInfo(x,z){
 var COUTADA={on:!/[?&]mapa=grande/.test(location.search),
   x0:-230,x1:570,z0:30,z1:830};
 window.__MB_COUTADA=COUTADA;
+if(COUTADA.on&&document.body)document.body.classList.add('coutada');
 function inCoutada(x,z,m){
   m=m||0;
   return x>=COUTADA.x0+m&&x<=COUTADA.x1-m&&
@@ -2358,6 +2382,9 @@ await yieldFrame('céu e luz');
 var canvas=document.getElementById('scene');
 var IS_TOUCH=!!(window.matchMedia&&
   window.matchMedia('(pointer:coarse)').matches);
+/* telemóvel: controlos tocáveis desde o arranque, sem
+   esperar pelo primeiro toque nem saltar o HUD depois */
+if(IS_TOUCH&&document.body)document.body.classList.add('touch');
 /* GL por software (SwiftShader/llvmpipe: verificadores, VM e PC
    sem GPU) nao aguenta o perfil do PC a serio: um so frame da
    floresta fechada bloqueava a thread principal >30 s e o
@@ -14610,12 +14637,39 @@ await yieldFrame('animais no mapa');
       }
     }
     var pal=P.pal,L=P.L;
-    /* corpo, peito e barriga */
-    ell(pal.body,0,P.bodyY,L*0.02,P.bodyW/2,P.bodyH/2,L*0.30,-0.10);
-    ell(pal.breast,0,P.bodyY-P.bodyH*0.16,L*0.16,
-        P.bodyW*0.40,P.bodyH*0.40,L*0.17,-0.25);
-    ell(pal.belly,0,P.bodyY-P.bodyH*0.34,L*0.02,
-        P.bodyW*0.38,P.bodyH*0.30,L*0.22,0);
+    /* corpo, peito e barriga. Faisão: tronco estreito e
+       horizontal, não a bola laranja dos prints — peito
+       cobre escuro à frente, dorso mais baixo atrás para a
+       cauda comprida nascer da silhueta. */
+    if(P.pheasant){
+      ell(pal.body,0,P.bodyY,0.015,P.bodyW/2,P.bodyH/2,0.205,-0.06);
+      ell(pal.breast,0,P.bodyY-0.018,0.145,
+          P.bodyW*0.42,P.bodyH*0.44,0.125,-0.28);
+      ell(pal.belly,0,P.bodyY-P.bodyH*0.36,0.015,
+          P.bodyW*0.38,P.bodyH*0.30,0.165,0);
+      /* dorso/coberturas em escamas: fileiras desencontradas
+         castanho-douradas e escuras, para de cima se ler
+         plumagem e não uma mancha laranja lisa */
+      for(var pr=0;pr<5;pr++)for(var pc=-2;pc<=2;pc++){
+        if(Math.abs(pc)===2&&pr%2)continue;
+        ell((pr+pc)%2?pal.wing:pal.wingTip,
+          pc*P.bodyW*0.20,P.bodyY+P.bodyH*0.43-Math.abs(pc)*0.008,
+          0.105-pr*0.052,P.bodyW*0.13,0.012,0.034,-0.18);
+      }
+      /* flancos barrados visíveis de lado */
+      [-1,1].forEach(function(side){
+        for(var fi2=0;fi2<6;fi2++)
+          ell(fi2%2?pal.flank:pal.wing,side*P.bodyW*0.50,
+            P.bodyY-0.010-((fi2*29)%7)*0.006,0.105-fi2*0.043,
+            0.006,0.026,0.020,0.25);
+      });
+    }else{
+      ell(pal.body,0,P.bodyY,L*0.02,P.bodyW/2,P.bodyH/2,L*0.30,-0.10);
+      ell(pal.breast,0,P.bodyY-P.bodyH*0.16,L*0.16,
+          P.bodyW*0.40,P.bodyH*0.40,L*0.17,-0.25);
+      ell(pal.belly,0,P.bodyY-P.bodyH*0.34,L*0.02,
+          P.bodyW*0.38,P.bodyH*0.30,L*0.22,0);
+    }
     /* peito pintado do tordo: pintas escuras em seta sobre o
        creme, em fileiras desencontradas do pescoço à barriga */
     if(P.spots){
@@ -14648,11 +14702,30 @@ await yieldFrame('animais no mapa');
       ell(pal.head,0,(P.bodyY+P.headY)/2+P.bodyH*0.10,
           P.headZ*0.62,P.headR*0.62,P.headR*0.72,
           P.headZ*0.46,-0.42,3);
+    if(P.pheasant){
+      /* pescoço verde comprido e erguido do peito à cabeça */
+      ell(pal.head,0,(P.bodyY+P.headY)/2+0.018,0.205,
+          P.headR*0.72,0.105,P.headR*0.78,-0.38,3);
+      ell(pal.head,0,P.headY-0.055,P.headZ-0.018,
+          P.headR*0.78,0.075,P.headR*0.82,-0.18,3);
+    }
     /* cabeça, coroa, face/bibe e mancha do pescoço */
     ell(pal.head,0,P.headY,P.headZ,P.headR*0.92,P.headR,P.headR,0,3);
     ell(pal.crown,0,P.headY+P.headR*0.42,P.headZ-P.headR*0.22,
         P.headR*0.86,P.headR*0.62,P.headR*0.92,0.15,3);
-    if(pal.face)ell(pal.face,0,P.headY-P.headR*0.18,
+    if(P.pheasant){
+      /* faces vermelhas laterais + tufos escuros para trás:
+         de frente/lado lê-se faisão, não uma bola verde */
+      [-1,1].forEach(function(side){
+        ell(pal.face,side*P.headR*0.78,P.headY-P.headR*0.12,
+            P.headZ+P.headR*0.28,P.headR*0.34,P.headR*0.72,
+            P.headR*0.62,0,3);
+        pushGeo(new THREE.ConeGeometry(P.headR*0.30,P.headR*1.25,5),
+          pal.crown,side*P.headR*0.48,P.headY+P.headR*0.48,
+          P.headZ-P.headR*0.95,-Math.PI/2+0.35,0,side*0.25,
+          1,1,1,3);
+      });
+    }else if(pal.face)ell(pal.face,0,P.headY-P.headR*0.18,
         P.headZ+P.headR*0.55,P.headR*0.72,P.headR*0.78,P.headR*0.62,0,3);
     if(pal.bib)ell(pal.bib,0,P.headY-P.headR*0.85,
         P.headZ+P.headR*0.42,P.headR*0.58,P.headR*0.85,P.headR*0.55,0,3);
@@ -14690,16 +14763,36 @@ await yieldFrame('animais no mapa');
     var tailBaseZ=-L*0.20,tailTipZ=-L/2+0.005;
     var tailBaseY=P.bodyY+P.bodyH*0.10;
     if(P.longTail){
-      var segs=7;
-      for(var ti=0;ti<segs;ti++){
-        var f0=ti/segs,f1=(ti+1)/segs;
-        var z0=tailBaseZ+(tailTipZ-tailBaseZ)*f0;
-        var z1=tailBaseZ+(tailTipZ-tailBaseZ)*f1;
-        var y0=tailBaseY+P.tailUp*f0,y1=tailBaseY+P.tailUp*f1;
-        var w0=P.tailW*(1-f0*0.55)/2,w1=P.tailW*(1-f1*0.55)/2;
-        quad(ti%2?pal.tailBand:pal.tail,[
-          [-w0,y0,z0],[w0,y0,z0],[w1,y1,z1],[-w1,y1,z1]]);
+      /* Faisão: cinco penas sobrepostas, a central com
+         ~0,46 m da base à ponta, total bico→ponta ~0,90 m.
+         Ligeiramente erguida e larga o bastante para se ler
+         de cima/lado/frente e em voo; barras transversais
+         escuras em todas as penas, sem enterrar no chão. */
+      var featherLens=[0.38,0.47,0.53,0.47,0.38];
+      for(var fp=-2;fp<=2;fp++){
+        var flen=featherLens[fp+2],fsegs=9;
+        var fx0=fp*0.018,fx1=fp*0.040;
+        for(var ti=0;ti<fsegs;ti++){
+          var f0=ti/fsegs,f1=(ti+1)/fsegs;
+          var z0=-0.145-flen*f0,z1=-0.145-flen*f1;
+          var y0=0.345+0.085*f0-Math.abs(fp)*0.004;
+          var y1=0.345+0.085*f1-Math.abs(fp)*0.004;
+          var cx0=fx0+(fx1-fx0)*f0,cx1=fx0+(fx1-fx0)*f1;
+          var w0=0.032*(1-f0*0.40),w1=0.032*(1-f1*0.40);
+          var tcol=(ti%3===2)?pal.tailBand:
+            ((ti+fp)%2?pal.tail:pal.wing);
+          quad(tcol,[
+            [cx0-w0,y0,z0],[cx0+w0,y0,z0],
+            [cx1+w1,y1,z1],[cx1-w1,y1,z1]]);
+          /* verso ligeiramente abaixo: espessura legível
+             de lado, sem virar tábua */
+          quad(tcol,[
+            [cx0-w0,y0-0.004,z0],[cx0+w0,y0-0.004,z0],
+            [cx1+w1,y1-0.004,z1],[cx1-w1,y1-0.004,z1]]);
+        }
       }
+      /* coberturas da base da cauda, cobre escuro */
+      ell(pal.breast,0,0.345,-0.145,0.052,0.035,0.075,-0.25);
     }else{
       quad(pal.tail,[
         [-P.bodyW*0.30,tailBaseY,tailBaseZ],
@@ -14729,7 +14822,8 @@ await yieldFrame('animais no mapa');
       var stations=[0,0.30,0.58,0.82,1];
       for(var i=0;i<stations.length-1;i++){
         var s0=stations[i],s1=stations[i+1];
-        quad(s0>=0.58?pal.wingTip:pal.wing,[
+        quad(P.pheasant?(i%2?pal.wingTip:pal.wing):
+          (s0>=0.58?pal.wingTip:pal.wing),[
           wingPoint(s0,0),wingPoint(s1,0),
           wingPoint(s1,1),wingPoint(s0,1)],
           [side*s0,side*s1,side*s1,side*s0]);
@@ -14762,6 +14856,14 @@ await yieldFrame('animais no mapa');
           quad(pal.leg,[[fx2-fw*0.5,0.002,L*0.02],
             [fx2+fw*0.5,0.002,L*0.02],
             [tx2+fw*0.55,0.002,tz2],[tx2-fw*0.55,0.002,tz2]],
+            [2,2,2,2]);
+        });
+      }else if(P.pheasant){
+        [-0.55,0,0.55].forEach(function(ta){
+          var tx3=fx2+Math.sin(ta)*0.075,tz3=0.035+Math.cos(ta)*0.075;
+          quad(pal.leg,[[fx2-0.006,0.002,0.030],
+            [fx2+0.006,0.002,0.030],
+            [tx3+0.005,0.002,tz3],[tx3-0.005,0.002,tz3]],
             [2,2,2,2]);
         });
       }else
@@ -14896,15 +14998,16 @@ await yieldFrame('animais no mapa');
        com face vermelha e anel branco, cauda comprida barrada
        (base Vinish CC BY aprovada, transferida para a malha
        instanciada leve do mapa) */
-    faisao:{L:0.85,W:0.78,bodyW:0.19,bodyH:0.24,bodyY:0.30,
-      headR:0.055,headZ:0.24,headY:0.50,chord:0.30,sweep:0.12,
-      wingLead:0.16,wingY:0.40,tailW:0.055,tailUp:0.17,leg:0.18,
-      beak:0.038,beakType:'cone',longTail:true,neckRing:true,
-      fold:0.22,foldY:0.03,foldBase:0.075,foldTaper:0.03,
-      pal:{body:0x9a4a1e,breast:0x7d2e14,belly:0x5d3418,
-        head:0x0e5c34,crown:0x0a4a2a,face:0xc22a1e,neck:0xf4f0e4,
-        wing:0xb8874a,wingTip:0x6b4a26,tail:0xc9a05c,
-        tailBand:0x3a2812,beak:0xd8c49a,leg:0x8a7a62}}
+    faisao:{L:0.90,W:0.82,bodyW:0.176,bodyH:0.218,bodyY:0.295,
+      headR:0.053,headZ:0.262,headY:0.482,chord:0.285,sweep:0.10,
+      wingLead:0.135,wingY:0.385,tailW:0.115,tailUp:0.085,leg:0.175,
+      beak:0.040,beakType:'cone',longTail:true,neckRing:true,
+      pheasant:true,
+      fold:0.30,foldY:0.015,foldBase:0.058,foldTaper:0.018,
+      pal:{body:0x74331a,breast:0x843a18,belly:0x3f2415,
+        head:0x0b5a32,crown:0x073d24,face:0xc22618,neck:0xf6f1e2,
+        wing:0xa8793d,wingTip:0x4b2d18,flank:0x5d3418,
+        tail:0xc39a58,tailBand:0x2e1d10,beak:0xd8c49a,leg:0x8a7a62}}
   };
   var BEHAVIOUR={
     torcaz:{flapHz:5.2,flapAmp:0.75,flySpeed:15,groundPitch:0.06,
@@ -15012,7 +15115,7 @@ await yieldFrame('animais no mapa');
       /* torcaz também ampliado (~57 cm, ~1,05 m de envergadura):
          a tamanho real era um pontinho invisível nas rotas */
       bank:0,scale:(sp==='pato'?rr(1.60,1.78)
-        :(sp==='torcaz'?rr(1.30,1.45):rr(0.94,1.06))),
+        :(sp==='torcaz'?rr(1.30,1.45):(sp==='faisao'?rr(1.16,1.22):rr(0.94,1.06)))),
       phase:rand()*Math.PI*2,
       state:'ground',t:rr(1,6),act:'idle',actT:rr(0.4,2.4),
       tx:x,tz:z,homeX:x,homeZ:z,homeR:6,spread:0,flapAmp:0,
@@ -16005,7 +16108,7 @@ await yieldFrame('animais no mapa');
       if(b.y<=floorY){
         b.y=floorY;b.huntState='dead';
         b.huntBank=(rand()<0.5?-1:1)*rr(0.85,1.30);
-        b.huntPitch=onWater?0.05:rr(-0.12,0.22);
+        b.huntPitch=onWater?0.05:(b.sp==='faisao'?rr(-0.04,0.08):rr(-0.12,0.22));
         if(onWater)b.lake=li.lake;
       }
       b.gy=surf;return;
@@ -25099,8 +25202,7 @@ window.HUNT_SENS=1;
     });
     h+='<p class="survNote">Machado: madeira das árvores · '+
       'Picareta: pedra e ferro da mina · Pá: barro nas margens · '+
-      'Martelo: pedra/ferro devagar e <b>B</b> constrói em '+
-      'blocos de 1 m (2B1). Fibra dos '+
+      'Martelo: pedra/ferro devagar. Fibra dos '+
       'tufos apanha-se à mão; sílex sai dos pedregulhos e serve '+
       'na reparação. À mão com <b>E</b>, mais lento; ferramenta '+
       'errada recusa e diz qual pede. Partida não serve até '+
@@ -25120,7 +25222,7 @@ window.HUNT_SENS=1;
       'esta fogueira</b><br><small>devolve 2 madeira</small></span>'+
       btn('unfire','Desmontar')+'</div>';
     h+='</section>';}h+='</div>';
-    h+='<section><h3>CONSTRUÇÃO · BLOCOS DE 1 M (2B1)</h3>'+
+    if(!COUTADA.on)h+='<section><h3>CONSTRUÇÃO · BLOCOS DE 1 M (2B1)</h3>'+
       '<p class="survNote">Peças assentes: <b>'+
       (window.BUILD?BUILD.count():0)+
       '</b> / 4000. <b>B</b> entra/sai com o martelo; a primeira '+
@@ -25241,8 +25343,8 @@ window.HUNT_SENS=1;
       S.inv.pedra+' · barro '+S.inv.barro+' · ferro '+
       S.inv.ferro+' · fibra '+S.inv.fibra+' · carvão '+
       S.inv.carvao+' · sílex '+S.inv.silex+
-      '<br>Base construída: '+(window.BUILD?BUILD.count():0)+
-      ' peças de 1 m (B constrói, limite 4000)'+
+      (COUTADA.on?'':'<br>Base construída: '+(window.BUILD?BUILD.count():0)+
+      ' peças de 1 m (B constrói, limite 4000)')+
       '<br><span style="opacity:.85">Morrer: renasces longe e '+
       'perdes recursos, carne e reserva; armas, saco, '+
       'ferramentas gastas e a base ficam. Ferramentas, '+
