@@ -71,32 +71,28 @@
     padding:6px 14px;display:none;white-space:normal;line-height:1.35;
     width:min(620px,calc(100vw - 430px));min-width:280px;max-width:96vw}
   @media (max-width:1100px){#statusLine{width:min(520px,72vw)}}
-  /* pausa a serio: menu por cima do mundo congelado */
+  /* pausa limpa (pedido do Cláudio, 2026-12-29): "só começar,
+     mais nada... pq ainda não temos opções". Sem cartão, sem
+     texto, sem opções: só o botão CONTINUAR grande e centrado
+     sobre o mundo congelado. */
   #pauseOverlay{position:fixed;inset:0;z-index:30;display:none;
     align-items:center;justify-content:center;padding:16px;
     background:radial-gradient(ellipse at 50% 42%,rgba(8,30,20,.38),rgba(4,18,12,.78));
     backdrop-filter:blur(3px)}
   body.paused #pauseOverlay{display:flex}
-  #pauseCard{background:rgba(6,34,22,.96);border:1px solid rgba(216,178,90,.7);
-    border-radius:18px;padding:24px 28px 22px;max-width:640px;width:min(640px,94vw);
-    max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;
-    box-shadow:0 22px 60px rgba(0,0,0,.55)}
-  #pauseCard h2{margin:0;font-size:30px;letter-spacing:.18em;color:#e8c877}
-  #pauseCard .pauseSub{font-family:system-ui,sans-serif;font-size:12.5px;
-    font-weight:700;color:#cfe0c8;margin:6px 0 16px}
-  .pauseBtns{display:flex;flex-direction:column;gap:9px;align-items:stretch}
   .pauseBtn{border:1px solid rgba(216,178,90,.65);border-radius:12px;
     background:#0d3d28;color:#f3e9cf;font-size:15px;font-weight:800;
     letter-spacing:.04em;padding:13px 18px;min-height:50px}
   .pauseBtn.main{background:#b97f24;border-color:#ffe9a8;color:#fff;font-size:17px}
   .pauseBtn:active{transform:scale(.98)}
-  #pauseHelp{display:none;text-align:left;font-family:system-ui,sans-serif;
-    font-size:13px;line-height:1.75;color:#e6eeda;margin-top:16px;
-    border-top:1px solid rgba(216,178,90,.35);padding-top:14px}
-  #pauseHelp b{color:#ffe9a8}
-  #pauseHelp .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
-  @media (max-width:560px){#pauseHelp .cols{grid-template-columns:1fr}
-    #pauseCard{padding:18px 16px}#pauseCard h2{font-size:24px}}
+  #pauseResumeBtn{min-width:min(340px,84vw);padding:20px 36px;
+    font-size:21px;letter-spacing:.14em;border-radius:16px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  /* créditos de licenças: fora da pausa, discretos na mochila */
+  #creditsBox{margin-top:14px;text-align:left;font-family:system-ui,sans-serif;
+    font-size:11.5px;line-height:1.6;color:#cfe0c8;opacity:.9}
+  #creditsBox summary{cursor:pointer;font-weight:800;letter-spacing:.08em;
+    color:#ffe9a8;font-size:12px}
   body.started #statusLine{display:block}
   body.testOpen #statusLine{display:none}
 
@@ -106,7 +102,7 @@
      menu... posso idealizar á minha maneira". No terreno não
      há HUD permanente: só mira ao apontar, mensagens breves e
      o aviso de cobrar. Mapa/bússola/coordenadas/armas/saco/
-     botões vivem atrás de M (mochila) ou Esc (pausa/ajuda).
+     botões vivem atrás de M (mochila) ou Esc (pausa).
      A mochila é estrutura simples com o essencial e um espaço
      assinalado para ele desenhar — não é o menu final dele.
      Telemóvel: joystick e botões tocáveis mínimos ficam,
@@ -116,7 +112,7 @@
      estou em baixo". Ecrã de jogo = mini-mapa limpo (sem a
      legenda longa) + arma atual discreta em baixo. Título,
      coordenadas, performance, bússola, botões, barra das
-     3 armas, saco e ajuda só atrás de M ou Esc. */
+     3 armas, saco e ajuda só atrás de M. */
   body.started:not(.testOpen):not(.backpackOpen) #infoBox,
   body.started:not(.testOpen):not(.backpackOpen) #compassWrap,
   body.started:not(.testOpen):not(.backpackOpen) #topBtns,
@@ -621,98 +617,17 @@
     <h2>MOCHILA</h2>
     <p class="bpSub">O mundo está parado enquanto a mochila está aberta.<br>
     Arma única e cartucho em baixo · mapa com as ondas de direção em baixo à direita.<br>
-    O histórico do que já caçaste vive só no menu de pausa (Esc).</p>
+</p>
     <div id="survBody"></div>
     <p id="backpackHelp"><b>Semiautomática de 3 tiros</b> · <b>C</b> cartucho por ave · <b>R</b> recarrega ·
     <b>E</b> cobra / bebe / assa / descansa / saque / apanha à mão / porta · <b>X</b> ferramenta (clique usa) ·
-    <b>Z</b> abaixa · <b>M</b> fecha a mochila · <b>Esc</b> pausa e ajuda</p>
+    <b>Z</b> abaixa · <b>M</b> fecha a mochila · <b>Esc</b> pausa</p>
     <div class="bpBtns">
       <button class="pauseBtn main" id="backpackCloseBtn" type="button">FECHAR (M)</button>
-      <button class="pauseBtn" id="backpackPauseBtn" type="button">PAUSA / AJUDA (Esc)</button>
+      <button class="pauseBtn" id="backpackPauseBtn" type="button">PAUSA (Esc)</button>
     </div>
-  </div>
-</div>
-
-<div id="pauseOverlay" role="dialog" aria-label="Pausa">
-  <div id="pauseCard">
-    <h2>PAUSA</h2>
-    <p class="pauseSub">O mundo está parado — animais, relógios e recargas também. · ecrã limpo · M mochila · pinhais próprios sem pinheiros nas aleias · coutada 800×800 m · 100% caça · ribeira real · v107 + javali NPC + ronda local (arma única, só aves) (mapa grande arquivado: ?mapa=grande)</p>
-    <div class="pauseBtns">
-      <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR A CAÇAR</button>
-      <button class="pauseBtn" id="pauseHelpBtn" type="button">AJUDA — TECLAS E REGRAS</button>
-      <button class="pauseBtn" id="pauseTestBtn" type="button">CAMPO DE TESTES</button>
-      <button class="pauseBtn" id="pauseRestartBtn" type="button">RECOMEÇAR A CAÇADA</button>
-      <button class="pauseBtn" id="pauseRestartSurvBtn" type="button">RECOMEÇAR SOBREVIVÊNCIA (estados/mochila e base apagada)</button>
-    </div>
-    <div id="pauseSurv" style="font-family:system-ui,sans-serif;
-      font-size:13px;line-height:1.6;color:#e6eeda;text-align:left;
-      margin:14px 0 0"></div>
-    <div id="pauseHistory" style="font-family:system-ui,sans-serif;
-      font-size:13.5px;line-height:1.65;color:#e6eeda;text-align:left;
-      margin:14px 0 0"></div>
-    <div id="pauseHelp">
-      <div class="cols">
-        <div><b>WASD</b> anda · <b>rato</b> olha<br>
-        <b>Shift</b> corre · <b>Z</b> abaixa (segurar)<br>
-        <b>Botão direito</b> aponta · <b>esquerdo</b> dispara<br>
-        <b>Semiautomática de 3 tiros</b> — a única arma<br>
-        <b>C</b> cartucho · <b>R</b> recarrega · <b>E</b> cobra<br>
-        <b>E</b> bebe na margem · assa na fogueira ·<br>
-        descansa no acampamento · apanha saque<br>
-        <b>X</b> ferramenta · <b>clique</b> colhe · <b>E</b> à mão<br>
-        <b>M</b> estados, recursos e fabrico</div>
-        <div><b>V</b> vista · <b>F</b> voa · <b>T</b> Campo<br>
-        <b>M</b> mochila · <b>Esc</b> pausa / continua<br>
-        Ecrã limpo: só mini-mapa e arma atual em baixo;<br>o resto na mochila (M). Histórico aqui na pausa.<br>
-        Pontinho <b>vermelho</b> = tiro bom já; branco<br>
-        também dispara (no tordo, não esperes).<br>
-        <b>Patos só nas passagens</b>, nunca junto ao lago.</div>
-      </div>
-      <p style="margin:12px 0 0"><b>Sobrevivência (2A2):</b> fome, sede,
-      cansaço e saúde atrás do <b>M</b>, com avisos breves antes de dano.
-      Bebe com <b>E</b> na margem de lago/rio, come a carne da caça
-      (crua rende menos e pode cair mal; assada nas fogueiras rende
-      mais) e descansa com <b>E</b> nos acampamentos. <b>Ferramentas</b>
-      com <b>X</b> (clique usa, desgaste por uso, partida não serve):
-      machado corta <b>madeira</b> nas árvores, picareta tira
-      <b>pedra</b> dos pedregulhos e <b>ferro</b> dos veios da mina,
-      pá tira <b>barro</b> nas margens, martelo ajuda devagar;
-      fibra dos tufos e o básico apanham-se à mão com <b>E</b>.
-      No <b>M</b> fabricas e reparas ferramentas, cartuchos, fogueira
-      e ligadura. Cartuchos <b>finitos</b>: reserva no M, saque nos
-      acampamentos, mina e hortas a renovar devagar, e fabrico.
-      Morrer: renasces longe e perdes recursos, carne e reserva;
-      armas, saco e ferramentas gastas ficam — e a tua base
-      também fica de pé. Tudo se guarda sozinho neste aparelho;
-      recomeçar sobrevivência aqui ou no M apaga estados,
-      mochila <b>e a base construída</b> (pede confirmação).</p>
-      <p class="buildHelp" style="margin:12px 0 0"><b>Construção livre em blocos de
-      1 m (2B1, v105):</b> <b>B</b> entra/sai com o martelo na mão
-      (fabrica-o no M; gasta desgaste por peça). A <b>primeira
-      fundação</b> define o ângulo da grelha da base — nasce
-      virada para onde apontares, <b>R</b> roda o ângulo antes de
-      assentar. Formas: bloco, meio bloco, laje, viga, poste,
-      parede, janela, porta que abre/fecha com <b>E</b>, telha
-      inclinada, escada e cerca; materiais ramos (fibra+madeira),
-      madeira, pedra, barro/taipa e ferro. <b>Tab/Q/E</b> forma,
-      <b>G</b> material, <b>R</b> roda a peça, roda do rato também
-      troca de forma. <b>Clique</b> assenta com marteladas curtas;
-      <b>arrastar</b> enche uma fila e <b>Shift+arrastar</b> uma
-      área, com o custo total à vista antes de largar; <b>U</b>
-      desfaz o último lote e devolve o material. Fantasma
-      <b>verde</b> assenta, <b>vermelho</b> diz porquê: sem apoio
-      (nada flutua — consola curta só em laje/viga/telha), célula
-      ocupada, falta de material, água ou limite de
-      <b>4000 peças</b>. Paredes e porta fechada travam a sério;
-      escadas, lajes e meios blocos sobem-se a pé. A base guarda-se
-      entre sessões. Dano/fogo/reparação/desmontar/mobiliário/
-      defesas (2B2), horta (3) e tribos (4) ainda não existem.</p>
-      <p style="margin:12px 0 0">Cartuchos: <b>9/10</b> tordo · <b>7/8</b> perdiz/faisão ·
-      <b>6/7</b> torcaz · <b>aço 4/5</b> pato. Cartucho errado fere sem derrubar —
-      e diz-se no ecrã. Só se caçam aves: torcaz, pato nas passagens, tordo e faisão. Mamíferos são NPCs — nunca alvo, morto nem saco. Pisco não se caça. Perdiz ainda fora (a base parecia galinha).
-      Abaixado com <b>Z</b> e parado na cobertura, a caça deixa aproximar.
-      Os animais não estão no mini-mapa: ouve-os e segue as ondas de direção.</p>
-<p style="margin:14px 0 0;font-size:11.5px;opacity:.85">Créditos:  “Ultimate Modular Men/Women” by Quaternius, CC0 1.0;<br>
+    <details id="creditsBox"><summary>CRÉDITOS</summary>
+<p style="margin:10px 0 0">  “Ultimate Modular Men/Women” by Quaternius, CC0 1.0;<br>
     camuflado e espingarda preparados para o jogo.<br>
     Modelos “Pigeon” (recolorido para torcaz), “Mallard Duck”,<br>
     “Robin” e “House Sparrow” (repintado para tordo) by vinish.dev<br>
@@ -751,8 +666,13 @@
     Sonothèque ADVL / Corentin Rivière, Xeno-canto XC732177,<br>
     CC0. Pisco, ambiente<br>
     de campo e charco — Joseph Sardin, BigSoundBank, CC0.<br>
-    Tiro — espingarda calibre 12, Joseph Sardin, BigSoundBank, CC0.</p>    </div>
+    Tiro — espingarda calibre 12, Joseph Sardin, BigSoundBank, CC0.</p>
+    </details>
   </div>
+</div>
+
+<div id="pauseOverlay" role="dialog" aria-label="Pausa">
+  <button class="pauseBtn main" id="pauseResumeBtn" type="button">CONTINUAR</button>
 </div>
 
 <div id="start">
@@ -797,7 +717,7 @@
    demorar. buildWorld espera por __MB_DEPS_READY antes da
    primeira etapa; se falhar tudo, erro em portugues com
    RECARREGAR a forcar versao nova, sem ficar "a construir". */
-window.__MB_BOOT_VERSION='v108-mira-patos-chao-ribeira-ecra-local';
+window.__MB_BOOT_VERSION='v109-pausa-limpa-local';
 window.__MB_DEPS_READY=(function(){
   var btn=document.getElementById('enterBtn');
   function say(txt){var ls=document.getElementById('loadStage');
@@ -21428,10 +21348,7 @@ function pauseGame(on){
   if(!started||testOpen)return;
   if(on&&window.BUILD&&BUILD.active())BUILD.setActive(false);
   paused=!!on;
-  if(paused){pauseRendered=false;
-    if(window.HUNT_DEBUG&&HUNT_DEBUG.fillHistory)
-      HUNT_DEBUG.fillHistory();
-    if(window.SURV&&SURV.fillPause)SURV.fillPause();}
+  if(paused)pauseRendered=false; /* pausa limpa: só CONTINUAR */
   document.body.classList.toggle('paused',paused);
   keys={};
   if(window.HUNT_API&&paused)HUNT_API.pauseAim();
@@ -21453,7 +21370,7 @@ document.getElementById('pauseBtn').addEventListener('click',function(){pauseGam
    abre/fecha com M (ou botão MOCHILA no telemóvel), o mundo
    pára e o rato liberta-se sem abrir a pausa; fechar retoma
    e repõe o pointer lock no PC. Esc com a mochila aberta vai
-   para a pausa/ajuda. As teclas de caça não disparam com a
+   para a pausa. As teclas de caça não disparam com a
    mochila aberta porque paused fica ligado. */
 var backpackOpen=false;
 function setBackpack(on){
@@ -21491,20 +21408,6 @@ window.__MB_BACKPACK={open:function(){setBackpack(true);},
   close:function(){setBackpack(false);},
   isOpen:function(){return backpackOpen;}};
 document.getElementById('pauseResumeBtn').addEventListener('click',resumeGame);
-document.getElementById('pauseHelpBtn').addEventListener('click',function(){
-  var h=document.getElementById('pauseHelp');
-  h.style.display=h.style.display==='block'?'none':'block';
-});
-document.getElementById('pauseTestBtn').addEventListener('click',function(){
-  paused=false;document.body.classList.remove('paused');enterTest();
-});
-var restartArmed=false;
-document.getElementById('pauseRestartBtn').addEventListener('click',function(){
-  if(!restartArmed){restartArmed=true;
-    this.textContent='TENS A CERTEZA? SACO E POSIÇÃO PERDEM-SE — TOCA OUTRA VEZ';
-    return;}
-  location.reload();
-});
 document.addEventListener('pointerlockchange',function(){
   if(!document.pointerLockElement&&started&&!testOpen&&!paused&&
      !backpackOpen&&
@@ -23638,30 +23541,6 @@ window.HUNT_SENS=1;
   };
   /* ganchos de teste adversarial (consola/probe) */
   window.HUNT_DEBUG={
-    fillHistory:function(){
-      var el=document.getElementById('pauseHistory');
-      if(!el)return;
-      var names={torcaz:'Torcaz',pato:'Pato-real',tordo:'Tordo',
-        faisao:'Faisão'};
-      var parts=Object.keys(bag).filter(function(k){return bag[k]>0&&names[k];})
-        .map(function(k){return (names[k]||k)+' × '+bag[k];});
-      var html='<b style="color:#ffe9a8">Histórico da caçada</b><br>';
-      html+=bagTotal?('Saco: '+parts.join(' · ')+
-        ' — <b>'+bagTotal+'</b> no total'+
-        (noCreditCount?' · '+noCreditCount+' sem contar':''))
-        :'Saco vazio — ainda nada cobrado nesta sessão.';
-      if(killLog.length){
-        html+='<br><span style="opacity:.85">Registo: '+
-          killLog.filter(function(e2){return names[e2.sp];})
-            .slice(-14).map(function(e2){
-            var mm2=Math.floor(e2.t/60),ss2=e2.t%60;
-            return (names[e2.sp]||e2.sp)+' '+
-              mm2+':'+(ss2<10?'0':'')+ss2+
-              (e2.noCredit?' (sem contar)':'');
-          }).join(' · ')+'</span>';
-      }
-      el.innerHTML=html;
-    },
     state:function(){
       return {weapon:cur,ammo:ammo.slice(),
         cart:CARTS[cartSel[cur]].id,
@@ -25145,7 +25024,8 @@ window.HUNT_SENS=1;
   });
   SURV.renderM=renderM;
 
-  /* ---------- pausa: resumo de sobrevivência (histórico fica aqui) ---------- */
+  /* fillPause: sem destino na pausa limpa (2026-12-29); fica
+     como registo interno, guardado por el/rb nulos. */
   function fillPause(){
     var el=document.getElementById('pauseSurv');
     if(!el)return;
