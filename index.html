@@ -172,9 +172,29 @@
   #backpackHelp{font-family:system-ui,sans-serif;font-size:12.5px;
     line-height:1.7;color:#e6eeda;text-align:left;margin:0 0 14px}
   #backpackHelp b{color:#ffe9a8}
+  /* mochila minima de caca (v110): arma, reserva, saco — sem
+     parede de texto; o desenho final do menu e do Claudio */
+  .bpGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;
+    font-family:system-ui,sans-serif;color:#e6eeda;margin:0 0 14px}
+  .bpGrid h3{margin:0 0 8px;font-size:12px;letter-spacing:.18em;
+    color:#e8c877}
+  .bpList div{display:flex;justify-content:space-between;gap:12px;
+    font-size:13.5px;font-weight:600;padding:3px 0;
+    border-bottom:1px solid rgba(216,178,90,.16)}
+  .bpList div:last-child{border-bottom:0}
+  .bpList b{color:#ffe9a8;font-variant-numeric:tabular-nums;
+    white-space:nowrap}
+  .bpList .atual{color:#ffe9a8;font-weight:800}
+  .bpList small{opacity:.78;font-weight:600}
+  #backpackSpace{padding:12px 14px;font-size:12.5px}
+  @media (max-width:760px){.bpGrid{grid-template-columns:1fr;gap:10px}
+    .bpList div{padding:2px 0}
+    /* telemovel: cartao limpo, sem chip/mapa por cima dele */
+    body.backpackOpen #huntBar,body.backpackOpen #mapWrap{
+      display:none !important}}
   .bpBtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
   /* ---------- sobrevivência 2A: menu M, prompt, fade ---------- */
-  #backpackCard{width:min(760px,96vw);text-align:left}
+  #backpackCard{width:min(580px,96vw);text-align:left}
   #backpackCard h2{text-align:center}
   #backpackCard .bpSub{text-align:center}
   .survGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;
@@ -539,7 +559,7 @@
   <div id="mapCoords">—</div>
   <div class="mapLegend">coutada 800×800 m · quadrícula = 100 m (A–H · 1–8) · ribeira, lagos e caminhos · sem pontos de animais</div>
 </div>
-<div class="hud" id="statusLine">M mochila · semiautomática de 3 tiros · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra/bebe/assa/descansa/saque/porta · WASD anda · Shift corre · Z abaixa · Esc pausa</div>
+<div class="hud" id="statusLine">M mochila · semiautomática de 3 tiros · botão direito aponta · esquerdo dispara · R recarrega · C cartucho · E cobra · WASD anda · Shift corre · Z abaixa · Esc pausa</div>
 
 <div class="hud" id="testTitle"><strong>CAMPO DE TESTES</strong>
   <span>casas, abrigos, torres e tendas em aprovação · aves já no mapa · coelho, javali, veado sika e raposa já no mapa, espécimes no arco norte · coelho PSX (amostra grátis) aprovado e já no mapa repintado de coelho-bravo, corvo PSX em aprovação nas pontas da fila, botão PSX ▶ · rãs-verdes em aprovação no charco a sudeste, botão RÃ ▶ (outra vez e saltam para a água) · a semiautomática de 3 tiros a nordeste (a única arma), botão ARMA ▶, e 1ª PESSOA / APONTAR / RECARREGAR · NPC homem e mulher Quaternius CC0 a este, junto às armas, à escala real, ainda fora do mapa: botão NPC ▶ vê um de cada vez e cicla parado de arma baixa / andar / apontar / disparar · botões ▶ vêem um espécime de cada vez · régua de 2 m<span id="animalStatus"></span><span id="npcStatus"></span></span></div>
@@ -603,7 +623,7 @@
   <button class="btn" id="touchAimBtn" type="button">APONTAR</button>
   <button class="btn fire" id="touchFireBtn" type="button">FOGO</button>
   <button class="btn" id="touchReloadBtn" type="button">RECARREGAR</button>
-  <button class="btn" id="touchCollectBtn" type="button">E · USAR</button>
+  <button class="btn" id="touchCollectBtn" type="button">E · COBRAR</button>
   <button class="btn" id="touchCartBtn" type="button">CARTUCHO (C)</button>
   <button class="btn" id="touchCrouchBtn" type="button">ABAIXAR</button>
   <button class="btn" id="touchBackpackBtn" type="button">MOCHILA</button>
@@ -615,13 +635,10 @@
 <div id="backpackOverlay" role="dialog" aria-label="Mochila">
   <div id="backpackCard">
     <h2>MOCHILA</h2>
-    <p class="bpSub">O mundo está parado enquanto a mochila está aberta.<br>
-    Arma única e cartucho em baixo · mapa com as ondas de direção em baixo à direita.<br>
-</p>
+    <p class="bpSub">Semiautomática, cartuchos e saco · o mundo está parado.</p>
     <div id="survBody"></div>
-    <p id="backpackHelp"><b>Semiautomática de 3 tiros</b> · <b>C</b> cartucho por ave · <b>R</b> recarrega ·
-    <b>E</b> cobra / bebe / assa / descansa / saque / apanha à mão / porta · <b>X</b> ferramenta (clique usa) ·
-    <b>Z</b> abaixa · <b>M</b> fecha a mochila · <b>Esc</b> pausa</p>
+    <p id="backpackHelp"><b>C</b> cartucho por ave · <b>R</b> recarrega ·
+    <b>E</b> cobra · <b>Z</b> abaixa · <b>M</b> fecha · <b>Esc</b> pausa</p>
     <div class="bpBtns">
       <button class="pauseBtn main" id="backpackCloseBtn" type="button">FECHAR (M)</button>
       <button class="pauseBtn" id="backpackPauseBtn" type="button">PAUSA (Esc)</button>
@@ -717,7 +734,7 @@
    demorar. buildWorld espera por __MB_DEPS_READY antes da
    primeira etapa; se falhar tudo, erro em portugues com
    RECARREGAR a forcar versao nova, sem ficar "a construir". */
-window.__MB_BOOT_VERSION='v109-pausa-limpa-local';
+window.__MB_BOOT_VERSION='v110-patos-quatro-lados';
 window.__MB_DEPS_READY=(function(){
   var btn=document.getElementById('enterBtn');
   function say(txt){var ls=document.getElementById('loadStage');
@@ -2236,32 +2253,77 @@ function addDetail(mat,kind){
        '#endif'].join('\n'));
     var body='';
     if(kind==='terrain')body=[
-      ' float dN1=dNoise(vWPos.xz*0.55);',
-      ' float dN2=dNoise(vWPos.xz*2.6);',
-      ' float dN3=dNoise(vWPos.xz*11.0);',
+      /* Chao v110: manchas por zonas legiveis em primeiro plano
+         E a media distancia, sem verde chapado nem castanho
+         total. Mascara de verdura: so o chao verde recebe
+         manchas secas/oliva/folhada — caminhos, areia, lama da
+         ribeira e escarpas ficam com a cor deles. Detalhe fino
+         desvanece com a distancia (sem cintilacao); manchas
+         medias/grandes ficam. Zero geometria/draw calls novos. */
       ' float dSlope=1.0-clamp(vONorm.y,0.0,1.0);',
       ' float dGrass=smoothstep(0.55,0.15,dSlope);',
-      ' diffuseColor.rgb*=1.0+(dN1-0.5)*0.34*uDetailAmp;',
-      ' diffuseColor.rgb*=1.0+(dN2-0.5)*0.24*uDetailAmp;',
-      ' float dZone=dNoise(vWPos.xz*0.045+7.0);',
-      ' float dDry=smoothstep(0.52,0.88,dNoise(vWPos.xz*0.16+31.0));',
+      ' float dGreen=1.0-smoothstep(0.02,0.10,',
+      '   diffuseColor.r-diffuseColor.g);',
+      ' float dAmp=0.55+0.45*uDetailAmp;',
+      ' float dDist=length(vViewPosition);',
+      ' float dNear=1.0-smoothstep(18.0,70.0,dDist);',
+      ' float dMid=1.0-smoothstep(90.0,320.0,dDist);',
+      /* manchas grandes: seco dourado / oliva / verde fundo */
+      ' float dPatch=dNoise(vWPos.xz*0.035+7.0)*0.62+',
+      '   dNoise(vWPos.xz*0.11+19.0)*0.38;',
+      ' float dPatch2=dNoise(vWPos.xz*0.055+43.0)*0.6+',
+      '   dNoise(vWPos.xz*0.16+3.0)*0.4;',
       ' diffuseColor.rgb=mix(diffuseColor.rgb,',
-      '   vec3(0.62,0.55,0.30),dGrass*dDry*0.34*uDetailAmp);',
+      '   vec3(0.66,0.57,0.30),',
+      '   dGrass*dGreen*smoothstep(0.50,0.88,dPatch)*0.66*dAmp);',
       ' diffuseColor.rgb=mix(diffuseColor.rgb,',
-      '   vec3(0.30,0.42,0.20),dGrass*smoothstep(0.55,0.9,dZone)*0.30*uDetailAmp);',
+      '   vec3(0.34,0.44,0.20),',
+      '   dGrass*dGreen*smoothstep(0.54,0.92,dPatch2)*0.58*dAmp);',
       ' diffuseColor.rgb=mix(diffuseColor.rgb,',
-      '   vec3(0.42,0.33,0.20),',
-      '   dGrass*smoothstep(0.66,0.95,dNoise(vWPos.xz*0.85+53.0))*0.22*uDetailAmp);',
+      '   vec3(0.45,0.50,0.24),',
+      '   dGrass*dGreen*smoothstep(0.56,0.94,',
+      '   dNoise(vWPos.xz*0.085+71.0))*0.50*dAmp);',
+      /* folhada do montado: verde-escuro puxa a castanho-verde */
+      ' float dDark=1.0-smoothstep(0.16,0.34,',
+      '   dot(diffuseColor.rgb,vec3(0.299,0.587,0.114)));',
       ' diffuseColor.rgb=mix(diffuseColor.rgb,',
-      '   diffuseColor.rgb*vec3(0.88,1.06,0.78),',
-      '   dGrass*smoothstep(0.58,0.92,dN3)*0.45*uDetailAmp);',
+      '   vec3(0.36,0.30,0.17),dGrass*dGreen*dDark*',
+      '   smoothstep(0.45,0.85,dNoise(vWPos.xz*0.7+53.0))',
+      '   *0.42*dAmp*(0.35+0.65*dMid));',
+      /* margem humida: verde fresco saturado em manchas baixas */
       ' diffuseColor.rgb=mix(diffuseColor.rgb,',
-      '   diffuseColor.rgb*vec3(1.12,1.02,0.70),',
-      '   dGrass*smoothstep(0.62,0.95,dNoise(vWPos.xz*1.4+31.0))*0.42*uDetailAmp);',
+      '   vec3(0.24,0.46,0.20),dGrass*dGreen*',
+      '   smoothstep(0.62,0.95,dNoise(vWPos.xz*0.13+97.0))',
+      '   *0.34*dAmp);',
+      /* tufos a media distancia: claro/escuro a ~1-2 m */
+      ' float dTuft=dNoise(vWPos.xz*0.85+11.0);',
+      ' diffuseColor.rgb*=1.0+(dTuft-0.5)*0.42*dAmp*dGrass*',
+      '   (0.30+0.70*dMid);',
+      ' diffuseColor.rgb*=1.0+(dPatch-0.5)*0.20*dAmp*dGrass;',
+      ' diffuseColor.rgb=mix(diffuseColor.rgb,',
+      '   diffuseColor.rgb*vec3(1.14,1.04,0.72),',
+      '   dGrass*dGreen*smoothstep(0.56,0.94,',
+      '   dNoise(vWPos.xz*1.5+31.0))*0.62*dAmp*(0.25+0.75*dMid));',
+      ' diffuseColor.rgb=mix(diffuseColor.rgb,',
+      '   diffuseColor.rgb*vec3(0.82,1.08,0.74),',
+      '   dGrass*dGreen*smoothstep(0.56,0.94,',
+      '   dNoise(vWPos.xz*1.9+83.0))*0.60*dAmp*(0.25+0.75*dMid));',
+      /* grao fino de primeiro plano (palha/terra/erva), perto */
+      ' float dFine=dNoise(vWPos.xz*6.5);',
+      ' float dFine2=dNoise(vWPos.xz*15.0+5.0);',
+      ' diffuseColor.rgb*=1.0+(dFine-0.5)*0.48*dAmp*dNear;',
+      ' diffuseColor.rgb=mix(diffuseColor.rgb,',
+      '   vec3(0.74,0.66,0.40),dGrass*dGreen*',
+      '   smoothstep(0.68,0.96,dFine2)*0.48*dAmp*dNear);',
+      ' diffuseColor.rgb=mix(diffuseColor.rgb,',
+      '   vec3(0.30,0.36,0.16),dGrass*dGreen*',
+      '   smoothstep(0.68,0.96,dNoise(vWPos.xz*11.0+29.0))',
+      '   *0.46*dAmp*dNear);',
+      /* escarpa: estratos como antes */
+      ' float dN1=dNoise(vWPos.xz*0.55);',
       ' float dStrata=0.5+0.5*sin(vWPos.y*1.35+dN1*5.0);',
       ' diffuseColor.rgb*=1.0+(dStrata-0.5)*0.22*',
-      '   smoothstep(0.25,0.65,dSlope)*uDetailAmp;',
-      ' diffuseColor.rgb*=1.0+(dN3-0.5)*0.10*uDetailAmp;'
+      '   smoothstep(0.25,0.65,dSlope)*uDetailAmp;'
     ].join('\n');
     else if(kind==='rock')body=[
       ' float dN1=dNoise(vWPos.xz*1.8+vWPos.y*1.2);',
@@ -2391,9 +2453,9 @@ function vertexColor(x,z,h,slope,vf,rf,out,coarse){
   var grove=gridAt(ggrove,x,z)*1.24-0.62;
   /* topo verde vivo, seco dourado em manchas, oliveira em altura */
   tmpC.copy(cTopA).lerp(cTopB,smoothstep(0.15,0.9,patch));
-  tmpC.lerp(cDry,smoothstep(0.42,0.95,patch2)*(h<24?0.58:0.40));
+  tmpC.lerp(cDry,smoothstep(0.42,0.95,patch2)*(h<24?0.64:0.46));
   tmpC.lerp(cDry,smoothstep(55,120,h)*smoothstep(0.35,0.85,patch)*0.22); /* planalto seco */
-  tmpC.lerp(cDry,smoothstep(0.58,0.95,grain)*0.30*(h<40?1:0.55)); /* manchas finas de erva seca */
+  tmpC.lerp(cDry,smoothstep(0.58,0.95,grain)*0.36*(h<40?1:0.55)); /* manchas finas de erva seca */
   tmpC.lerp(cOlive,smoothstep(70,150,h)*0.5);
   tmpC.lerp(cPale,smoothstep(170,240,h)*0.42);
   /* fundo de vale fresco e saturado */
@@ -2498,11 +2560,11 @@ function vertexColor(x,z,h,slope,vf,rf,out,coarse){
   var sti=streamInfo(x,z);
   if(sti&&sti.d<17){
     var sHalf=sti.width*0.5,sRel=h-sti.level;
-    var rip=(1-smoothstep(6,16,sti.d))*
-      smoothstep(sHalf+0.4,sHalf+3.2,sti.d);
-    tmpC.lerp(cShoreGrass,rip*0.42);
-    tmpC.lerp(cVale,rip*0.18);
-    var chan=1-smoothstep(sHalf,sHalf+1.5,sti.d);
+    var rip=(1-smoothstep(7,17,sti.d))*
+      smoothstep(sHalf+0.2,sHalf+2.4,sti.d);
+    tmpC.lerp(cShoreGrass,rip*0.58);
+    tmpC.lerp(cVale,rip*0.22);
+    var chan=1-smoothstep(sHalf-0.2,sHalf+0.7,sti.d);
     if(sRel<0.10){
       tmpC2.copy(cStreamBed).lerp(cStreamGravel,
         clamp(sti.rapid*0.85+(sRel+0.45)*0.35,0,1));
@@ -2510,7 +2572,7 @@ function vertexColor(x,z,h,slope,vf,rf,out,coarse){
     }else{
       tmpC2.copy(cWetSand).lerp(cStreamMud,
         1-smoothstep(0.08,0.72,sRel));
-      tmpC.lerp(tmpC2,chan*(1-smoothstep(0.10,0.95,sRel))*0.82);
+      tmpC.lerp(tmpC2,chan*(1-smoothstep(0.06,0.55,sRel))*0.80);
     }
   }
   var patch3=coarse?patch2:valueNoise(x/38+63.5,z/38+28.9)*0.5+0.5;
@@ -5384,14 +5446,14 @@ await (async function buildForest(){
       var nd=STREAM_NODES[ni];
       for(var sideI=0;sideI<2;sideI++){
         var side=sideI===0?-1:1;
-        if(rand()<0.27)continue;                 /* falhas naturais */
+        if(rand()<0.18)continue;                 /* falhas naturais */
         if(streamFordK(nd.dist)>0.25)continue;
         if(streamDrinkK(nd.dist,side)>0.45)continue;
-        var off=nd.width*0.5+5.4+rand()*5.2;
+        var off=nd.width*0.5+4.4+rand()*4.6;
         var x=nd.x+(-nd.tz)*side*off+(rand()-0.5)*3;
         var z=nd.z+nd.tx*side*off+(rand()-0.5)*3;
         var sti=streamInfo(x,z);
-        if(!sti||sti.d<8||sti.d>19)continue;
+        if(!sti||sti.d<7.4||sti.d>19)continue;
         if(nearestPath(x,z,12).d<9)continue;
         if(nearestTrail(x,z,10).d<6)continue;
         if(inYards(x,z,4)||fenceLineDist(x,z)<3.4)continue;
@@ -5433,7 +5495,64 @@ await (async function buildForest(){
         seedGrid[skey].push({x:x,z:z});
       }
     }
+    /* galeria da pontinha (v110): da Casa 1 a agua fica
+       escondida pelo relevo a 175 m — e a linha verde continua
+       das margens, a cruzar o caminho, que anuncia a ribeira.
+       Troncos recuados 7-11 m do eixo: nao tapam a agua. */
+    var bDist=0,bBest=1e18;
+    STREAM_NODES.forEach(function(nd){
+      var dd=Math.hypot(nd.x-STREAM_BRIDGE.x,
+        nd.z-STREAM_BRIDGE.z);
+      if(dd<bBest){bBest=dd;bDist=nd.dist;}});
+    for(var gd=-58;gd<=58;gd+=8.5){
+      for(var gs=-1;gs<=1;gs+=2){
+        if(rand()<0.16)continue; /* falhas naturais */
+        var gp=streamPointAt(bDist+gd+(rand()-0.5)*3,
+          gs*(7.2+rand()*3.6));
+        if(nearestPath(gp.x,gp.z,12).d<8.2)continue;
+        if(inYards(gp.x,gp.z,4)||fenceLineDist(gp.x,gp.z)<3.4)
+          continue;
+        var gClose=false;
+        for(var gt=0;gt<TREE_ITEMS.length;gt++){
+          var go=TREE_ITEMS[gt],
+              gdx=go.x-gp.x,gdz=go.z-gp.z;
+          if(gdx*gdx+gdz*gdz<30){gClose=true;break;}
+        }
+        if(gClose)continue;
+        var gSpIdx=pattern[(planted+((gd/8.5)|0)+3)%pattern.length];
+        var gsp=TREE_SPECIES[gSpIdx];
+        var grv=rand(),
+            gvi=grv<gsp.vw[0]?0:(grv<gsp.vw[0]+gsp.vw[1]?1:2);
+        var gsc=0.98+rand()*0.30;
+        var gsx=gsc*(0.92+rand()*0.18),gsy=gsc*(0.98+rand()*0.24),
+            gsz=gsc*(0.92+rand()*0.18);
+        var gitem={sp:gSpIdx,vi:gvi,x:gp.x,z:gp.z,
+          y:terrainHeight(gp.x,gp.z)-0.18,
+          rot:rand()*Math.PI*2,
+          lean:0.03+rand()*0.04,
+          leanDir:Math.atan2(-gp.nx*gs,-gp.nz*gs),
+          sx:gsx,sy:gsy,sz:gsz,cr:gsp.cr*gsx,riparian:true,
+          gradX:gridAt(ggradX,gp.x,gp.z),
+          gradZ:gridAt(ggradZ,gp.x,gp.z),
+          tint:[0.82+rand()*0.10,1.02+rand()*0.08,
+            0.82+rand()*0.10],
+          farKeep:true};
+        TREE_ITEMS.push(gitem);
+        counts[gSpIdx*3+gvi]++;TREE_COUNT++;planted++;
+        var gcol={x:gp.x,z:gp.z,
+          r:Math.max(0.32,TRUNK_R[gSpIdx]*gsx*0.95),
+          top:gitem.y+gsp.baseH*gsy};
+        gitem.col=gcol;ROCK_COLLIDERS.push(gcol);
+        var gkey=Math.floor(gp.x/40)+','+Math.floor(gp.z/40);
+        if(!ROCK_GRID[gkey])ROCK_GRID[gkey]=[];
+        ROCK_GRID[gkey].push(gcol);
+        var gskey=Math.floor(gp.x/4)+','+Math.floor(gp.z/4);
+        if(!seedGrid[gskey])seedGrid[gskey]=[];
+        seedGrid[gskey].push({x:gp.x,z:gp.z});
+      }
+    }
     window.__MB_STREAM.riparianTrees=planted;
+    window.__MB_STREAM.bridgeDist=bDist;
   })();
   purifyStands(true);
 
@@ -6836,7 +6955,7 @@ await yieldFrame('ribeira do Monte Branco');
       cMud=new THREE.Color(0x8a7350),
       cWet=new THREE.Color(0xa8875c),
       cLitter=new THREE.Color(0x7d5c38),
-      cBank=new THREE.Color(0x7f8f4a),
+      cBank=new THREE.Color(0x6f9a48),
       cDryGrass=new THREE.Color(0xa89a58),
       tmpC=new THREE.Color(),tmpC2=new THREE.Color();
   /* textura de chao do corredor (receita da cena de prova
@@ -6846,13 +6965,13 @@ await yieldFrame('ribeira do Monte Branco');
   function groundDetailTexture(){
     var cv=document.createElement('canvas');cv.width=cv.height=512;
     var cx=cv.getContext('2d');
-    cx.fillStyle='#c9b995';cx.fillRect(0,0,512,512);
+    cx.fillStyle='#ddd2b8';cx.fillRect(0,0,512,512);
     var r=mulberry(20261226);
     for(var i=0;i<260;i++){ /* manchas grandes de humidade/folhada */
       var x=r()*512,y=r()*512,rad=18+r()*70;
       var g=cx.createRadialGradient(x,y,0,x,y,rad);
       var dark=r()<0.55;
-      g.addColorStop(0,dark?'rgba(84,66,44,0.20)':'rgba(196,178,138,0.18)');
+      g.addColorStop(0,dark?'rgba(84,66,44,0.13)':'rgba(205,192,155,0.14)');
       g.addColorStop(1,'rgba(0,0,0,0)');
       cx.fillStyle=g;cx.beginPath();cx.arc(x,y,rad,0,7);cx.fill();
     }
@@ -6892,14 +7011,14 @@ await yieldFrame('ribeira do Monte Branco');
   /* leito/margens detalhados: compensam a malha de terreno
      de ~3,9 m e dão lama, cascalho e fundo legíveis de perto */
   var bedGeo=ribbon([
-      function(h){return -h-4.2;},function(h){return -h-3.0;},
-      function(h){return -h-2.0;},function(h){return -h-1.1;},
-      function(h){return -h-0.7;},function(h){return -h*0.72;},
+      function(h){return -h-2.6;},function(h){return -h-1.8;},
+      function(h){return -h-1.15;},function(h){return -h-0.65;},
+      function(h){return -h-0.35;},function(h){return -h*0.72;},
       function(h){return -h*0.34;},0,
       function(h){return h*0.34;},function(h){return h*0.72;},
-      function(h){return h+0.7;},function(h){return h+1.1;},
-      function(h){return h+2.0;},function(h){return h+3.0;},
-      function(h){return h+4.2;}],
+      function(h){return h+0.35;},function(h){return h+0.65;},
+      function(h){return h+1.15;},function(h){return h+1.8;},
+      function(h){return h+2.6;}],
     function(nd,off,x,z){return terrainHeight(x,z)+0.035;},
     function(nd,off,x,z){
       var y=terrainHeight(x,z),rel=y-nd.level;
@@ -6916,24 +7035,27 @@ await yieldFrame('ribeira do Monte Branco');
         tmpC.lerp(cGravel,clamp(nd.rapid*0.72+n*0.12+
           innerK*0.55,0,1));
         tmpC.lerp(cSand,innerK*smoothstep(-0.45,-0.10,rel)*0.5);
-      }else if(rel<0.16){
-        /* lama humida escura na linha de agua; barra interior
-           de areia/cascalho; lama rachada clara em manchas */
-        tmpC.copy(cMud).lerp(cWet,smoothstep(-0.05,0.16,rel));
-        tmpC.lerp(cGravel,nd.rapid*0.30+n*0.08+innerK*0.45);
+      }else if(rel<0.10){
+        /* lama humida so encostada a linha de agua; barra
+           interior de areia/cascalho; vau claro e legivel */
+        tmpC.copy(cMud).lerp(cWet,smoothstep(-0.05,0.10,rel));
+        tmpC.lerp(cGravel,nd.rapid*0.30+n*0.08+innerK*0.45+
+          streamFordK(nd.dist)*0.55);
         tmpC.lerp(cSand,innerK*0.35+
-          smoothstep(0.68,0.92,n2)*smoothstep(0.02,0.14,rel)*0.30);
-        tmpC.lerp(cMud,outerK*0.45); /* exterior escavado humido */
+          smoothstep(0.68,0.92,n2)*smoothstep(0.02,0.10,rel)*0.30);
+        tmpC.lerp(cMud,outerK*0.35); /* exterior escavado humido */
       }else{
-        /* margem: folhada sob galeria no exterior sombreado,
-           erva seca/verde na baixa; longe funde no terreno */
-        tmpC.copy(cWet).lerp(cBank,smoothstep(0.16,0.55,rel));
-        tmpC.lerp(cLitter,outerK*0.55*(1-smoothstep(0.5,1.3,rel)));
+        /* margem: verde fresco depressa (galeria anuncia a
+           agua), folhada so no exterior sombreado encostado */
+        tmpC.copy(cWet).lerp(cBank,smoothstep(0.10,0.38,rel));
+        tmpC.lerp(tmpC2.setHex(0x5f9440),
+          smoothstep(0.22,0.65,rel)*0.55);
+        tmpC.lerp(cLitter,outerK*0.38*(1-smoothstep(0.35,1.0,rel)));
         tmpC.lerp(cDryGrass,smoothstep(0.55,0.85,n2)*
-          smoothstep(0.3,0.9,rel)*0.45);
-        tmpC.lerp(cGravel,n*0.07);
-        var farK=smoothstep(2.0,4.4,Math.abs(off));
-        tmpC.lerp(tmpC2.setHex(0x71884a),farK*0.85);
+          smoothstep(0.3,0.9,rel)*0.32);
+        tmpC.lerp(cGravel,n*0.05+streamFordK(nd.dist)*0.30);
+        var farK=smoothstep(1.1,2.6,Math.abs(off));
+        tmpC.lerp(tmpC2.setHex(0x63964a),farK*0.88);
       }
       var shade=0.96+n*0.20;
       return [tmpC.r*shade,tmpC.g*shade,tmpC.b*shade];
@@ -6951,8 +7073,8 @@ await yieldFrame('ribeira do Monte Branco');
   /* água: corrente para jusante (uv.x cresce do Lago do
      Vale Sul para o Lago da Planície), espuma só nos
      rápidos/bordas, fresnel de céu e brilho quente contido */
-  var waterGeo=ribbon([-1.10,-0.72,-0.36,0,0.36,0.72,1.10],
-    function(nd){return nd.level+0.018;},
+  var waterGeo=ribbon([-1.18,-0.78,-0.40,0,0.40,0.78,1.18],
+    function(nd){return nd.level+0.05;},
     function(nd,off){
       /* agua real: pego verde-cha/castanho-esverdeado escuro
          (taninos da folhada), baixio ambar-esverdeado claro
@@ -6960,7 +7082,7 @@ await yieldFrame('ribeira do Monte Branco');
       var edge=Math.abs(off)/(nd.width*0.5);
       var shallow=clamp(nd.rapid*0.75+edge*0.45+
         (1-clamp(nd.depth/0.9,0,1))*0.35,0,1);
-      tmpC.setHex(0x35685a).lerp(tmpC2.setHex(0x8aa05e),shallow);
+      tmpC.setHex(0x1d5a63).lerp(tmpC2.setHex(0x4d8a6a),shallow);
       return [tmpC.r,tmpC.g,tmpC.b];
     },
     function(nd,off){
@@ -7004,13 +7126,16 @@ await yieldFrame('ribeira do Monte Branco');
       ' vec3 viewDir=normalize(cameraPosition-vWorld);',
       ' float fres=pow(1.0-max(viewDir.y,0.0),2.0);',
       ' vec3 col=vCol;',
-      ' col=mix(col,vec3(0.62,0.78,0.86),0.16+fres*0.66);',
-      ' col+=vec3(0.05,0.06,0.04)*smoothstep(0.62,0.95,streak);',
+      ' col=mix(col,vec3(0.42,0.66,0.88),0.20+fres*0.68);',
+      ' col+=vec3(0.10,0.14,0.16)*smoothstep(0.55,0.95,streak);',
+      ' float spark=smoothstep(0.82,0.98,',
+      '   noise(vec2(vUv.x*7.0-uTime*(2.2+rapid*3.0),vUv.y*16.0)));',
+      ' col+=vec3(0.42,0.55,0.66)*spark*(0.20+0.50*fres);',
       ' vec3 nrm=normalize(vec3((ripple-0.5)*0.34,1.0,',
       '   (streak-0.5)*0.30));',
       ' vec3 hv=normalize(viewDir+normalize(uSun));',
-      ' float spec=pow(max(dot(nrm,hv),0.0),90.0);',
-      ' col+=vec3(1.0,0.82,0.58)*spec*0.85;',
+      ' float spec=pow(max(dot(nrm,hv),0.0),60.0);',
+      ' col+=vec3(1.0,0.82,0.58)*spec*1.15;',
       /* espuma natural: pouca, bege, so em rapido/obstaculo,
          em fios para jusante — sem banda branca nas bordas */
       ' float foam=smoothstep(0.80,0.97,',
@@ -7024,7 +7149,7 @@ await yieldFrame('ribeira do Monte Branco');
       ' col*=1.10;',
       /* alfa: pego fundo quase opaco, baixio/borda deixa ver
          o cascalho do fundo */
-      ' float alpha=mix(0.96,0.55,clamp(edge*edge*0.75+',
+      ' float alpha=mix(0.97,0.74,clamp(edge*edge*0.75+',
       '   (1.0-vDepth)*0.42+rapid*0.18,0.0,1.0));',
       ' alpha*=mix(0.82,1.0,fade);',
       ' gl_FragColor=vec4(col,alpha);',
@@ -7110,8 +7235,8 @@ await yieldFrame('ribeira do Monte Branco');
       var off=i*(c.width*0.5/3.4)+(rand()-0.5)*0.35;
       var p=streamPointAt(ford.dist+(rand()-0.5)*2.4,off);
       var sc=0.52+rand()*0.30;
-      rockSpots[i%2?0:1].push({x:p.x,y:c.level+0.02,z:p.z,
-        rot:rand()*Math.PI*2,sx:sc*1.15,sy:sc*0.42,sz:sc});
+      rockSpots[i%2?0:1].push({x:p.x,y:c.level+0.07,z:p.z,
+        rot:rand()*Math.PI*2,sx:sc*1.2,sy:sc*0.52,sz:sc});
       counts.rocks++;
     }
   });
@@ -7144,10 +7269,10 @@ await yieldFrame('ribeira do Monte Branco');
     var patch=valueNoise(d/31+7.7,3.1)*0.5+0.5;
     [-1,1].forEach(function(side){
       var open=nearDrinkOrFord(d,side);
-      if(patch>0.22&&rand()<(open?0.34:0.82))
+      if(patch>0.18&&rand()<(open?0.40:0.92))
         addVeg(rand()<0.62?'reed':'sedge',d+(rand()-0.5)*2,
-          side*(half+0.20+rand()*1.35),
-          rand()<0.62?0.62+rand()*0.36:0.84+rand()*0.40);
+          side*(half+0.15+rand()*1.15),
+          rand()<0.62?0.72+rand()*0.40:0.92+rand()*0.44);
       if(rand()<(open?0.42:0.84))
         addVeg(rand()<0.55?'sedge':'grass_tall',d+(rand()-0.5)*2.4,
           side*(half+0.85+rand()*2.5),0.84+rand()*0.50);
@@ -7158,11 +7283,11 @@ await yieldFrame('ribeira do Monte Branco');
         addVeg(rand()<0.5?'fern_royal':'fern_lady',
           d+(rand()-0.5)*3,side*(half+2.9+rand()*4.6),
           0.86+rand()*0.50);
-      if(!open&&rand()<0.24){
+      if(!open&&rand()<0.36){
         var shrub=['elder','hawthorn','dog_rose']
           [Math.floor(rand()*3)];
         addVeg(shrub,d+(rand()-0.5)*4,
-          side*(half+5.0+rand()*5.0),0.42+rand()*0.26);
+          side*(half+3.6+rand()*4.2),0.46+rand()*0.28);
       }
     });
   }
@@ -13153,7 +13278,7 @@ await yieldFrame('campo de testes');
       semiauto:[
         {name:'Chumbo 9/10',sub:'tordo · fino',
          hull:0x2e6b34,brass:0.014,n:3},
-        {name:'Chumbo 7/8',sub:'perdiz/faisão · médio',
+        {name:'Chumbo 7/8',sub:'faisão · médio',
          hull:0xa83226,brass:0.016,n:3},
         {name:'Chumbo 6/7',sub:'torcaz · grosso',
          hull:0x24507e,brass:0.020,n:3},
@@ -15191,6 +15316,26 @@ await yieldFrame('animais no mapa');
     DUCK_GROUPS.push(group);
   });
 
+  /* Patos de transito (desenho do Claudio, 2026-12-30): bandos
+     entram e saem pelos 4 lados da coutada, passam junto aos
+     lagos como passagem, uns pousam e outros atravessam sem
+     parar. Este pool vive fora do mapa (estado 'away',
+     invisivel) e alimenta as entradas; as saidas de residentes
+     repoem o pool, por isso a populacao nao esvazia nem enche. */
+  if(COUTADA.on){
+    for(var dpi=0;dpi<8;dpi++){
+      var dpair=[];
+      for(var dsi=0;dsi<2;dsi++){
+        var db=addBird('pato',dsi===0?'patoM':'patoF',
+          COUTADA.x0-240,-60,COUTADA.z0-240);
+        db.state='away';db.y=-60;db.gy=-60;
+        db.lake=null;db.group=null;db.huntScaleMul=0;
+        db.duckTransit=true;dpair.push(db);
+      }
+      dpair[0].pair=dpair[1];dpair[1].pair=dpair[0];
+    }
+  }
+
   /* ----- piscos: territórios espaçados, um a um -----
      Redistribuição v101: o pisco é a espécie flexível
      (mato, margens, casas, orlas de todo o mapa), por isso
@@ -16243,6 +16388,13 @@ await yieldFrame('animais no mapa');
     var best=null,bestScore=1e18;
     LAKES.forEach(function(L){
       if(L===fromLake)return;
+      /* coutada: destino so entre os lagos com grupo de patos
+         (Planicie/Sudoeste/Vale Sul). Sem este filtro, a
+         penalizacao por patos no destino mandava as passagens
+         e os sustos para os lagos vazios do mapa grande e a
+         coutada ficava sem patos em ~15 min. */
+      if(COUTADA.on&&!DUCK_GROUPS.some(function(g){
+        return g.lake===L;}))return;
       var d=Math.hypot(L.x-fromLake.x,L.z-fromLake.z);
       /* perto, mas sem encher um lago e esvaziar outro,
          e longe de quem os assustou */
@@ -16318,6 +16470,7 @@ await yieldFrame('animais no mapa');
         b.group=destGroup;
       }
       b.state='fly';b.longFly=true;b.after='swim';
+      b.duckPlan='lago';b.duckAirStart=false;
       b.passage=false;b.spook=0;
       /* explosão em cadeia cerrada: o grupo inteiro está no ar
          em menos de um segundo, como patos assustados a sério */
@@ -16356,6 +16509,322 @@ await yieldFrame('animais no mapa');
       if(o===b.pair||Math.hypot(o.x-b.x,o.z-b.z)<50)party.push(o);
     });
     duckDepart(party,threatX,threatZ);
+  }
+
+  /* ----- patos de transito: 4 lados, passagem junto ao lago --
+     Entrada: bando nasce fora de um lado da coutada, cruza
+     junto a um lago (ponto de rota fora da faixa protegida
+     q<1,34 — tiro legal com aco a quem espera na passagem),
+     e ou pousa nesse lago ou atravessa e sai por outro lado.
+     Saida: bando residente levanta, passa junto a outro lago
+     e sai do mapa. Pousados/junto ao lago continuam
+     proibidos; so em voo na passagem se cacam. */
+  var DUCK_SIDES=['norte','nascente','sul','poente'];
+  function duckSidePoint(side,nearLake){
+    var along=rr(-170,170),m=170;
+    if(side==='norte')
+      return {x:clamp(nearLake.x+along,COUTADA.x0+40,COUTADA.x1-40),
+        z:COUTADA.z0-m};
+    if(side==='sul')
+      return {x:clamp(nearLake.x+along,COUTADA.x0+40,COUTADA.x1-40),
+        z:COUTADA.z1+m};
+    if(side==='poente')
+      return {x:COUTADA.x0-m,
+        z:clamp(nearLake.z+along,COUTADA.z0+40,COUTADA.z1-40)};
+    return {x:COUTADA.x1+m,
+      z:clamp(nearLake.z+along,COUTADA.z0+40,COUTADA.z1-40)};
+  }
+  function duckSideMid(side){
+    if(side==='norte')return{x:(COUTADA.x0+COUTADA.x1)/2,z:COUTADA.z0-170};
+    if(side==='sul')return{x:(COUTADA.x0+COUTADA.x1)/2,z:COUTADA.z1+170};
+    if(side==='poente')return{x:COUTADA.x0-170,z:(COUTADA.z0+COUTADA.z1)/2};
+    return{x:COUTADA.x1+170,z:(COUTADA.z0+COUTADA.z1)/2};
+  }
+  /* rota junto ao lago mas fora da protecao: duas portas
+     (antes/depois do lago) desfasadas para o lado da direcao
+     de viagem — o corredor roca o lago sem entrar na faixa
+     protegida q<1,34, e e ai a passagem legal com aco.
+     A pousar, so a porta de aproximacao; a descida final
+     entra na protecao como deve ser. */
+  function duckSegMinQ(L,a,b){
+    var m=1e9;
+    for(var i=0;i<=24;i++){
+      var t=i/24;
+      var li=lakeInfo(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t);
+      if(li&&li.lake===L&&li.q<m)m=li.q;
+    }
+    return m;
+  }
+  function duckNearLakeRoute(L,fromPt,toPt,landing){
+    var dx=toPt.x-fromPt.x,dz=toPt.z-fromPt.z;
+    var d=Math.hypot(dx,dz)||1;
+    var ux=dx/d,uz=dz/d,px=-uz,pz=ux;
+    var rAlong=1/Math.sqrt((ux/L.rx)*(ux/L.rx)+
+      (uz/L.rz)*(uz/L.rz));
+    var best=null,bestScore=1e18;
+    for(var si=0;si<2;si++){
+      var side=si===0?1:-1;
+      var qts=[1.50,1.65,1.85,2.10];
+      for(var qi=0;qi<qts.length;qi++){
+        var longs=[0.75,1.05,1.35];
+        for(var li2=0;li2<longs.length;li2++){
+          var longD=rAlong*longs[li2];
+          for(var perp=45;perp<=300;perp+=15){
+            var g1={x:L.x+px*side*perp-ux*longD,
+                    z:L.z+pz*side*perp-uz*longD};
+            var g2={x:L.x+px*side*perp+ux*longD,
+                    z:L.z+pz*side*perp+uz*longD};
+            var gates=landing?[g1]:[g1,g2];
+            var ok=true;
+            for(var gi=0;gi<gates.length;gi++){
+              var info=lakeInfo(gates[gi].x,gates[gi].z);
+              if(!info||info.q<qts[qi]||
+                 !inCoutada(gates[gi].x,gates[gi].z,-190))ok=false;
+            }
+            if(!ok)continue;
+            var minQ=duckSegMinQ(L,fromPt,g1);
+            if(!landing)minQ=Math.min(minQ,
+              duckSegMinQ(L,g1,g2),duckSegMinQ(L,g2,toPt));
+            var score=perp*0.012+(qts[qi]-1.50)*1.6
+              +(minQ<1.42?(1.42-minQ)*30:0)+rand()*0.25;
+            if(score<bestScore){bestScore=score;best=gates;}
+            break; /* menor desvio que cumpre este q */
+          }
+        }
+      }
+    }
+    if(best)return best;
+    var cx=(COUTADA.x0+COUTADA.x1)/2,cz=(COUTADA.z0+COUTADA.z1)/2;
+    var pt=lakePoint(L,1.95,lakeAngle(L,cx,cz));
+    pt.x=clamp(pt.x,COUTADA.x0+20,COUTADA.x1-20);
+    pt.z=clamp(pt.z,COUTADA.z0+20,COUTADA.z1-20);
+    return [pt];
+  }
+  function duckRemoveFromGroup(b){
+    if(b.group){
+      var gi=b.group.birds.indexOf(b);
+      if(gi>=0)b.group.birds.splice(gi,1);
+      b.group=null;
+    }
+  }
+  function duckAwayPool(){
+    return WORLD_ANIMALS.filter(function(b){
+      return b.sp==='pato'&&b.state==='away'&&!b.huntState;});
+  }
+  function duckResidentAssigned(){
+    var n=0;
+    WORLD_ANIMALS.forEach(function(b){
+      if(b.sp==='pato'&&b.lake&&!b.huntState&&
+        DUCK_GROUPS.some(function(g){return g.lake===b.lake;}))n++;
+    });
+    return n;
+  }
+  function duckPartyFrom(pool){
+    if(!pool.length)return [];
+    var roll=rand();
+    var nFly=roll<0.12?1:roll<0.62?2:roll<0.88?3:4;
+    var first=pick(pool),party=[first];
+    if(nFly>1&&first.pair&&pool.indexOf(first.pair)>=0)
+      party.push(first.pair);
+    for(var i=0;i<pool.length*3&&party.length<nFly;i++){
+      var cand=pick(pool);
+      if(party.indexOf(cand)<0)party.push(cand);
+    }
+    return party;
+  }
+  function duckChooseNearLake(fromPt,excludeLake){
+    var best=null,bestScore=1e18;
+    DUCK_GROUPS.forEach(function(g){
+      var L=g.lake;
+      if(excludeLake&&L===excludeLake)return;
+      var score=Math.hypot(L.x-fromPt.x,L.z-fromPt.z)*rr(0.55,1.10)
+        +duckCountAt(L)*18+rr(0,130);
+      if(score<bestScore){bestScore=score;best=L;}
+    });
+    return best;
+  }
+  function duckLogEvent(ev){
+    if(!DUCK_GROUPS._events){
+      DUCK_GROUPS._events=[];
+      window.__MB_DUCK_PASSAGES=DUCK_GROUPS._events;
+    }
+    DUCK_GROUPS._events.push(ev);
+    if(DUCK_GROUPS._events.length>80)
+      DUCK_GROUPS._events.splice(0,20);
+    return ev;
+  }
+  /* voo de transito comum: entrada-pouso, entrada-atravessa
+     ou saida de residente. plan: {kind,entrySide,exitSide,
+     nearLake,destLake,startPt,nearPt,finalPt} */
+  function duckTransitFlight(party,plan){
+    if(!party.length||!plan.nearLake)return null;
+    var ab=altBand('pato',false);
+    var landing=plan.kind==='entrada-pouso';
+    var destGroup=null;
+    if(landing)DUCK_GROUPS.forEach(function(g){
+      if(g.lake===plan.destLake)destGroup=g;});
+    var landA=(destGroup&&destGroup.coves)
+      ?destGroup.coves[pick([0,0,1,2,3])]:rand()*Math.PI*2;
+    var leader=party[0];
+    var startPt=plan.startPt||{x:leader.x,z:leader.z};
+    var routeLen=0,prevPt=startPt;
+    plan.routePts.concat([plan.finalPt]).forEach(function(pt){
+      routeLen+=Math.hypot(pt.x-prevPt.x,pt.z-prevPt.z);
+      prevPt=pt;
+    });
+    party.forEach(function(b,i){
+      b.fox=(i%2?1:-1)*Math.ceil(i/2)*2.6+rr(-0.8,0.8);
+      b.foz=-Math.floor(i/2)*3.1+rr(-0.8,0.8);
+      b.foy=rr(-1.1,1.1);
+      if(plan.entrySide){
+        /* nasce fora do lado, ja em voo de cruzeiro */
+        b.x=plan.startPt.x+b.fox;b.z=plan.startPt.z+b.foz;
+        b.y=terrainHeight(b.x,b.z)+ab.alt+b.foy;
+        b.heading=Math.atan2(plan.routePts[0].x-b.x,
+          plan.routePts[0].z-b.z);
+        b.speedNow=15.5;b.delay=0;b.duckAirStart=true;
+      }else{
+        b.speedNow=3.5;b.delay=i===0?0:i*rr(0.04,0.11);
+        b.duckAirStart=false;
+      }
+      b.huntScaleMul=1;b.huntStay=false;
+      b.sx=b.x;b.sy=b.y;b.sz=b.z;
+      if(landing){
+        var la2=landA+rr(-0.30,0.30);
+        var lp=lakePoint(plan.destLake,
+          rr(0.56,0.84)*lakeScale(plan.destLake,la2),la2);
+        b.cove=landA;b.fromLake=null;b.lake=plan.destLake;
+        duckRemoveFromGroup(b);
+        if(destGroup){destGroup.birds.push(b);b.group=destGroup;}
+        b.fx=lp.x+rr(-5,5);b.fz=lp.z+rr(-5,5);
+        b.fy=plan.destLake.level-0.12*b.scale;
+        b.after='swim';
+      }else{
+        duckRemoveFromGroup(b);
+        b.fromLake=b.lake;b.lake=null;
+        b.fx=plan.finalPt.x+b.fox;b.fz=plan.finalPt.z+b.foz;
+        b.fy=terrainHeight(b.fx,b.fz)+ab.alt+b.foy;
+        b.after='away';
+      }
+      b.state='fly';b.longFly=true;b.passage=false;b.spook=0;
+      b.routePts=plan.routePts;b.wp=0;
+      b.alt=ab.alt+rr(-2.5,2.5);b.band=ab.band;
+      b.escX=0;b.escZ=0;
+      b.duckPlan=plan.kind;
+      b.duckEntrySide=plan.entrySide||null;
+      b.duckExitSide=plan.exitSide||null;
+      b.duckNearLake=plan.nearLake.name;
+      b.duckPartyN=party.length;
+      b.duckCallNear=(i===0);
+      b.flyDur=Math.max(routeLen/13.5,6);
+      b.flyT=0;b.flyElapsed=0;b.cool=30;b.dabble=0;
+    });
+    var li=lakeInfo(plan.routePts[0].x,plan.routePts[0].z);
+    return duckLogEvent({
+      t:Math.round(DUCK_GROUPS._now||0),kind:plan.kind,
+      entry:plan.entrySide||null,exit:plan.exitSide||null,
+      nearLake:plan.nearLake.name,
+      dest:landing?plan.destLake.name:null,
+      from:plan.fromLake?plan.fromLake.name:null,
+      n:party.length,band:ab.band,
+      nearQ:li?+li.q.toFixed(2):null,
+      routeLen:Math.round(routeLen)});
+  }
+  function duckEntryBand(sideId,land){
+    var pool=duckAwayPool();
+    if(pool.length<1)return null;
+    var sides=DUCK_SIDES.filter(function(s){
+      return s!==DUCK_GROUPS._lastEntrySide;});
+    var side=sideId||pick(sides);
+    DUCK_GROUPS._lastEntrySide=side;
+    var nearLake=duckChooseNearLake(duckSideMid(side),null);
+    if(!nearLake)return null;
+    var startPt=duckSidePoint(side,nearLake);
+    var party=duckPartyFrom(pool);
+    if(land){
+      var routePts=duckNearLakeRoute(nearLake,startPt,nearLake,true);
+      var lp=lakePoint(nearLake,0.7,rand()*Math.PI*2);
+      return duckTransitFlight(party,{kind:'entrada-pouso',
+        entrySide:side,exitSide:null,nearLake:nearLake,
+        destLake:nearLake,startPt:startPt,routePts:routePts,
+        finalPt:lp});
+    }
+    var idx=DUCK_SIDES.indexOf(side);
+    var exitSide=pick([DUCK_SIDES[(idx+2)%4],DUCK_SIDES[(idx+2)%4],
+      DUCK_SIDES[(idx+1)%4],DUCK_SIDES[(idx+3)%4]]);
+    var exitPt=duckSidePoint(exitSide,nearLake);
+    var routePts2=duckNearLakeRoute(nearLake,startPt,exitPt,false);
+    return duckTransitFlight(party,{kind:'entrada-atravessa',
+      entrySide:side,exitSide:exitSide,nearLake:nearLake,
+      destLake:null,startPt:startPt,routePts:routePts2,
+      finalPt:exitPt});
+  }
+  function duckResidentExit(exitSideId){
+    var cands=DUCK_GROUPS.map(function(group){
+      var here=group.birds.filter(function(b){
+        return !b.huntState&&b.lake===group.lake&&
+          (b.state==='swim'||b.state==='shore');});
+      return {group:group,here:here};
+    }).filter(function(c){return c.here.length>6;});
+    if(!cands.length)return null;
+    cands.sort(function(a,b){
+      return (b.here.length-a.here.length)+rr(-3,3);});
+    var chosen=cands[0];
+    var swimmers=chosen.here.filter(function(b){
+      return b.state==='swim';});
+    var pool=swimmers.length>2?swimmers:chosen.here;
+    var party=duckPartyFrom(pool);
+    var fromLake=chosen.group.lake;
+    var nearLake=duckChooseNearLake(fromLake,fromLake);
+    if(!nearLake)return null;
+    var exitSide=exitSideId||pick(DUCK_SIDES);
+    var exitPt=duckSidePoint(exitSide,nearLake);
+    var routePts3=duckNearLakeRoute(nearLake,fromLake,exitPt,false);
+    duckCall(party[0],false,false,party.length>2);
+    return duckTransitFlight(party,{kind:'saida',
+      entrySide:null,exitSide:exitSide,nearLake:nearLake,
+      destLake:null,fromLake:fromLake,startPt:null,
+      routePts:routePts3,finalPt:exitPt});
+  }
+  /* evento de passagem agendado: equilibrio entre entradas
+     (pouso/atravessamento) e saidas, para os lagos manterem
+     vida sem encher nem esvaziar */
+  function duckPassageEvent(now){
+    DUCK_GROUPS._now=now;
+    var resident=duckResidentAssigned();
+    var away=duckAwayPool().length;
+    var wantEntry=away>=2&&(resident<40||
+      rand()<(resident>46?0.25:0.58));
+    if(wantEntry){
+      var landProb=resident<40?0.75:
+        (resident>46?0.05:(resident>43?0.25:0.45));
+      var ev=duckEntryBand(null,rand()<landProb);
+      if(ev)return ev;
+    }
+    var ev2=duckResidentExit(null);
+    if(ev2)return ev2;
+    if(away>=1)return duckEntryBand(null,rand()<0.45);
+    return null;
+  }
+  function duckTransitState(){
+    var byState={},byLake={};
+    WORLD_ANIMALS.forEach(function(b){
+      if(b.sp!=='pato')return;
+      byState[b.state]=(byState[b.state]||0)+1;
+      if(b.lake)byLake[b.lake.name]=(byLake[b.lake.name]||0)+1;
+    });
+    var flying=WORLD_ANIMALS.filter(function(b){
+      return b.sp==='pato'&&b.state==='fly'&&!b.huntState;
+    }).map(function(b){
+      return {plan:b.duckPlan||null,entry:b.duckEntrySide||null,
+        exit:b.duckExitSide||null,nearLake:b.duckNearLake||null,
+        x:Math.round(b.x),z:Math.round(b.z),y:Math.round(b.y),
+        protected:duckProtected(b),band:b.band||null};
+    });
+    return {away:duckAwayPool().length,
+      resident:duckResidentAssigned(),byState:byState,
+      byLake:byLake,flying:flying,
+      events:(DUCK_GROUPS._events||[]).slice(-12)};
   }
   /* ----- patos na margem: descansar, limpar as penas, comer,
      entrar e sair da água a pé e levantar voo -----
@@ -16520,7 +16989,13 @@ await yieldFrame('animais no mapa');
     if(b.routePts&&b.wp<b.routePts.length){
       var wp=b.routePts[b.wp];
       tx=wp.x+(b.fox||0);tz=wp.z+(b.foz||0);
-      if(Math.hypot(wp.x-b.x,wp.z-b.z)<38)b.wp++;
+      if(Math.hypot(wp.x-b.x,wp.z-b.z)<38){
+        b.wp++;
+        if(b.duckCallNear){
+          b.duckCallNear=false;
+          duckCall(b,false,true,(b.duckPartyN||1)>2);
+        }
+      }
     }
     var toDest=Math.hypot(b.fx-b.x,b.fz-b.z);
     var fromStart=Math.hypot(b.x-b.sx,b.z-b.sz);
@@ -16543,8 +17018,10 @@ await yieldFrame('animais no mapa');
     b.bank+=(bankT-b.bank)*Math.min(1,dt*3);
     /* velocidade: salto, cruzeiro de passagem, abrandar
        a pousar */
-    var speedT=elapsed<1.2?8.5:
-      (toDest<70?10.5:15.5+b.spook*3);
+    var duckLanding=!b.duckPlan||b.duckPlan==='lago'||
+      b.duckPlan==='entrada-pouso';
+    var speedT=(elapsed<1.2&&!b.duckAirStart)?8.5:
+      ((duckLanding&&toDest<70)?10.5:15.5+b.spook*3);
     /* ferido fica mais lento e mais baixo: segundo tiro
        razoável chega-lhe; são, velocidade intacta */
     var woundK=b.huntFrac!==undefined&&b.huntFrac<1
@@ -16557,28 +17034,41 @@ await yieldFrame('animais no mapa');
     /* altitude da banda sobre o terreno da passagem:
        sobe depressa ao sair do lago, cruza baixo/médio
        (ou alto, na minoria), desce para pousar */
-    var altF=Math.min(smoothstep(0,95,fromStart),
-                      smoothstep(0,120,toDest));
+    var altF=b.duckAirStart?
+      (duckLanding?smoothstep(0,120,toDest):1):
+      Math.min(smoothstep(0,95,fromStart),
+        duckLanding?smoothstep(0,120,toDest):1);
     var ground=terrainHeight(nx,nz);
     var wantY=ground+3+(b.alt*(0.45+0.55*woundK)+b.spook*15*woundK)*altF+(b.foy||0);
     if(elapsed<1.05)
       wantY=Math.max(wantY,b.sy+14*smoothstep(0,1.05,elapsed));
-    if(toDest<30)
+    if(duckLanding&&toDest<30)
       wantY=lerp(b.fy,wantY,smoothstep(4,30,toDest));
     var vy=(wantY-b.y)*Math.min(1,dt*(elapsed<2?2.6:1.25));
     var ny=b.y+vy;
     b.pitch=clamp(-Math.atan2(vy/Math.max(dt,0.001),
       b.speedNow)*0.85,-0.62,0.55);
-    if(toDest<26) /* asas em concha, peito para cima */
+    if(duckLanding&&toDest<26) /* asas em concha */
       b.pitch=lerp(b.pitch,-0.38,smoothstep(26,6,toDest)*0.7);
     if(elapsed<2.6){b.flapHzNow=5.4;b.flapBoost=1.30;}
-    else if(toDest<60){b.flapHzNow=3.4;b.flapBoost=1.12;}
+    else if(duckLanding&&toDest<60){
+      b.flapHzNow=3.4;b.flapBoost=1.12;}
     else{b.flapHzNow=BEHAVIOUR.pato.flapHz;b.flapBoost=0.88;}
     b.x=nx;b.y=ny;b.z=nz;
-    b.gy=toDest<70?Math.max(ground,b.lake.level-0.2):ground;
+    b.gy=(duckLanding&&toDest<70&&b.lake)?
+      Math.max(ground,b.lake.level-0.2):ground;
     b.altAboveGround=b.y-ground;
     b.passage=!duckProtected(b);
     if((toDest<7&&elapsed>4)||elapsed>b.flyDur*1.9){
+      if(!duckLanding){
+        /* saiu do mapa: volta ao pool de transito, invisivel,
+           ate uma entrada futura o trazer outra vez */
+        b.state='away';b.longFly=false;b.passage=false;
+        b.lake=null;duckRemoveFromGroup(b);
+        b.y=-60;b.gy=-60;b.huntScaleMul=0;b.duckPlan=null;
+        b.bank=0;b.spook=0;
+        return;
+      }
       b.state='swim';b.longFly=false;b.act='idle';
       b.actT=rr(0.5,2.5);b.cool=12;b.t=rr(45,120);
       b.passage=false;
@@ -16820,21 +17310,26 @@ await yieldFrame('animais no mapa');
       }
     });
 
-    /* Patos: passagem global regular entre lagos (é aí que
-       se caçam), sem esvaziar nenhum lago e sem fluxo
-       robótico: primeira aos ~22-38 s, depois intervalos
-       sorteados de 58-96 s, lago de partida a rodar e
-       grupo de 2-4 (casal à cabeça). Junto ao lago continua
-       proibido: protegido até sair da faixa de segurança. */
+    /* Patos: passagens regulares pelos 4 lados da coutada
+       (desenho do Claudio): bandos entram, passam junto a um
+       lago onde o tiro com aco e legal, uns pousam e outros
+       atravessam; bandos residentes saem pelo mapa fora.
+       Primeira aos ~22-38 s, depois intervalos sorteados de
+       58-96 s, grupo de 1-4 com casal a cabeca. Junto ao lago
+       continua proibido: protegido dentro da faixa q<1,34. */
     if(DUCK_GROUPS.length){
       if(DUCK_GROUPS._next===undefined){
         DUCK_GROUPS._next=rr(22,38);
         DUCK_GROUPS._events=[];
         window.__MB_DUCK_PASSAGES=DUCK_GROUPS._events;
       }
+      DUCK_GROUPS._now=now;
       DUCK_GROUPS._next-=dt;
       if(DUCK_GROUPS._next<=0){
         DUCK_GROUPS._next=rr(58,96);
+        if(COUTADA.on){
+          duckPassageEvent(now);
+        }else{
         var cands=DUCK_GROUPS.map(function(group){
           var here=group.birds.filter(function(b){
             return !b.huntState&&b.lake===group.lake&&
@@ -16863,6 +17358,7 @@ await yieldFrame('animais no mapa');
           if(DUCK_GROUPS._events.length>60)
             DUCK_GROUPS._events.splice(0,20);
           duckDepart(party);
+        }
         }
       }
     }
@@ -17042,6 +17538,9 @@ await yieldFrame('animais no mapa');
             }else b.t=rr(8,20);
           }
         }
+      }else if(b.state==='away'){
+        /* fora do mapa: invisivel, sem IA ate reentrar */
+        b.spread=0;b.flapAmp=0;
       }else{ /* ground */
         if(b.touchT>0){
           /* dois passinhos depois do toque, a travar */
@@ -17342,6 +17841,12 @@ await yieldFrame('animais no mapa');
     treesNear:treesNear,perchFromTree:perchFromTree,
     lakePoint:lakePoint,duckSwimTarget:duckSwimTarget,
     duckProtected:duckProtected,spookBird:spookBird,
+    duckPassageEvent:duckPassageEvent,
+    duckEntryBand:duckEntryBand,
+    duckResidentExit:duckResidentExit,
+    duckTransitState:duckTransitState,
+    duckRefs:function(){return WORLD_ANIMALS.filter(
+      function(b){return b.sp==='pato';});},
     scareShot:function(px,pz,power){
       power=power||1;
       /* susto local, por distância — sem pânico do mapa
@@ -21610,7 +22115,13 @@ var SURV_SAVE_KEY='patus2-surv-v1';
    v2 da v104 (e o v1 da v103) sem perder estados, recursos,
    cartuchos nem posição. Horta/cozinha completa é a fatia 3;
    tribos/ataques a 4 — não fingir que existem. */
-var SURV_TOOLS_ENABLED=true;
+/* 100% caça (v110): a sobrevivência antiga fica dormente no
+   código — sem ferramentas/recursos (X morto, nós escondidos),
+   sem prompts nem E de beber/assar/descansar/saque, sem
+   necessidades/avisos/morte, sem construção (B morto). O estado
+   continua a guardar reserva de cartuchos e posição. */
+var SURV_TOOLS_ENABLED=false;
+var HUNT_ONLY=true;
 function survDefaults(){
   return {v:3,
     needs:{fome:82,sede:80,energia:88,saude:100},
@@ -21794,7 +22305,7 @@ window.HUNT_SENS=1;
   var CARTS=[
     {id:'910',name:'Chumbo 9/10',sub:'tordo',pellets:92,
      e0:0.95,decay:30,spread:1.05,steel:false},
-    {id:'78',name:'Chumbo 7/8',sub:'perdiz/faisão',pellets:70,
+    {id:'78',name:'Chumbo 7/8',sub:'faisão',pellets:70,
      e0:1.35,decay:36,spread:1.0,steel:false},
     {id:'67',name:'Chumbo 6/7',sub:'torcaz',pellets:56,
      e0:2.05,decay:50,spread:0.95,steel:false},
@@ -22287,6 +22798,7 @@ window.HUNT_SENS=1;
     WORLD_ANIMALS.forEach(function(b){
       /* morta/caída/cobrada não é alvo; ferida a planar ou
          caída viva continua alvo do segundo tiro */
+      if(b.state==='away')return;
       if(b.huntState&&b.huntState!=='glide'&&
          b.huntState!=='down')return;
       var S=SPECIES[b.sp];if(!S)return;
@@ -22861,9 +23373,7 @@ window.HUNT_SENS=1;
     if(ammo[cur]<=0){
       if(window.__huntAudio)window.__huntAudio.dryClick();
       showMsg(w.name+' vazia — R recarrega (reserva '+
-        (cur===2?SURV.reserve.bala:
-          SURV.reserve[CARTS[cartSel[cur]].id])+
-        '). Saque nos acampamentos, mina e hortas.',3.4);
+        SURV.reserve[CARTS[cartSel[cur]].id]+').',3.4);
       cooldownUntil=nowS+0.35;
       return;
     }
@@ -23117,7 +23627,7 @@ window.HUNT_SENS=1;
     if(SURV.reserve[resId]<=0){
       hint('Sem reserva de '+
         CARTS[cartSel[cur]].name.toLowerCase()+
-        ' — saque nos acampamentos, mina e hortas.',2);
+        ' — troca com C.',2);
       return;
     }
     aimHeld=false;touchAim=false;
@@ -23257,6 +23767,8 @@ window.HUNT_SENS=1;
         }
         if(!lake){
           LAKES.forEach(function(L){
+            if(COUTADA.on&&!api.duckGroups.some(function(g){
+              return g.lake===L;}))return;
             var d=Math.hypot(L.x-player.x,L.z-player.z);
             if(d>bestD2){bestD2=d;lake=L;}
           });
@@ -23271,7 +23783,9 @@ window.HUNT_SENS=1;
           if(grp)grp.birds.push(a);
         }
         a.group=grp;a.lake=lake;
-        if(a.pair&&!a.pair.huntState&&a.pair.lake!==lake&&
+        if(a.pair&&!a.pair.huntState&&
+           a.pair.state!=='away'&&a.pair.state!=='fly'&&
+           a.pair.lake!==lake&&
            Math.hypot(a.pair.x-player.x,a.pair.z-player.z)>240){
           var oldGrp=a.pair.group;
           if(oldGrp&&oldGrp!==grp){
@@ -23579,7 +24093,7 @@ window.HUNT_SENS=1;
     nearest:function(sp){
       var best=null,bestD=1e9;
       WORLD_ANIMALS.forEach(function(b){
-        if(b.sp!==sp||b.huntState)return;
+        if(b.sp!==sp||b.huntState||b.state==='away')return;
         var d=Math.hypot(player.x-b.x,player.z-b.z);
         if(d<bestD){bestD=d;best=b;}
       });
@@ -23640,7 +24154,7 @@ window.HUNT_SENS=1;
     animalRef:function(sp){
       var best=null,bestD=1e9;
       WORLD_ANIMALS.forEach(function(b){
-        if(b.sp!==sp||b.huntState)return;
+        if(b.sp!==sp||b.huntState||b.state==='away')return;
         var d=Math.hypot(player.x-b.x,player.z-b.z);
         if(d<bestD){bestD=d;best=b;}
       });
@@ -23794,7 +24308,7 @@ window.HUNT_SENS=1;
   var TOOL_ORDER=[null,'machado','picareta','pa','martelo'];
   var RES_NAMES={madeira:'Madeira',pedra:'Pedra',barro:'Barro',
     ferro:'Ferro',fibra:'Fibra',carvao:'Carvão',silex:'Sílex'};
-  var CART_NAMES={'910':'Chumbo 9/10 · tordo','78':'Chumbo 7/8 · perdiz/faisão',
+  var CART_NAMES={'910':'Chumbo 9/10 · tordo','78':'Chumbo 7/8 · faisão',
     '67':'Chumbo 6/7 · torcaz','aco':'Aço 4/5 · pato','bala':'Bala de carabina'};
   var MEAT_YIELD={tordo:1,torcaz:1,pato:1,faisao:2};
   var FIRES=[
@@ -24209,7 +24723,8 @@ window.HUNT_SENS=1;
       sh.position.set(-0.22+i*0.15,0.62,0.08*(i%2?1:-1));
       sh.rotation.z=Math.PI/2.3;g.add(sh);
     }
-    scene.add(g);L.mesh=g;L.y=y;L.mesh.visible=lootReady(L);
+    scene.add(g);L.mesh=g;L.y=y;
+    L.mesh.visible=!HUNT_ONLY&&lootReady(L);
   });
   function lootReady(L){
     var at=S.loot[L.id];
@@ -24286,7 +24801,8 @@ window.HUNT_SENS=1;
     placedFires.push(rec);
     return rec;
   }
-  (S.fires||[]).forEach(function(f){buildPlacedFire(f.x,f.z);});
+  if(!HUNT_ONLY)(S.fires||[]).forEach(function(f){
+    buildPlacedFire(f.x,f.z);});
   function removeFireCollider(rec){
     var i=ROCK_COLLIDERS.indexOf(rec.col);
     if(i>=0)ROCK_COLLIDERS.splice(i,1);
@@ -24620,6 +25136,7 @@ window.HUNT_SENS=1;
     return true;
   }
   SURV.interact=function(){
+    if(HUNT_ONLY)return false; /* E só cobra (caçada) */
     if(!started||testOpen||paused||player.fly||dead)return false;
     if(nowGame<interactCd)return true;
     var loot=nearestLoot();
@@ -24665,6 +25182,7 @@ window.HUNT_SENS=1;
     return false;
   };
   SURV.onCollect=function(sp){
+    if(HUNT_ONLY)return 0; /* cobrado vai ao saco, sem carne */
     var n=MEAT_YIELD[sp]||1;
     S.meat.crua+=n;
     SURV.saveSoon();
@@ -24846,116 +25364,56 @@ window.HUNT_SENS=1;
       '" data-act="'+act+'"'+(dis?' disabled':'')+'>'+label+
       '</button>';
   }
+  /* Mochila minima de caca (v110): semiautomatica de 3 tiros
+     (carregados), cartucho atual e reserva por tipo, saco so
+     com aves cobradas por especie. Nao e o menu final do
+     Claudio — o espaco dele fica assinalado em baixo e os
+     creditos de licencas vivem no details fechado do cartao. */
   function renderM(){
     if(!survBody)return;
-    var n=S.needs;
-    var h='<div class="survGrid"><section><h3>ESTADO</h3>'+
-      bar('Saúde',n.saude,'#c94f3d')+bar('Fome',n.fome,'#d98a2e')+
-      bar('Sede',n.sede,'#3d8ac9')+bar('Energia',n.energia,'#7ca842')+
-      '<p class="survNote">Beber: <b>E</b> na margem de lago/rio. '+
-      'Descansar: <b>E</b> num acampamento. Comer aqui em baixo.</p>'+
-      '<div class="survRow">'+
-      btn('eat-assada','Comer carne assada ('+S.meat.assada+')',
-        S.meat.assada<=0)+
-      btn('eat-crua','Comer carne crua ('+S.meat.crua+')',
-        S.meat.crua<=0)+
-      btn('lig','Usar ligadura ('+S.lig+')',
-        S.lig<=0||n.saude>92)+'</div>'+
-      '<p class="survNote">Assada: +38 fome. Crua: +18 e pode '+
-      'cair mal. Assar: <b>E</b> junto a fogueira com carne crua.</p>'+
-      '</section>';
-    h+='<section><h3>MOCHILA</h3><div class="survInv">';
-    if(SURV_TOOLS_ENABLED)Object.keys(RES_NAMES).forEach(
-      function(k){
-        h+='<span>'+RES_NAMES[k]+' <b>'+S.inv[k]+'</b></span>';});
-    h+='<span>Carne crua <b>'+S.meat.crua+'</b></span>'+
-      '<span>Carne assada <b>'+S.meat.assada+'</b></span>'+
-      '<span>Ligaduras <b>'+S.lig+'</b></span></div>'+
-      '<h3 style="margin-top:10px">RESERVA DE CARTUCHOS</h3>'+
-      '<div class="survInv">';
-    ['910','78','67','aco'].forEach(function(k){
-      h+='<span>'+CART_NAMES[k]+' <b>'+S.reserve[k]+'</b></span>';});
-    h+='</div><p class="survNote">Cartuchos finitos: saque nos '+
-      'acampamentos, mina e hortas (renova em ~25 min) e '+
-      'fabrico em baixo. Nunca ficas sem caminho de volta.</p></section>';
-    if(SURV_TOOLS_ENABLED){h+='<section><h3>FERRAMENTAS · '+
-      'X troca na mão</h3>';
-    Object.keys(TOOL_NAMES).forEach(function(id){
-      var t=S.tools[id];
-      h+='<div class="survTool"><span><b>'+TOOL_NAMES[id]+'</b> '+
-        (t.owned?(t.dur<=0?'· PARTIDO':'· '+Math.round(t.dur)+'%')
-          :'· ainda não tens')+'</span>'+
-        (t.owned?btn('equip-'+id,
-          SURV.tool===id?'Na mão ✓':'Pôr na mão',
-          t.dur<=0&&SURV.tool!==id):'')+
-        (t.owned&&t.dur<100?btn('repair-'+id,
-          'Reparar +60 (1 madeira + 1 pedra/sílex)',
-          !canRepair()):'')+
-        '</div>'+
-        (t.owned?'<div class="survTrack slim"><div class="survFill" '+
-          'style="width:'+Math.round(t.dur)+'%;background:'+
-          (t.dur<=0?'#c94f3d':t.dur<30?'#d98a2e':'#c8a75a')+
-          '"></div></div>':'');
-    });
-    h+='<p class="survNote">Machado: madeira das árvores · '+
-      'Picareta: pedra e ferro da mina · Pá: barro nas margens · '+
-      'Martelo: pedra/ferro devagar. Fibra dos '+
-      'tufos apanha-se à mão; sílex sai dos pedregulhos e serve '+
-      'na reparação. À mão com <b>E</b>, mais lento; ferramenta '+
-      'errada recusa e diz qual pede. Partida não serve até '+
-      'reparar ou fabricar outra.</p>'+
-      '</section>';
-    h+='<section><h3>FABRICAR</h3>';
-    RECIPES.forEach(function(r){
-      if(r.show&&!r.show())return;
-      h+='<div class="survRecipe"><span><b>'+r.name+'</b><br>'+
-        '<small>'+costText(r.cost)+' · '+r.note+'</small></span>'+
-        btn('craft-'+r.id,'Fazer',!canPay(r.cost))+'</div>';
-    });
-    var ownFire=null;
-    placedFires.forEach(function(f){
-      if(Math.hypot(player.x-f.x,player.z-f.z)<4.5)ownFire=f;});
-    if(ownFire)h+='<div class="survRecipe"><span><b>Desmontar '+
-      'esta fogueira</b><br><small>devolve 2 madeira</small></span>'+
-      btn('unfire','Desmontar')+'</div>';
-    h+='</section>';}h+='</div>';
-    if(!COUTADA.on)h+='<section><h3>CONSTRUÇÃO · BLOCOS DE 1 M (2B1)</h3>'+
-      '<p class="survNote">Peças assentes: <b>'+
-      (window.BUILD?BUILD.count():0)+
-      '</b> / 4000. <b>B</b> entra/sai com o martelo; a primeira '+
-      'fundação define o ângulo da base. Tab/Q/E forma, G '+
-      'material, R roda, clique assenta com marteladas, '+
-      'arrastar enche fila (Shift área) com custo total à '+
-      'vista, U desfaz o lote. Formas: bloco 4, meio bloco 2, '+
-      'laje 2, viga 2, poste 2, parede 3, janela 3, porta 3, '+
-      'telha 3, escada 3, cerca 2 — em ramos (fibra+madeira), '+
-      'madeira, pedra, barro ou ferro (metade, arredondado); '+
-      'porta leva +1 ferro de dobradiças, janela +1 madeira de '+
-      'caixilho. Nada flutua sem apoio; porta abre/fecha com E. '+
-      'Dano/fogo/reparação/desmontar/mobiliário/defesas: 2B2.</p>'+
-      '<div class="survRow">'+
-      btn('build-enter','CONSTRUIR (B)',
-        !S.tools.martelo.owned||S.tools.martelo.dur<=0)+
-      '</div></section>';
+    var st=window.HUNT_DEBUG?HUNT_DEBUG.state():null;
+    var ammo=st?st.ammo[st.weapon]:3;
+    var cartId=st?st.cart:'67';
+    var loadedId=st?st.loaded:cartId;
+    var bag=st?st.bag:{};
+    var CART_LBL={'910':['Chumbo 9/10','tordo'],
+      '78':['Chumbo 7/8','faisão'],
+      '67':['Chumbo 6/7','torcaz'],
+      'aco':['Aço 4/5','pato · passagem']};
+    var pips='';
+    for(var k=0;k<3;k++)pips+=k<ammo?'●':'○';
+    var h='<div class="bpGrid"><section><h3>ARMA</h3>'+
+      '<div class="bpList">'+
+      '<div><span>Semiautomática 12</span><b>'+pips+' '+
+        ammo+'/3</b></div>'+
+      '<div><span>Cartucho</span><b>'+CART_LBL[cartId][0]+
+        '</b></div>';
+    if(loadedId!==cartId)
+      h+='<div><span>Na arma agora</span><b>'+
+        CART_LBL[loadedId][0]+' · R carrega</b></div>';
+    h+='</div></section><section><h3>RESERVA</h3>'+
+      '<div class="bpList">';
+    ['910','78','67','aco'].forEach(function(id){
+      h+='<div'+(id===cartId?' class="atual"':'')+'><span>'+
+        (id===cartId?'▸ ':'')+CART_LBL[id][0]+
+        ' <small>'+CART_LBL[id][1]+'</small></span><b>'+
+        S.reserve[id]+'</b></div>';});
+    h+='</div></section><section><h3>SACO</h3>'+
+      '<div class="bpList">';
+    var SP_LBL=[['torcaz','Torcazes'],['pato','Patos-reais'],
+      ['tordo','Tordos'],['faisao','Faisões']];
+    var total=0,rows='';
+    SP_LBL.forEach(function(sp){
+      var n=bag[sp[0]]||0;total+=n;
+      if(n)rows+='<div><span>'+sp[1]+'</span><b>'+n+
+        '</b></div>';});
+    h+=rows||'<div><span>vazio</span><b>0</b></div>';
+    if(total>1)h+='<div><span>Total</span><b>'+total+
+      '</b></div>';
+    h+='</div></section></div>';
     h+='<div id="backpackSpace">O TEU ESPAÇO'+
-      '<small>desenha aqui a mochila à tua maneira — a estrutura '+
-      'de cima é só o essencial jogável da fatia 2A2</small></div>';
-    h+='<p class="survNote" style="text-align:left">Morrer: '+
-      'renasces longe num sítio seguro e perdes recursos, carne '+
-      'e reserva; armas, saco de caça e ferramentas gastas '+
-      'ficam, com o básico de cartuchos. O jogo guarda sozinho '+
-      'neste aparelho (estados, recursos, ferramentas e '+
-      'desgaste, nós colhidos, fogueiras, reserva, posição e '+
-      'a base construída). Morrer não apaga a base; recomeçar '+
-      'sobrevivência apaga-a também, com confirmação. Horta '+
-      'funcional e cozinha completa (3) e tribos/ataques (4) '+
-      'ainda não existem — fatias seguintes.</p>';
-    h+='<div class="survRow" style="justify-content:center">'+
-      btn('restart-surv',restartArmed?
-        'TENS A CERTEZA? APAGA ESTADOS, MOCHILA E A BASE — TOCA OUTRA VEZ':
-        'RECOMEÇAR SOBREVIVÊNCIA (apaga também a base)','',
-        restartArmed?'danger':'')+
-      '</div>';
+      '<small>desenha aqui a mochila à tua maneira — '+
+      'isto é só o mínimo de caça</small></div>';
     survBody.innerHTML=h;
   }
   var restartArmed=false;
@@ -25068,6 +25526,7 @@ window.HUNT_SENS=1;
   /* ---------- prompt de interação (transitório, sem HUD novo) ---------- */
   var promptEl=document.getElementById('interactPrompt');
   function currentPrompt(){
+    if(HUNT_ONLY)return null;
     if(!started||testOpen||paused||player.fly||dead)return null;
     var loot=nearestLoot();
     if(loot)return 'E — saque ('+loot.place+')';
@@ -25184,8 +25643,8 @@ window.HUNT_SENS=1;
         targetRing.material.opacity=
           0.6+0.3*Math.sin(t*3.4);
       }else targetRing.visible=false;
-      /* saque que renovou volta a ver-se */
-      LOOT.forEach(function(L){
+      /* saque que renovou volta a ver-se (dormente em caça) */
+      if(!HUNT_ONLY)LOOT.forEach(function(L){
         if(L.mesh)L.mesh.visible=lootReady(L);});
       /* nós regeneram 1 unidade de cada vez e o tamanho
          acompanha; cheio sai do save */
@@ -25198,6 +25657,18 @@ window.HUNT_SENS=1;
       });
     }
     if(paused||dead)return;
+    if(HUNT_ONLY){
+      /* sem necessidades/avisos/morte: só guardar a posição */
+      SURV.speedMul=1;
+      saveT2+=dt;
+      if(saveT2>8){
+        saveT2=0;
+        S.pos={x:Math.round(player.x),z:Math.round(player.z),
+          yaw:player.yaw};
+        SURV.save();
+      }
+      return;
+    }
     /* ritmos */
     var speedMag=Math.hypot(player.vx,player.vz);
     var running=speedMag>9&&!player.fly;
@@ -26335,6 +26806,7 @@ window.HUNT_SENS=1;
     return best;
   }
   function tryDoor(){
+    if(HUNT_ONLY)return false;
     if(active||!started||testOpen||paused||player.fly)
       return false;
     var p=nearestDoor();
@@ -26469,6 +26941,7 @@ window.HUNT_SENS=1;
 
   /* ---------- entrar / sair ---------- */
   function setActive(on){
+    if(on&&HUNT_ONLY)return false; /* construção fora da caça */
     if(on===active)return active;
     if(on){
       if(!started||testOpen||paused||player.fly)return false;
